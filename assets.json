@@ -44,6 +44,676 @@
       "use": "test-only",
       "note": "Which one: .engines/blind-key-lyria.json, only after the choice",
       "added": "2026-12-27"
+    },
+    {
+      "sha256": "4f7a748c92d38000d420552a75eef84f5797e4699b5503fc1802e14b6e82ba91",
+      "title": "bells-As4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_A%233_ff_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "cccce9fba2afbdb21927e35dd80a022928d24b0817c4cf19f9ad19e2ac289472",
+      "title": "bells-C4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C3_f_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "37fd5fe41f1aa87ac067fac0c639af0a9c653a1025154dec030a47de0a885a22",
+      "title": "bells-C5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C4_ff_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "5410017eb1bc26d559e01855fd6af43c2589f879d515dd6c2be4a72d48b56fbe",
+      "title": "bells-D4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D3_ff_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "ba1985ef2a568f516d6422808c2c36a4edf14a385efe94bda76c33a9fa21b328",
+      "title": "bells-D5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D4_ff_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "d8be190511ecd6faacc82be3105b90a67dad0c22bc7b0cc87382458aab5800fb",
+      "title": "bells-E4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_E3_ff_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "b2d5aaedc870319cddd49f0f0eaee8c9a50244f5a3db69d41df687a1ef37721d",
+      "title": "bells-E5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_E4_ff_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "56ad1071b16e0cc63b77d9724a6b14a5c74175811313514c9332c9ff257ee2b6",
+      "title": "bells-Fs4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_F%233_fff_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "47d31671049b95ad27d7407f8788dd8c00ccff9493fbb57958ac083e71933105",
+      "title": "bells-Gs4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_G%233_ff_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "5994251041ea30f5283764ba9e7e2ccacf6015858f36f913d30210009544ef94",
+      "title": "sp-bd-haus",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "Rodrigo The Mad",
+      "licence": "CC0-1.0",
+      "link": "https://freesound.org/people/Rodrigo%20The%20Mad/sounds/137722",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "dbc7e2db60bb660dfb50be91fe8b0fdb27be8fa5212dc611edbb33e5ffc7467c",
+      "title": "uzu/cp/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cp/10_cp_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "8b7702506950b4aaee698f580b749563341b1e6d52c00174220e190058c3d266",
+      "title": "uzu/cp/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cp/11_cp_mot4i.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "9202c9a8f82b42b1ca0eafe31eae80b60b9f754a570bb99542ee312ee7ec84a4",
+      "title": "uzu/cr/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cr/11_cr_mot4i.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "9ee016fa832bf90371fe32b2b54c8fa717ba248e6026dcde4946dcff51e64b7a",
+      "title": "uzu/hh/3",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/hh/13_hh_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "0f19d50a6e0a3b5aebe59566ff31db6dd248693884ad8c12261d3a2dc7c231d7",
+      "title": "uzu/ht/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/ht/10_ht_mot4i.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "dfc115158ea26ac44e8c8ff1be022c97ea5d441a73d70b93a429c141171ec726",
+      "title": "uzu/lt/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/lt/10_lt_mot4i.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "5f1d6903d88d47c34cb9a29a6892bcc46f6a2a8acf98bbffe0cc33242e5bf1c0",
+      "title": "uzu/mt/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/mt/10_mt_mot4i.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "198503779d4eeb902a11293a76ebb9bc719130d239837185655c88d45bc416fc",
+      "title": "uzu/oh/2",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/oh/12_oh_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "befe57955db0fd0d9fcf8b67953756ac576a5dcbf18d3778af374cd258fe7784",
+      "title": "uzu/sd/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/sd/11_sd_switchangel_3.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "142fe6a92402340b7ea3bec476f2a4dbef0ca2bd46ac4e9e31e1a8852299cb28",
+      "title": "harp-B5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B5_f1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "cbbc4a03d1f0ae7aeb6d0a0ea87943fe1079257b06653a189fdbe560d652cc1f",
+      "title": "harp-C5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C5_f1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "2e7bc7d51bcb939905532f5567ed384c94a8f449e6f9e36a8c167de2e5a18f47",
+      "title": "harp-D4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D4_f1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "8a0b14ad697ce6f8c7d09a05660ce70b17457380fe2739fcb6a18492294fe0e5",
+      "title": "harp-E5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E5_f1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "e62d61892713e7fc23a4b038856c8d81e51d4d0f41fc48530efe69a603f4fc46",
+      "title": "harp-F4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F4_f1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "fed3d5b8b22c21feaf365c7a3053a79fcb4f9eccc3d19985094eaccde1fa0896",
+      "title": "uzu/bd/6",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/bd/16_bd_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "90698e8cfcfa62ae23f556ccb4574a8af91c1b0be3bd58d1bf93cef44c9f3671",
+      "title": "uzu/rd/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/rd/10_rd_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "42dd2054ace31a6dd0a16973f8400d944e35a05df6c171d22903ce7c502b2d1a",
+      "title": "uzu/sd/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/sd/10_sd_switchangel-bounce-2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "212dfa67375d1319b239ce5394a8c7cbecf09f2a0a8f7903ad6fe1722bd7adb0",
+      "title": "uzu/sd/4",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/sd/14_sd.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "df91841b4552f2367334ceafaf5a4d839bd5aa57721f0e360ccebd94d7b70c53",
+      "title": "vcsl/dantranh/10",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B3_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "1a42d60aa511a50a5593bf9cc9c9754ba02a327091940eaeed9fc0ea19b1a0bc",
+      "title": "vcsl/dantranh/11",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%234_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "aa65c890fc7ecbaba2a02cdd51a5a32ce695eff901280fdabbd9e6829996c68a",
+      "title": "vcsl/dantranh/12",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%234_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "16fa2a1e4702c7045efa3db2db1cf3fe8cf0dbf76608befbbec12a7496949646",
+      "title": "vcsl/dantranh/13",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%234_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "e45ed24defd9851a56f4752c684cb13812a77686f7b9baf5bf20f51fe106f243",
+      "title": "vcsl/dantranh/14",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%234_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "782da5b4bd0951d4f8d75fb13c3f86db0f733ed95dca0676e859b010a24ea42a",
+      "title": "vcsl/dantranh/15",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B4_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "e5606a3d944a54e5f4f0b8e69885262d893d67658f43ac9f03b2fcaf9ff9dd6f",
+      "title": "vcsl/dantranh/9",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%233_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "5eef5529e627213bc622c25b1ce6632df7b566d2d124c9e1ab112528d0d1e2ec",
+      "title": "kalimba-tz-As4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_A%233_k18_50_100_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "1455b8fc42fbccd9f81001d0ebcf4a5b9e7321b8657e0abd286886ae7af105e8",
+      "title": "kalimba-tz-As5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_A%234_k2_50_100_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "f33cec5069b2ee8119d6a46cda692398bed249a63ee22f2d3b7006f2da4270c1",
+      "title": "kalimba-tz-Cs6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_C%235_k24_50_100_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "8ea4c7583eae3500b7823fe46ce5308ecee42e3779a1a5037a1261365df1af19",
+      "title": "kalimba-tz-D5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_D4_k19_50_100_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "4a6bc44b0a3f07de68d3480e800063fc28cc136c0ac00cc7ced54b7fdc2f96c0",
+      "title": "kalimba-tz-F5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_F4_k21_50_100_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "5d6f434a18713626fd19268377a7e7ccb13933a472806bcab016204abc2e9f52",
+      "title": "kalimba-tz-Fs6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_F%235_k1_50_100_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "5876fedac3cce4011354def86f07190c6c40357451de5d23ba52dcdfe2b928e3",
+      "title": "rim",
+      "source": "Generated by Walzer 0.2.0",
+      "author": "Dominik Scholz",
+      "licence": "MIT",
+      "link": "https://github.com/DominikScholz/walzer",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "bb54beb0c2455db41b3c16815be4df94756bdce409f87041596107c796dbf597",
+      "title": "shaker",
+      "source": "Generated by Walzer 0.2.0",
+      "author": "Dominik Scholz",
+      "licence": "MIT",
+      "link": "https://github.com/DominikScholz/walzer",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "13d96d8de13d346a22421f28e10929d06e2081c131a73143c934c7496715c25d",
+      "title": "sp-bd-808",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "EKVelika",
+      "licence": "CC0-1.0",
+      "link": "https://freesound.org/people/EKVelika/sounds/208447",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "aaf93602fd70c23ae4aa6812c172553274cfedf6d2dc1d4dbd2f02f1836b1823",
+      "title": "sp-perc-snap2",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "Peram",
+      "licence": "CC0-1.0",
+      "link": "https://www.freesound.org/people/Peram/sounds/158615",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "8dcf1db9c1fc09001930e3d8fe4dbe36a6ce6bb9c00862d4f95638fc641922b2",
+      "title": "uzu/rim/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/rim/10_rim_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "4009d1ad1b8a68c7862b1ea4180eeed17c8eed14157f13d30deec88fcaf43ed4",
+      "title": "sp-drum-splash-soft",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "menegass",
+      "licence": "CC0-1.0",
+      "link": "https://www.freesound.org/people/menegass/sounds/100061",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "748f9a622107726d8ad17580533a019f5b4f3e4acd398f668e2a07d08ad35944",
+      "title": "uzu/cb/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cb/10_perc_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "3b42add9d256a591e1d980fef0c82ea1fb22481c58de70f30602c5627048ac1c",
+      "title": "uzu/hh/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/hh/11_hh_mot4i.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "1a24a11a7dae6fdc05405a706768a5b6d96ad534c95bee5d451aa49eedd84855",
+      "title": "vcsl/conga/2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v2_rr1_Sum.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "13d322c0e7a830cdbcbdc5a6e05566dfe3f5a073b7b82a3262d3f6fc10f96764",
+      "title": "vcsl/conga/6",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "4f52f6619fd12d1d0e1e942e67cdf77fcad06fef6de44eba8bab6df99ade4acd",
+      "title": "vcsl/conga/7",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v2_rr2_Sum.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "e7d4bf1c28521e3410d710688a576f2fe5f6c5339e754417ae3c1a46a386cf42",
+      "title": "vcsl/guiro/1",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Guiro/Guiro_Hit_rr1_Mid.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "499ccec0034748c4c7995133be0c9960787ec8f604c8aa98cd4edd28515af7d8",
+      "title": "vcsl/guiro/2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Guiro/Guiro_Hit_rr2_Mid.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "2f113b444deed8c4044fcf14f0b26ea786c8a91f8e84a41e0799b0d164e6b355",
+      "title": "vcsl/guiro/7",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Guiro/Legacy/guiro_short.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "ae8e3f42126ada74a9704f302accde7edfab01245406de4fd2d6621380dac9e4",
+      "title": "uzu/hh/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/hh/10_hh_switchangel.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "78575c73b1f02ae9123b19055fd29aa29ca2a1d66fa6ba834ddf180acb9f2a5b",
+      "title": "marimba-C5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "b4b5b2608c0278c2a19b272f570e938ad9a1a9d6ba8a441209e235aa32db602d",
+      "title": "marimba-F4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F3_med_01.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "9764953899c0ee079101137f7ca5bb31970320f7cdb05cfbeec3904233cbd17d",
+      "title": "marimba-G5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "2418f4b0f3428b4a722b350fbbfe08ea24524d6538a5400ede80529d9c4c5a5b",
+      "title": "sp-bd-jazz",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "tripjazz",
+      "licence": "CC0-1.0",
+      "link": "https://freesound.org/people/tripjazz/sounds/511139",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "12285f65ed125f4140d1e8a86b2d6a08bf3283b7bf30c10d68290b8e8230a927",
+      "title": "vcsl/claves/2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "f1d21c33c0cf8a5f22c18376c4bae481345b12177a243fc5571591ef7d29b51b",
+      "title": "vcsl/conga/3",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v2_rr2_Sum.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "9775c01e17a2713c239c552b63c3b6e9068f782c70128737390f8508f14cffb0",
+      "title": "vcsl/darbuka/2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "86aab33549dc1225ab3d2158675b0abfa76279274e453602bb80c3b88640558b",
+      "title": "vcsl/darbuka/6",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_2_hit_vl2_rr1.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "e5311a8560dea027a3fdb1719fa6f257aaf3969fd5b7980c22700bccdfa7461e",
+      "title": "vcsl/darbuka/7",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_2_hit_vl2_rr2.wav",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "19e72d31a2da8965e0619812a1570118e7a6feb3038d617fdb97822664a173ec",
+      "title": "sp-sn-dolf",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "Dolfeus",
+      "licence": "CC0-1.0",
+      "link": "https://freesound.org/people/Dolfeus/sounds/57534",
+      "use": "final",
+      "added": "2026-12-27"
+    },
+    {
+      "sha256": "bf57662192fdf0cdaccffdaf40dc0c0b1008e7d02ee5452a2584fcc91248bfa5",
+      "title": "vcsl/dantranh/8",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%233_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
     }
   ]
 }

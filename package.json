@@ -4,6 +4,9 @@
   "private": true,
   "description": "Turn a score into finished audio, with exact beat timings. Runs locally.",
   "type": "module",
+  "bin": {
+    "sm": "bin/sm.mjs"
+  },
   "engines": {
     "node": ">=24"
   },

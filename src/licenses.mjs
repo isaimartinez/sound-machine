@@ -1,43 +1,62 @@
-// The gate between a finished audio file and a final video. The only way out for final use is
-// exportFinal(), and it lets through only files that assets.json lists as "use": "final".
+// The gate between a render and a finished folder. exportFinal() is the only thing in this repo that
+// writes one, and it lets through only audio whose every recording is in assets.json as "use": "final".
 //
-// Files are known by the SHA-256 of their bytes, so a new name or folder changes nothing. A
+// Recordings are known by the SHA-256 of their bytes, so a new name or folder changes nothing. A
 // converted, trimmed or remixed copy has another hash: it is unregistered, and also refused.
-// This works only for code that calls it. Nothing here stops a person, or another repo, from
-// copying a file by hand; see docs/decisions.md.
-import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+// Nothing here stops a person, or another repo, from copying a file by hand; see docs/decisions.md.
+import { mkdir, mkdtemp, readdir, readFile, rename, rm } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REGISTRY = fileURLToPath(new URL("../assets.json", import.meta.url));
+export const REGISTRY = fileURLToPath(new URL("../assets.json", import.meta.url));
+const refusal = (message) => Object.assign(new Error(message), { check: "licences" });
 
 /** Reads the registry. A broken one is an error, never an empty list. */
 export async function loadAssets(path = REGISTRY) {
   const { version, assets } = JSON.parse(await readFile(path, "utf8"));
-  if (version !== 1 || !Array.isArray(assets)) throw new Error(`${path}: not a version 1 asset registry`);
+  if (version !== 1 || !Array.isArray(assets)) throw refusal(`${path}: not a version 1 asset registry`);
   assets.forEach((asset, i) => {
-    if (!/^[0-9a-f]{64}$/.test(asset.sha256)) throw new Error(`assets[${i}]: sha256 must be 64 lowercase hex digits`);
-    for (const field of ["title", "source", "author", "licence"])
-      if (typeof asset[field] !== "string" || !asset[field].trim()) throw new Error(`assets[${i}]: ${field} is missing`);
-    if (!["final", "test-only"].includes(asset.use)) throw new Error(`assets[${i}]: use must be "final" or "test-only", not "${asset.use}"`);
+    if (!/^[0-9a-f]{64}$/.test(asset.sha256)) throw refusal(`assets[${i}]: sha256 must be 64 lowercase hex digits`);
+    if (!["final", "test-only"].includes(asset.use)) throw refusal(`assets[${i}]: use must be "final" or "test-only", not "${asset.use}"`);
+    // What is only for testing may come without a link; what goes out may not.
+    for (const field of ["title", "source", "author", "licence", ...(asset.use === "final" ? ["link"] : [])])
+      if (typeof asset[field] !== "string" || !asset[field].trim()) throw refusal(`assets[${i}]: ${field} is missing`);
+    if (asset.use === "final" && !/^https?:\/\/\S+$/.test(asset.link)) throw refusal(`assets[${i}]: link must be a web address, not "${asset.link}"`);
   });
   return assets;
 }
 
-/** Throws unless these exact bytes are registered for final use. `name` is only for the message. */
-export function checkFinal(bytes, assets, name = "audio") {
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
-  const entries = assets.filter((asset) => asset.sha256 === sha256);
-  if (!entries.length) throw new Error(`Refusing to use ${name} in a final video: it is not in assets.json (sha256 ${sha256})`);
-  const blocked = entries.find((asset) => asset.use !== "final"); // the strictest entry wins
-  if (blocked) throw new Error(`Refusing to use ${name} in a final video: ${blocked.licence}. ${blocked.title}, from ${blocked.source}`);
-  return entries[0];
+/** The registry entry of each recording ({ name, sha256 }), or an error that names every one that is not cleared. */
+export function checkFinal(recordings, assets) {
+  const problems = [];
+  const cleared = recordings.map(({ name, sha256 }) => {
+    const entries = assets.filter((asset) => asset.sha256 === sha256);
+    const blocked = entries.find((asset) => asset.use !== "final"); // the strictest entry wins
+    if (!entries.length) problems.push(`${name} is not in assets.json (sha256 ${sha256})`);
+    else if (blocked) problems.push(`${name} is for testing only: ${blocked.licence}. ${blocked.title}, from ${blocked.source}`);
+    return entries[0];
+  });
+  if (problems.length) throw refusal(`Refusing to export: ${problems.join("; ")}`);
+  return cleared;
 }
 
-/** Copies a file for final use, or throws and writes nothing. The bytes checked are the bytes written. */
-export async function exportFinal(source, target, { registry } = {}) {
-  const bytes = await readFile(source);
-  const asset = checkFinal(bytes, await loadAssets(registry), source);
-  await writeFile(target, bytes, { flag: "wx" });
-  return asset;
+/**
+ * Checks everything that sounds, and only then calls `write(folder, cleared)` with an empty folder to
+ * fill. The folder takes the place of `target` when it is complete. On any error nothing is written.
+ */
+export async function exportFinal(recordings, target, write, { registry } = {}) {
+  const cleared = checkFinal(recordings, await loadAssets(registry));
+  const old = await readdir(target).catch((error) => { if (error.code !== "ENOENT") throw error; });
+  if (old?.length && !old.includes("report.json")) throw new Error(`${target} has files that sm did not make; it will not be replaced`);
+  await mkdir(dirname(target), { recursive: true });
+  const folder = await mkdtemp(join(dirname(target), ".sm-"));
+  try {
+    const result = await write(folder, cleared);
+    await rm(target, { recursive: true, force: true });
+    await rename(folder, target);
+    return result;
+  } catch (error) {
+    await rm(folder, { recursive: true, force: true });
+    throw error;
+  }
 }

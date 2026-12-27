@@ -70,6 +70,13 @@ test("detected hits fit the format", () => {
   assert.equal(file.sections, null);
 });
 
+test("a steady tempo found in the audio gives beats and bars, also before the first bar line", () => {
+  const { bpm, beats, bars } = fromDetectedHits({ kick: [], snare: [] }, 3.2, { bpm: 120, firstBar: 0.51 });
+  assert.equal(bpm, 120);
+  assert.deepEqual(beats, [10, 510, 1010, 1510, 2010, 2510, 3010]);
+  assert.deepEqual(bars, [510, 2510]);
+});
+
 test("an estimated file may also know its tempo and sections", () =>
   assert.deepEqual(validateBeats(but((b) => { b.source = "estimated"; b.beats[3] += 12; })), []));
 

@@ -14,7 +14,7 @@ docs describe the newer version.
 
 The engine module refuses any recording whose licence is not CC0, MIT or Unlicense. The URL and
 SHA-256 of every recording used go into the render report. The full `assets.json` registry, with
-authors, belongs to phase 1.
+authors, came with phase 1 (see 6).
 
 ## 3. No real voices (2026-12-27)
 
@@ -75,8 +75,36 @@ How the block works: `assets.json` lists each original and each file cut from it
 `exportFinal()` in `src/licenses.mjs` refuses those, whatever their name, and also anything that is not
 listed, such as a converted copy or a mix. What it cannot do:
 
-- It guards only code in this repository that calls it, and nothing calls it yet: the final export does
-  not exist. That export must use `exportFinal()`.
+- It guards only code in this repository that calls it. `sm render` does, since phase 1 (see 6).
 - `content-machine` is another repository and knows nothing of this. Nor does anything stop a person from
   copying a file by hand.
 - It trusts the list. Whoever lists a mix as `final` must first check everything that went into it.
+
+## 6. One gate for every export (2026-12-27)
+
+`exportFinal()` in `src/licenses.mjs` is the only code that writes a finished folder. It checks the bytes of
+every recording that sounds, not of the finished audio, because a new render has a new hash each time the
+score changes. It checks before rendering, and an imported audio is checked and decoded from the same bytes.
+
+Authors come from Walzer's `THIRD_PARTY_NOTICES.txt`. For VCSL the notices give only the library, so the
+author is the one its README names, Versilian Studios LLC. `rim` and `shaker` are not listed one by one: they
+are registered as Walzer's own because the notices say that its generated sample assets are MIT.
+
+Synthesized sounds have no recording. `credits.json` lists the engine itself, with its licence.
+
+## 7. Stems are taken before the master chain (2026-12-27)
+
+So they add up exactly to something, and their difference from the mix can be measured. Running each stem
+through the compressor alone would add up to nothing. The numbers are in [output.md](output.md#stems).
+
+## 8. When a hit counts as on time (2026-12-27)
+
+The first limit in `sm check` was 2 ms between a click and the sound. `festival-zither-long` failed it with 42
+kicks behind a low-pass filter, heard 2 to 10.2 ms late. Their times in `beats.json` are right: it is how long a
+low sound takes to climb. The check now asks for two things: `beats.json` within 1 ms of the score, and
+each hit heard within one frame at 60 fps. `tests/clicks.test.mjs` keeps the limit of 2 ms on its own score, so
+a delay in the engine would still be noticed.
+
+## 9. Scores declare their stems and their type (2026-12-27)
+
+In comments, like `@sections`. Guessing a stem from the name of a track would be wrong in silence.

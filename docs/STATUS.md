@@ -1,15 +1,29 @@
 # Status
 
-**Phase 0: does it sound good?** In progress (2026-12-27). It now compares two engines.
+**Phase 1: the whole path.** Built (2026-12-27); waiting for the owner. Phase 2 has not started.
+
+| Part | State |
+| --- | --- |
+| `sm new`, `sm render`, `sm check` | Work for `track` and `cue`. `bed` belongs to phase 2. |
+| Finished folder | Complete from one command. See [output.md](output.md). |
+| Engines | `code` (Walzer) and `import` work. `model` only says that it is not available. |
+| Licences | 67 recordings registered with author and link. Every export goes through the gate. |
+| Tests | Each check has a score or a folder that is broken on purpose and must fail for that reason. |
+| The song | `festival-zither-long`, 88 seconds, passes every check. The owner approved it. |
+
+Pending:
+
+- `festival-zither-long.js` is on the branch `claude/festival-zither-long`, not merged here.
+- The other scores in `scores/edm/` and `scores/sketches/` have no `@sections` or `@stems`, so `sm render`
+  refuses them. `scripts/render-edm.mjs` and `scripts/render-sketches.mjs` still render them.
+
+**Phase 0: does it sound good?** The owner approved four EDM pieces made with Walzer and asked to start
+phase 1 with it. The blind comparison is still open:
 
 | Engine | State |
 | --- | --- |
-| Walzer 0.2.0 | Three sketches rendered twice, files identical. They need 30-second versions. |
-| ACE Music v1 Flash | Licence read, download measured. Waiting for permission to install. |
+| Walzer 0.2.0 | Used for phase 1. |
+| ACE Music v1 Flash | Installed in `.engines/`. Waiting for a free machine to measure it and make its songs. |
+| Lyria 4 | Two songs, for testing only. They can never be exported. |
 
-Not measured yet: peak memory, time per song and repeatability of ACE Music on the M2 Pro, and how
-exact the hits found with htdemucs are against Walzer's known times.
-
-Next, after permission: install, measure, test the hits, deliver six files named A to F without
-saying which engine made each one. Then stop. The owner wants to focus on EDM afterwards;
-`festival-edm` is a first sketch for that and is not part of the comparison.
+Not measured yet: memory, time per song and repeatability of ACE Music on the M2 Pro.

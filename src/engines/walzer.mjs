@@ -5,30 +5,37 @@
 // Everything here depends on 0.2.0 internals: recheck it before changing the version.
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
+import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { Worker } from "node:worker_threads";
 import { AUDIO_URL, compileProgram, compileWithPacks, evaluate } from "walzerjs";
 
 const run = promisify(execFile);
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url)); // ends in a slash
 const CACHE = join(ROOT, ".cache", "samples");
 const PACKAGE = join(ROOT, "node_modules", "walzerjs");
 export const SAMPLE_RATE = 48000;
+/** The synthesized sounds come from the engine itself, so it is credited like a recording. */
+export const CREDIT = { name: "Walzer 0.2.0", author: "Dominik Scholz", licence: "MIT", link: "https://github.com/DominikScholz/walzer" };
+
+const WARM_UP = 8; // seconds of a looping score played before the pass that is kept
 
 // Sample sources cleared for commercial use. Anything else stops the render.
 const CLEARED = [/^CC0/i, /^MIT/i, /^Unlicense/i];
 
 /** Compiles a score file. Scores are code, so only files inside this repo are accepted. */
 export async function compile(file) {
-  if (!file.startsWith(ROOT)) throw new Error(`Refusing to run a score outside this repo: ${file}`);
+  file = await realpath(file); // a link inside the repo may point outside
+  if (!file.startsWith(await realpath(ROOT) + sep)) throw new Error(`Refusing to run a score outside this repo: ${file}`);
   const program = evaluate(await readFile(file, "utf8"));
   const compiled = await compileWithPacks(() => compileProgram(program));
   const warnings = [...program.warnings, ...compiled.warnings];
   if (warnings.length) throw new Error(`Score has warnings:\n${warnings.join("\n")}`);
   if (compiled.deferred.length) throw new Error("Length-dependent sample controls are not supported.");
-  return { program, ...compiled };
+  // A score that loops says so by leaving "loop" out; here it is always true or false.
+  return { program, ...compiled, score: { ...compiled.score, loop: compiled.score.loop !== false } };
 }
 
 async function fetchBytes(url, attempts = 3) {
@@ -78,22 +85,62 @@ async function decode(path) {
 }
 
 export async function loadSamples(sources) {
-  const queue = Object.entries(sources);
   const loaded = {};
-  const load = async ([id, source]) => {
-    if (!CLEARED.some((ok) => ok.test(source.license ?? "")))
-      throw new Error(`No commercial licence on record for ${id}: "${source.license}"`);
-    const file = await download(source);
-    loaded[id] = { ...(await decode(file.path)), url: file.url, sha256: file.sha256, license: source.license };
-  };
-  // Six at a time: more parallel connections make GitHub's file host time out.
-  await Promise.all(Array.from({ length: 6 }, async () => {
-    while (queue.length) await load(queue.shift());
-  }));
+  await eachSource(sources, async (id, file, license) => {
+    loaded[id] = { ...(await decode(file.path)), url: file.url, sha256: file.sha256, license };
+  });
   return loaded;
 }
 
-/** Renders a compiled one-shot score to stereo Float32 at 48 kHz. */
+/** Downloads every recording and says what it is, without decoding or rendering anything. */
+export async function recordings(sources) {
+  const list = [];
+  await eachSource(sources, async (id, { url, sha256 }, licence) => list.push({ name: id, sha256, licence, link: url }));
+  return list.sort((a, b) => (a.name < b.name ? -1 : 1));
+}
+
+async function eachSource(sources, use) {
+  const queue = Object.entries(sources);
+  const next = async ([id, source]) => {
+    if (!CLEARED.some((ok) => ok.test(source.license ?? "")))
+      throw Object.assign(new Error(`No commercial licence on record for ${id}: "${source.license}"`), { check: "licences" });
+    await use(id, await download(source), source.license);
+  };
+  // Six at a time: more parallel connections make GitHub's file host time out.
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (queue.length) await next(queue.shift());
+  }));
+}
+
+/**
+ * Where a recording comes from, read from Walzer's THIRD_PARTY_NOTICES.txt and, for VCSL, from the
+ * README of the library. Throws when neither says it: an author is never guessed.
+ */
+export async function provenance({ name, link }) {
+  if (link.startsWith("https://raw.githubusercontent.com/sgossner/VCSL/"))
+    return { source: "Versilian Community Sample Library (VCSL)", author: "Versilian Studios LLC", link };
+  const notices = await readFile(join(PACKAGE, "THIRD_PARTY_NOTICES.txt"), "utf8");
+  const file = link.split("/").at(-1);
+  const at = notices.search(new RegExp(`^(.*: )?${file.replaceAll(".", "\\.")}( — .*)?$`, "m"));
+  if (at < 0) {
+    // The notices: "Walzer's own code, original compositions and generated sample assets are MIT licensed."
+    if (["rim", "shaker"].includes(name)) return { source: "Generated by Walzer 0.2.0", author: CREDIT.author, link: CREDIT.link };
+    throw new Error(`${name}: ${file} is not in Walzer's notices; find its author by hand`);
+  }
+  const [title, ...lines] = notices.slice(at).split("\n\n")[0].split("\n");
+  const from = lines.find((line) => line.startsWith("Original: ")) ?? lines.find((line) => line.startsWith("Source: "));
+  const original = from?.replace(/^\w+: /, "");
+  const collection = original?.includes("sgossner/VCSL") ? await provenance({ name, link: original }) : undefined;
+  const author = title.split(" — ")[1] ?? collection?.author;
+  if (!author || !original) throw new Error(`${name}: Walzer's notices do not name its author; find it by hand`);
+  const place = original.replace(/^https:\/\/(www\.)?/, "").replace(/^raw\.githubusercontent\.com\/([^/]+\/[^/]+).*/, "github.com/$1").replace(/^(freesound\.org)\/.*/, "$1");
+  return { source: `${collection?.source ?? place}, bundled with Walzer 0.2.0`, author, link: original };
+}
+
+/**
+ * Renders a compiled score to stereo Float32 at 48 kHz. A score that loops gives one pass, taken once
+ * the sounds that ring over the end of the pass before are already there, so it repeats without a gap.
+ */
 export async function render({ score, sources }, { intensity = 1 } = {}) {
   const samples = await loadSamples(sources);
   const assets = Object.fromEntries(Object.entries(score.assets ?? {}).map(([id, asset]) => {
@@ -134,18 +181,94 @@ export async function render({ score, sources }, { intensity = 1 } = {}) {
   free(ptr, json);
 
   x.music_intensity(handle, intensity);
-  const tail = score.tail ?? 0;
-  x.music_finish_after(handle, 1, tail);
-  const frames = Math.round(score.seconds * SAMPLE_RATE) + Math.floor(tail * SAMPLE_RATE);
+  const tail = score.loop ? 0 : score.tail ?? 0;
+  const pass = Math.round(score.seconds * SAMPLE_RATE);
+  const frames = pass + Math.floor(tail * SAMPLE_RATE);
+  const skip = score.loop ? Math.round(Math.ceil(WARM_UP / score.seconds) * score.seconds * SAMPLE_RATE) : 0;
+  if (!score.loop) x.music_finish_after(handle, 1, tail);
   const left = new Float32Array(frames), right = new Float32Array(frames);
-  for (let at = 0; at < frames; at += 512) {
-    const count = Math.min(512, frames - at);
+  for (let at = -skip; at < frames; ) {
+    const count = Math.min(512, (at < 0 ? 0 : frames) - at);
     const block = new Float32Array(x.memory.buffer, x.music_render(handle, count), count * 2);
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; at >= 0 && i < count; i++) {
       left[at + i] = block[i * 2];
       right[at + i] = block[i * 2 + 1];
     }
+    at += count;
   }
   x.music_destroy(handle);
   return { left, right, sampleRate: SAMPLE_RATE, samples };
+}
+
+/** The score with every event outside `keep` silent. Silent kicks still duck what they duck. */
+const only = (score, keep) => ({ ...score, events: score.events.map((e, i) => (keep(e, i) ? e : { ...e, p: { ...e.p, gain: 0 } })) });
+/** The master's gain without its compressor, limiter and filter, so that parts add up. */
+const unmastered = (score) => ({ ...score, master: { gain: score.master?.gain ?? 1, dc: 0, limiter: "none", ceiling: 0 } });
+
+/** The finished mix and, apart, each group of tracks before the master chain. `groups`: name to track names. */
+export async function renderParts({ score, sources }, groups) {
+  const flat = unmastered(score);
+  const [mix, ...parts] = await Promise.all([
+    renderApart({ score, sources }),
+    ...Object.values(groups).map((names) =>
+      renderApart({ sources, score: only(flat, (e) => names.includes(score.tracks[e.track].name)) })),
+  ]);
+  return { mix, parts: Object.fromEntries(Object.keys(groups).map((name, i) => [name, parts[i]])) };
+}
+
+/**
+ * When each hit is heard, in ms: the first sample above 1 % of its own peak. Hits of a render are at
+ * least APART seconds from each other and have no reverb, so the end of one does not hide the next.
+ * `hits` is a list of { t, events }: seconds, and the indexes of its events. A silent hit gives NaN.
+ */
+export async function hitStarts({ score, sources }, hits) {
+  const APART = 0.6, flat = unmastered({ ...score, loop: false });
+  const groups = [];
+  for (const [i, { t }] of hits.entries()) {
+    const free = groups.find((group) => t - hits[group.at(-1)].t >= APART);
+    if (free) free.push(i);
+    else groups.push([i]);
+  }
+  const starts = [];
+  await Promise.all(groups.map(async (group) => {
+    const wanted = new Set(group.flatMap((i) => hits[i].events));
+    const { events, ...alone } = only(flat, (_, i) => wanted.has(i));
+    const needed = events.filter((e, i) => wanted.has(i) || e.p?.duckorbit !== undefined).map((e) => ({ ...e, p: { ...e.p, room: 0 } }));
+    const ids = new Set(needed.map((e) => e.src.sample));
+    const pick = (table) => Object.fromEntries(Object.entries(table ?? {}).filter(([id]) => ids.has(id)));
+    const { left, right } = await renderApart({ sources: pick(sources), score: { ...alone, events: needed, assets: pick(score.assets) } });
+    for (const i of group) {
+      const from = Math.max(0, Math.round((hits[i].t - 0.1) * SAMPLE_RATE)), to = Math.round((hits[i].t + 0.08) * SAMPLE_RATE);
+      const level = Array.from(left.subarray(from, to), (v, k) => Math.max(Math.abs(v), Math.abs(right[from + k])));
+      const peak = level.reduce((a, b) => Math.max(a, b), 0);
+      starts[i] = peak > 0.001 ? ((from + level.findIndex((v) => v > peak * 0.01)) / SAMPLE_RATE) * 1000 : NaN;
+    }
+  }));
+  return starts;
+}
+
+/**
+ * The end of a looping score when nothing starts after it, and the sample where it ends. In the loop
+ * itself, the hits that open the next pass can hide a note that was cut dead.
+ */
+export async function loopEnd({ score, sources }) {
+  const audio = await renderApart({ sources, score: { ...unmastered(score), loop: false, tail: 0.1 } });
+  return { audio, at: Math.round(score.seconds * SAMPLE_RATE) };
+}
+
+/** `render` in another thread, at most six at a time. Every render gets a fresh engine. */
+let running = 0;
+const waiting = [];
+export async function renderApart(workerData) {
+  if (running === 6) await new Promise((resolve) => waiting.push(resolve));
+  else running++;
+  try {
+    return await new Promise((resolve, reject) => {
+      const worker = new Worker(new URL("walzer-worker.mjs", import.meta.url), { workerData });
+      worker.once("message", resolve).once("error", reject);
+    });
+  } finally {
+    if (waiting.length) waiting.shift()();
+    else running--;
+  }
 }

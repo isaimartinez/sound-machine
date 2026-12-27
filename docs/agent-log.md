@@ -6,3 +6,16 @@
 - Read Walzer's API and sound design docs. Checked the npm package: no WAV exporter in it.
 - Wrote an offline renderer for the 0.2.0 WASM engine and three original sketches.
 - Balanced the sketches from per-track levels. Nobody has judged the sound yet.
+- Added the format of `beats.json` with its tests, a detector of kicks and snares, the taste reader and
+  ten EDM scores. The owner approved four of them.
+- Installed ACE Music, not measured yet. Two Lyria 4 songs joined the blind test, for testing only.
+
+## 2026-12-27: phase 1
+
+- Built `sm new`, `sm render` and `sm check`, the finished folder, the stems and three engines.
+- Registered 67 recordings with the authors that Walzer's notices and the VCSL README give.
+- Broken scores found faults in the checks themselves: a loop cut hidden by the kick that opens the next
+  pass, a crash when a hit makes no sound, and scores that loop treated as if they did not.
+- The long song found one more: fast snare rolls confused the click test. It also showed that muffled
+  kicks are heard up to 10 ms after their time, so that limit is now one frame of video.
+- Rendered `festival-zither-long` with `sm render`: same audio, byte for byte, as the version approved.
