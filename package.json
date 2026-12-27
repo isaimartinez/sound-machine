@@ -1,0 +1,16 @@
+{
+  "name": "sound-machine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turn a score into finished audio, with exact beat timings. Runs locally.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sketch": "node scripts/render-sketches.mjs"
+  },
+  "dependencies": {
+    "walzerjs": "0.2.0"
+  }
+}
