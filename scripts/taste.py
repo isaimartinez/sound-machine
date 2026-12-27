@@ -27,11 +27,11 @@ MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.
 MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 NOTES = "C C# D Eb E F F# G Ab A Bb B".split()
 SCALES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10]}  # for scripts/import_test.py
-MISSED, SLIDE = 0.2, 0.08  # past these the bars would be cut in the wrong place; steady songs stay under 0.16 and 0.04
+MISSED, SLIDE = 0.2, 0.15  # past these the bars would be cut in the wrong place; steady songs stay under 0.16 and 0.1
 HUSH = 12  # dB under the bars before it that counts as silence before a drop
 PUMP = 6  # dB the tones dip after a kick when they clearly pump; a smaller dip proves nothing either way
 SURE = 0.2  # how far ahead the best key must be; closer calls were often wrong
-BANDS = {"sub": (20, 60), "bass": (60, 200), "low_mid": (200, 800), "mid": (800, 3000), "high": (3000, 8000), "air": (8000, 18000)}
+BANDS = {"sub": (20, 60), "bass": (60, 200), "low_mid": (200, 800), "mid": (800, 3000), "high": (3000, 8000), "air": (8000, 15000)}  # MP3s often stop at 15 or 16 kHz
 
 
 def db(power):
@@ -282,13 +282,34 @@ def read(audio, stems, path=""):
     top = np.percentile(bar_loud, 90)
     look = np.column_stack([np.maximum(bar_loud, top - 30), np.maximum(bar_bands, bar_bands.max(0) - 30)] + [np.maximum(v, top - 30) for v in bar_stems.values()])
     heavy = np.maximum(bar_bands[:, 0], bar_bands[:, 1])
-    full = (bar_loud > top - 4) & (heavy > np.percentile(heavy, 90) - 6) & (bar_stems["drums"] > np.percentile(bar_stems["drums"], 90) - 7)
+    # A finished song can be as loud in a break as in a drop: what tells a drop is the kick under it.
+    bar_kick = db(by_bar(drum_power[:, (hz >= 30) & (hz < 150)].sum(1), edges))
+    full = (bar_loud > top - 4) & (heavy > np.percentile(heavy, 90) - 6) & (bar_kick > np.percentile(bar_kick, 90) - 8)
+    for i in range(1, bars - 1):
+        if full[i - 1] and full[i + 1] and bar_loud[i] > top - 4:
+            full[i] = True  # one loud bar without a kick is a fill, not the end of the drop
+        elif full[i] and not full[i - 1] and not full[i + 1]:
+            full[i] = False  # and one hit alone is not a drop
+    # A bare beat for mixing, at the very start or end, is not a drop either: it has clearly less on top.
+    beat = np.zeros(bars, bool)
+    tops = db(by_bar(mix[:, (hz >= 2000) & (hz < 14000)].sum(1), edges))
+    on = np.flatnonzero(full)
+    if len(on):
+        thin = np.percentile(tops[on], 75) - 2
+        runs = np.split(on, np.flatnonzero(np.diff(on) > 1) + 1)
+        if len(runs) > 1 and on[0] <= 1 and tops[runs[0]].mean() < thin:
+            beat[runs[0]] = True
+        end = runs[-1][::-1]
+        for n in range(4, len(end)):
+            if tops[end[n - 1]] < thin and tops[end[:n]].mean() < thin:
+                beat[end[:n]] = True
+    full &= ~beat
 
     parts = []
-    for a, b in sections(full, look):
+    for a, b in sections(full + 2 * beat, look):
         is_full = bool(full[a])
         climb = np.polyfit(range(b - a), bar_loud[a:b], 1)[0] * (b - a) if b - a > 1 else 0.0
-        parts.append({"kind": "full" if is_full else "rising" if climb > 3 else "light", "from_bar": a, "to_bar": b})
+        parts.append({"kind": "beat" if beat[a] else "full" if is_full else "rising" if climb > 3 else "light", "from_bar": a, "to_bar": b})
     for p in parts:
         p["bars"] = p["to_bar"] - p["from_bar"]
         p["level_db"] = bar_loud[p["from_bar"]: p["to_bar"]].mean() - top
@@ -385,7 +406,7 @@ TRAITS = [
     ("harmony.movement", "How much harmony moves", 0.06),
     ("texture.width_db", "Stereo width (dB, higher is wider)", 3), ("texture.crest_db", "Punch: peaks over average (dB)", 2),
     ("texture.bands_db.sub", "Sub, under 60 Hz (dB of total)", 3), ("texture.bands_db.bass", "Bass, 60-200 Hz", 3), ("texture.bands_db.low_mid", "Low mids, 200-800 Hz", 3),
-    ("texture.bands_db.mid", "Mids, 0.8-3 kHz", 3), ("texture.bands_db.high", "Highs, 3-8 kHz", 3), ("texture.bands_db.air", "Air, over 8 kHz", 3), ("texture.stems.vocals", "Share that is voice", 0.1),
+    ("texture.bands_db.mid", "Mids, 0.8-3 kHz", 3), ("texture.bands_db.high", "Highs, 3-8 kHz", 3), ("texture.bands_db.air", "Air, 8-15 kHz", 3), ("texture.stems.vocals", "Share that is voice", 0.1),
 ]
 
 
