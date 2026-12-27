@@ -26,6 +26,7 @@ RATE, HOP = 44100, 441  # frames of 10 ms
 MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
 MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 NOTES = "C C# D Eb E F F# G Ab A Bb B".split()
+SCALES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10]}  # for scripts/import_test.py
 MISSED, SLIDE = 0.2, 0.08  # past these the bars would be cut in the wrong place; steady songs stay under 0.16 and 0.04
 HUSH = 12  # dB under the bars before it that counts as silence before a drop
 PUMP = 6  # dB the tones dip after a kick when they clearly pump; a smaller dip proves nothing either way
@@ -71,8 +72,9 @@ def repeats(onsets):
     return lambda lag: float(same[max(int(lag) - 3, 0): int(lag) + 4].max(initial=0))
 
 
-def tempo(onsets, alike):
+def tempo(onsets, alike=None):
     """Steady tempo: the pulse whose multiples explain the onsets, and whose bar of four beats repeats."""
+    alike = alike or repeats(onsets)
     size = 2 ** int(np.ceil(np.log2(len(onsets) * 16)))
     wave = np.abs(np.fft.rfft(onsets - onsets.mean(), size))
     wave = wave / wave.max() + 0.01
