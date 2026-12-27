@@ -113,28 +113,37 @@ def find_drops(mono, bpm, line, taste):
     """Beats where lows, mids and highs jump together into a stretch as strong as the song's strongest.
 
     Taste's own sections start too early when an intro is loud. Checked on 17 files made from our
-    sketches: the first drop was right in 15, and in the other two the jump was under JUMP."""
+    sketches: the first drop was right in 15, and in the other two the jump was under JUMP. It was then
+    adjusted on the two Lyria songs, so those two do not count as a test."""
     beat = 60 / bpm
     line %= beat
     hz, power = taste.spectrum(mono)
     count = int((len(mono) / taste.RATE - line) / beat)
     edges = ((line + np.arange(count + 1) * beat) * taste.RATE / taste.HOP).astype(int)
     level = np.stack([taste.db(taste.by_bar(power[:, (hz >= a) & (hz < b)].sum(1), edges)) for a, b in ((20, 150), (150, 2000), (2000, 16000))], 1)
-    level = np.maximum(level, level.max(0) - 24).mean(1)
+    level = np.maximum(level, level.max(0) - 24)
+    low, level = level[:, 0], level.mean(1)
     if count < 20:
         return []
     after = np.array([level[i: i + 8].mean() for i in range(count - 7)])
-    strong = np.percentile(after, 90) - 1.5
+    strong = np.percentile(after, 90) - 2.5
     jump = np.array([level[i: i + 4].mean() - level[i - 4: i].mean() if i >= 8 and after[i] >= strong else 0 for i in range(len(after))])
     if jump.max() < JUMP:
         return []
-    return [float(line + i * beat) for i in range(len(jump)) if jump[i] >= jump.max() / 2 and jump[i] == jump[max(0, i - 8): i + 9].max()]
+    found = [i for i in range(len(jump)) if jump[i] >= jump.max() / 2 and jump[i] == jump[max(0, i - 8): i + 9].max()]
+    # A fill can start a beat or two early; the drop is where the kick and the bass come in.
+    found = [max(range(i - 2, min(i + 3, count)), key=lambda k: low[k] - low[k - 1]) for i in found]
+    return [float(line + i * beat) for i in found]
 
 
 def choose(bpm, line, drops, seconds, wanted=None):
-    """Where to start the 30 seconds, always on a bar line, and why. A drop is always on a bar line."""
+    """Where to start the 30 seconds, always on a bar line, and why. A drop is always on a bar line.
+    `line` is None when the song has no grid to measure bars on."""
     if seconds <= SECONDS + 0.05:
         return 0.0, f"the whole song ({seconds:.1f} s)" + (f", with silence up to {SECONDS:g} s" if seconds < SECONDS - 0.05 else "")
+    if line is None:
+        start = min(max(wanted or 0, 0), seconds - SECONDS)
+        return start, f"from {start:.1f} s, NOT ON A BAR LINE because the song has no steady grid" + ("" if wanted is not None else ": listen to it, and use --from if this is the wrong part")
     bar = 240 / bpm
     line = (drops[0] if drops else line) % bar
     last = int(np.floor((seconds - SECONDS - line) / bar + 1e-6))  # last bar line with 30 s after it
@@ -203,16 +212,19 @@ def main():
             asked, asked_key = ASKED[style]
             audio = taste.load(path)
             profile = taste.read(audio, taste.separate(audio, model, device), path)
-            bpm = profile["tempo"]["bpm"]
-            print(f"\n{style} ({path.name}, {profile['seconds']:.1f} s)\n  Tempo: {tempo_verdict(bpm, asked, profile['groove']['kicks_per_bar'])}")
+            bpm, problems = profile["tempo"]["bpm"], profile.get("problems")  # with problems there is no grid, form or groove
+            verdict = (f"NOT CONFIRMED: asked for {asked} bpm; the nearest reading is {bpm:.2f}, but {'; '.join(problems)}." if problems
+                       else tempo_verdict(bpm, asked, profile["groove"]["kicks_per_bar"]))
+            print(f"\n{style} ({path.name}, {profile['seconds']:.1f} s)\n  Tempo: {verdict}")
             local = pieces(audio, taste)
             if local and max(abs(p / bpm - 1) for p in local) > 2 * CLOSE:
                 print(f"  Tempo is NOT STEADY, or hard to read: 20 s stretches read {', '.join(f'{p:.1f}' for p in local)} bpm. Bar lines may be off.")
             if profile["tempo"]["clearness"] < 1.1:
                 print("  The pulse is not clear (another tempo fits almost as well): check it by ear.")
             print(f"  Key: {key_verdict(profile['harmony'], asked_key, taste)}")
-            drops = find_drops(audio.mean(0), bpm, profile["first_bar_at"], taste)
-            start, why = choose(bpm, profile["first_bar_at"], drops, profile["seconds"], starts.get(style))
+            line = None if problems else profile["first_bar_at"]
+            drops = [] if problems else find_drops(audio.mean(0), bpm, line, taste)
+            start, why = choose(bpm, line, drops, profile["seconds"], starts.get(style))
             print(f"  Part taken: {why}.")
             parts[style], chosen[style] = Path(folder) / f"{style}.wav", start
             cut(path, parts[style], start)
