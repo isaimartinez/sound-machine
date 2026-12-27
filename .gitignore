@@ -8,3 +8,7 @@ out/
 .env
 .env.*
 .engines/
+
+# Audio the owner brings in: never in git
+imports/
+references/

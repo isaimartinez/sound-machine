@@ -1,0 +1,23 @@
+{
+  "tribal-electronic": {
+    "bpm": 124,
+    "key": "D minor",
+    "seed": 21,
+    "text": "Instrumental tribal electronic dance track, no vocals. Congas, darbuka, toms, claves and shakers over a deep four-on-the-floor kick, rolling synth bass, a wooden marimba melody and short dark synth stabs. Hypnotic and driving. Hand drums gather over a low drone, tension builds with a tom roll and a noise riser, then a powerful drop. Clean, punchy, modern club mix.",
+    "tags": "[Intro - Hand Drums, Low Drone]\n\n[Build - Tom Roll, Noise Riser]\n\n[Drop - Full Drums, Rolling Bass, Marimba Melody]\n\n[Outro - Final Hit]"
+  },
+  "electronic-cumbia": {
+    "bpm": 100,
+    "key": "A minor",
+    "seed": 31,
+    "text": "Instrumental electronic cumbia, no vocals. Guiro scraper, congas, cowbell, punchy electronic kick and snare, walking cumbia synth bass, off-beat organ chords and a catchy accordion-like synth lead. Festive and danceable. Starts with scraper, congas and a filtered organ, a short snare build, then the full band drops in. Clean, punchy, modern mix.",
+    "tags": "[Intro - Guiro, Congas, Filtered Organ]\n\n[Build - Snare Roll]\n\n[Drop - Full Beat, Cumbia Bass, Accordion-like Synth Lead]\n\n[Outro - Final Hit]"
+  },
+  "melodic-house": {
+    "bpm": 120,
+    "key": "F# minor",
+    "seed": 11,
+    "text": "Instrumental melodic house, no vocals. Warm supersaw chords pumping under the kick, plucked synth arpeggio with delay, rolling analog bass, crisp claps and hats, and an emotional synth lead melody. Uplifting and nostalgic. Filtered pads and arpeggio open up slowly, a snare roll and noise riser build tension, then a wide euphoric drop. Clean, punchy, modern club mix.",
+    "tags": "[Intro - Filtered Pads, Plucked Arpeggio]\n\n[Build - Snare Roll, Noise Riser]\n\n[Drop - Supersaw Chords, Rolling Bass, Synth Lead]\n\n[Outro - Final Chord]"
+  }
+}
