@@ -30,20 +30,20 @@ const zither = tune.sound("dantranh");
 const solo = room(bend(zither, 3, 0.07).hpf(170).gain(10)).room(0.3).delay(0.22).delaysync(3 / 16).delayfeedback(0.42).during("0-5.75");
 const body = arena(stack(tune, tune.transpose(-12).velocity(0.5)).sound("sawtooth").unison(3).detune(0.09).spread(0.5).adsr(0.02, 0.25, 0.7, 0.15).gate(0.95)
   .hpf(300).lpf("<900 1200 1700 2300 3000 5000>").gain(0.42)).room(0.3).during("0-5.75");
-const edge = bend(tune.transpose(12).sound("dantranh"), 3, 0.05).hpf(1100).gain(10).pan(0.44).during(drop);
+const edge = bend(tune.sound("dantranh"), 3, 0.05).hpf(500).gain(7).pan(0.44).during(drop);
 const climb = room(at("[~@12 [4 5 6 7 8 9 10 11]@4]", 4).sound("dantranh").hpf(250).velocity("[1@12 [.5 .55 .6 .7 .75 .8 .9 1]@4]")
   .gain(6.5)).room(0.35).during("5-6 13-14");
 
-// The lead: the same bend in every layer, so the wall seems to be plucked
+// The lead: the same bend in every layer, so the wall seems to be plucked. It sings where the zither
+// sang in the break; the octave above is only a shine
 const lead = arena(bend(stack(
-  tune.transpose(12).sound("supersaw").unison(7).detune(0.19).spread(1),
-  tune.sound("supersaw").unison(5).detune(0.14).spread(0.8).velocity(0.7),
-  tune.sound("square").velocity(0.25),
-), 4, 0.045).adsr(0.002, 0.18, 0.72, 0.05).gate(0.9).distort(0.4).hpf(560).lpf(12000).gain(0.84).duck(0.35, 0.1)
+  tune.sound("supersaw").unison(7).detune(0.18).spread(1),
+  tune.transpose(12).sound("supersaw").unison(5).detune(0.2).spread(1).velocity(0.4),
+), 4, 0.045).adsr(0.002, 0.18, 0.72, 0.05).gate(0.9).distort(0.4).hpf(480).lpf(9500).gain(0.9).duck(0.35, 0.1)
   .delay(0.1).delaysync(3 / 16).delayfeedback(0.25)).room(0.2).during(drop);
 // A second voice above it, only the last time round
-const above = arena(at("<~!10 [~@4 11@6 ~@6] [~@4 13@4 ~@8] [~@8 13@4 12@4] [11@6 12@2 ~@8]>", 5).sound("supersaw").unison(3).detune(0.1).spread(0.9)
-  .adsr(0.03, 0.2, 0.7, 0.2).hpf(900).lpf(9000).vib(5, 0.1).gain(0.5).duck(0.4, 0.12)).room(0.35).during("10-14");
+const above = arena(at("<~!10 [~@4 11@6 ~@6] [~@4 13@4 ~@8] [~@8 13@4 12@4] [11@6 12@2 ~@8]>", 4).sound("supersaw").unison(3).detune(0.1).spread(0.9)
+  .adsr(0.03, 0.2, 0.7, 0.2).hpf(500).lpf(7000).vib(5, 0.1).gain(0.4).duck(0.4, 0.12)).room(0.35).during("10-14");
 
 // Chords: wide and slow in the break, then thrown out of the way by every kick
 const driven = (p) => arena(p.sound("supersaw").unison(7).detune(0.23).spread(1).distort(0.5));
