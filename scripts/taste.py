@@ -19,14 +19,17 @@ from demucs.pretrained import get_model
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, find_peaks, sosfiltfilt, stft
 
-from detect_hits import find, level, place_kick
+from detect_hits import find, level, place_kick, snares
 
 ROOT = Path(__file__).resolve().parent.parent
 RATE, HOP = 44100, 441  # frames of 10 ms
 MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
 MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 NOTES = "C C# D Eb E F F# G Ab A Bb B".split()
-SCALES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10]}
+MISSED, SLIDE = 0.2, 0.08  # past these the bars would be cut in the wrong place; steady songs stay under 0.16 and 0.04
+HUSH = 12  # dB under the bars before it that counts as silence before a drop
+PUMP = 6  # dB the tones dip after a kick when they clearly pump; a smaller dip proves nothing either way
+SURE = 0.2  # how far ahead the best key must be; closer calls were often wrong
 BANDS = {"sub": (20, 60), "bass": (60, 200), "low_mid": (200, 800), "mid": (800, 3000), "high": (3000, 8000), "air": (8000, 18000)}
 
 
@@ -60,17 +63,61 @@ def flux(power, hz, low, high):
     return np.maximum(rise - uniform_filter1d(rise, 100), 0)
 
 
-def tempo(onsets):
-    """Steady tempo: the pulse whose multiples explain the onsets best."""
+def repeats(onsets):
+    """How alike the onsets are to themselves after a given number of frames, 1 = the same."""
+    x = uniform_filter1d(onsets, 3) - onsets.mean()
+    same = np.fft.irfft(np.abs(np.fft.rfft(x, 2 * len(x))) ** 2)[: len(x)]
+    same = same / same[0] * len(x) / (len(x) - np.arange(len(x)))
+    return lambda lag: float(same[max(int(lag) - 3, 0): int(lag) + 4].max(initial=0))
+
+
+def tempo(onsets, alike):
+    """Steady tempo: the pulse whose multiples explain the onsets, and whose bar of four beats repeats."""
     size = 2 ** int(np.ceil(np.log2(len(onsets) * 16)))
     wave = np.abs(np.fft.rfft(onsets - onsets.mean(), size))
+    wave = wave / wave.max() + 0.01
     bpm = np.arange(65, 200, 0.02)
     at = lambda k: wave[np.round(bpm / 60 * k * size * HOP / RATE).astype(int)]
     # People tap most dance music between 100 and 180.
-    score = (at(1) + at(2) + 0.7 * at(4)) * np.exp(-0.5 * (np.log2(bpm / 132) / 0.42) ** 2)
+    score = (at(1) + at(2) + 0.7 * at(4)) * at(4) ** 0.5 * np.exp(-0.5 * (np.log2(bpm / 132) / 0.42) ** 2)
+    peaks, _ = find_peaks(score, distance=100)
+    peaks = peaks[np.argsort(-score[peaks])][:8]
+    bar = 240 / bpm[peaks] * RATE / HOP
+    score = score[peaks] * [max(alike(b), 0.02) + max(alike(2 * b), 0.02) for b in bar]
     best = int(np.argmax(score))
-    away = np.abs(np.log2(bpm / bpm[best])) > 0.03
-    return float(bpm[best]), float(score[best] / score[away].max())
+    away = np.abs(np.log2(bpm[peaks] / bpm[peaks[best]])) > 0.03
+    return float(bpm[peaks[best]]), float(score[best] / max(score[away].max(initial=0), 1e-9))
+
+
+def odd_meter(alike, beat, claps):
+    """The bar length in beats when it is clearly not four, or None."""
+    # The onsets repeat better after that many beats than after one more or one less.
+    gain = {m: alike(m * beat) - (alike((m - 1) * beat) + alike((m + 1) * beat)) / 2 for m in (3, 5, 7)}
+    best = max(gain, key=gain.get)
+    if gain[best] > 0.1 and alike(best * beat) > alike(4 * beat) + 0.05:
+        return best
+    # Under an even kick only the snare tells: how much of where it falls does each bar length explain?
+    at = np.round((np.array(claps) * RATE / HOP - claps[0] * RATE / HOP) / beat).astype(int) if len(claps) >= 8 else np.zeros(1, int)
+    hit = np.zeros(at.max() + 1)
+    hit[at] = 1
+    if len(hit) < 24 or hit.std() == 0:
+        return None
+    explained = {m: sum(len(hit[k::m]) * (hit[k::m].mean() - hit.mean()) ** 2 for k in range(m)) / (len(hit) * hit.var()) for m in (3, 4, 5, 7)}
+    best = max(explained, key=explained.get)
+    return best if best != 4 and explained[best] > explained[4] + 0.25 else None
+
+
+def off_grid(hits, line, bar):
+    """How badly the kicks miss a steady grid of sixteenths: the share that do, and how far they slide along the song."""
+    at = (np.array(hits) * RATE / HOP - line) / bar
+    if len(at) < 8:
+        return 1.0, 1.0
+    miss = at * 16 - np.round(at * 16)
+    turn = np.exp(2j * np.pi * miss)
+    pieces = [turn[(at >= b) & (at < b + 6)] for b in np.arange(0, at.max() - 3, 3)]
+    pieces = [p.mean() for p in pieces if len(p) >= 8]
+    slide = float(np.ptp(np.unwrap(np.angle(pieces)))) / (2 * np.pi) if pieces else 0.0
+    return float((np.abs(miss) > 0.17).mean()), slide
 
 
 def comb(env, first, step):
@@ -95,48 +142,54 @@ def by_bar(values, edges):
     return np.array([values[min(int(a), len(values) - 1): max(int(b), int(a) + 1)].mean(0) for a, b in zip(edges[:-1], edges[1:])])
 
 
-def grid(kick, all_onsets, tones, loud, hits):
-    """Tempo, first bar line and bar edges, in frames of 10 ms. Assumes 4/4 and a steady tempo."""
-    bpm, clear = tempo(all_onsets + kick)
+def grid(kick, all_onsets, loud, hits, claps, bpm):
+    """First bar line and bar length, in frames of 10 ms. Assumes 4/4 and a steady tempo."""
     beat = 60 / bpm * RATE / HOP
-    # Sharpen the tempo and the phase on the exact kick times.
+    kicks, claps = np.array(hits) * RATE / HOP, np.array(claps) * RATE / HOP
+    # The beat is where kicks and, above all, snares fall; the other onsets only settle ties.
     shifts = np.arange(0, beat, 0.5)
     pulse = uniform_filter1d(3 * kick / kick.mean() + all_onsets / all_onsets.mean(), 3)
-    first = shifts[int(np.argmax([comb(pulse, s, beat) for s in shifts]))]
+    pulse = np.array([comb(pulse, s, beat) for s in shifts])
+    near = lambda t, s: np.exp(-0.5 * (((t - s + beat / 2) % beat - beat / 2) / 3) ** 2).sum()
+    on = np.array([near(kicks, s) + 2 * near(claps, s) for s in shifts]) / max(len(kicks) + 2 * len(claps), 1)
+    fit = on + 0.3 * pulse / pulse.max()
+    first = shifts[int(np.argmax(fit))]
+    # Sharpen the tempo and the phase on the exact kick times.
     for tight in (0.12, 0.06):
-        t = np.array(hits) * RATE / HOP
-        if len(t) < 8:
+        if len(kicks) < 8:
             break
-        n = np.round((t - first) / (beat / 4))
-        near = np.abs((t - first) / (beat / 4) - n) < tight * 4
-        if near.sum() >= 8 and np.ptp(n[near]) > 32:
-            slope, start = np.polyfit(n[near], t[near], 1)
+        n = np.round((kicks - first) / (beat / 4))
+        close = np.abs((kicks - first) / (beat / 4) - n) < tight * 4
+        if close.sum() >= 8 and np.ptp(n[close]) > 32:
+            slope, start = np.polyfit(n[close], kicks[close], 1)
             if abs(slope * 4 / beat - 1) < 0.004:
                 beat, first = slope * 4, start % (slope * 4)
-    # The bar line is where chords and loudness change.
-    best, line = -1, 0
-    for k in range(4):
-        edges = np.arange(first + k * beat, len(loud), 4 * beat)
-        if len(edges) < 4:
-            continue
-        c, l = by_bar(tones, edges), by_bar(loud, edges)
-        half = by_bar(tones, np.arange(first + k * beat, len(loud), beat))
-        inside = np.abs(np.diff(half, axis=0)).sum(1)
-        score = np.mean(inside[3::4]) / (np.mean(inside) + 1e-9) + 0.05 * np.abs(np.diff(db(l))).mean()
-        if score > best:
-            best, line = score, first + k * beat
-    line -= 4 * beat * np.floor(line / (4 * beat) + 0.1)
-    return 60 * RATE / HOP / beat, clear, line, 4 * beat
+    # The bar line has the most kicks, no snare, and the biggest jumps in level. Off-beat kicks can
+    # pull the beat half a beat away, so that place competes too.
+    if len(loud) - first < 16 * beat:
+        return first, 4 * beat
+    best, line = -np.inf, first
+    for start in (first, (first + beat / 2) % beat):
+        level = db(by_bar(loud, np.arange(start, len(loud), beat)))
+        jump = np.array([level[i: i + 4].mean() - level[max(i - 4, 0): i].mean() if i else 0 for i in range(len(level) - 3)])
+        votes = np.array([np.sort(jump[k::4])[-2:].mean() for k in range(4)]) / 6
+        for t, weight in ((kicks, 1), (claps, -1)):
+            n = (t - start) / beat
+            n = np.round(n[np.abs(n - np.round(n)) < 0.12]).astype(int) % 4
+            votes += weight * np.bincount(n, minlength=4) / max(len(t), 1) * 2
+        votes += 2 * np.interp(start, shifts, fit)
+        if votes.max() > best:
+            best, line = votes.max(), start + int(np.argmax(votes)) * beat
+    return line - 4 * beat * np.floor(line / (4 * beat) + 0.1), 4 * beat
 
 
 def key_of(tones, bass):
     """Best fitting scale; the bass, which leans on the home note, breaks ties between relatives."""
     mean, low = tones.mean(0), bass.mean(0)
-    fits = [(np.corrcoef(mean, np.roll(p, r))[0, 1] + 0.5 * np.corrcoef(low, np.roll(p, r))[0, 1], NOTES[r], m, r) for m, p in (("major", MAJOR), ("minor", MINOR)) for r in range(12)]
+    fits = [(np.corrcoef(mean, np.roll(p, r))[0, 1] + 0.5 * np.corrcoef(low, np.roll(p, r))[0, 1], NOTES[r], m) for m, p in (("major", MAJOR), ("minor", MINOR)) for r in range(12)]
     fits.sort(reverse=True)
-    fit, note, mode, root = fits[0]
-    outside = float(mean[[(root + s) % 12 for s in range(12) if s not in SCALES[mode]]].sum())
-    return {"key": f"{note} {mode}", "sure": bool(fit - fits[1][0] >= 0.1), "margin": round(float(fit - fits[1][0]), 3), "runner_up": f"{fits[1][1]} {fits[1][2]}", "outside_scale": round(outside, 3)}
+    fit, note, mode = fits[0]
+    return {"key": f"{note} {mode}", "sure": bool(fit - fits[1][0] >= SURE), "margin": round(float(fit - fits[1][0]), 3), "runner_up": f"{fits[1][1]} {fits[1][2]}"}
 
 
 def sections(full, features):
@@ -174,16 +227,46 @@ def rounded(value, digits=2):
 def read(audio, stems, path=""):
     mono = {k: v.mean(0) for k, v in stems.items()} | {"mix": audio.mean(0)}
     drums, tonal = mono["drums"], mono["bass"] + mono["other"] + mono["vocals"]
-    kicks = find(drums, RATE, 35, 110, 0.12, 0.3, place_kick)
+    kicks, claps = find(drums, RATE, 35, 110, 0.12, 0.3, place_kick), snares(drums, RATE)
 
     hz, mix = spectrum(mono["mix"])
     _, drum_power = spectrum(drums)
-    _, tone_power = spectrum(tonal)
     frames = len(mix)
     loud = np.array([(audio[:, i * HOP: (i + 1) * HOP] ** 2).mean() if (i + 1) * HOP <= audio.shape[1] else 0 for i in range(frames)])
     tones = chroma(tonal)
     tones = tones[:frames] if len(tones) >= frames else np.pad(tones, ((0, frames - len(tones)), (0, 0)), "edge")
-    bpm, clear, line, bar = grid(flux(drum_power, hz, 30, 150), flux(mix, hz, 30, 12000), tones, loud, kicks)
+    low, every, beats = flux(drum_power, hz, 30, 150), flux(mix, hz, 30, 12000), flux(drum_power, hz, 30, 12000)
+    if min(low.mean(), beats.mean()) < 1e-6:
+        sys.exit(f"{path}: no drums found, so there is no grid to measure on")
+    alike = repeats(beats / beats.std() + low / low.std())
+    bpm, clear = tempo(every + low, alike)
+    line, bar = grid(low, every, loud, kicks, claps, bpm)
+    bpm = 240 * RATE / HOP / bar
+    meter, (missed, slide) = odd_meter(alike, bar / 4, claps), off_grid(kicks, line, bar)
+
+    env = {k: np.array([(v[i * HOP: (i + 1) * HOP] ** 2).mean() if (i + 1) * HOP <= len(v) else 0 for i in range(frames)]) for k, v in mono.items()}
+    bands = np.stack([mix[:, (hz >= a) & (hz < b)].sum(1) for a, b in BANDS.values()], 1)
+    side = ((audio[0] - audio[1]) / 2) ** 2
+    side = np.array([side[i * HOP: (i + 1) * HOP].mean() if (i + 1) * HOP <= len(side) else 0 for i in range(frames)])
+
+    def texture(use):
+        share = db(bands[use].mean(0)) - db(bands[use].mean(0).sum())
+        power = {k: env[k][use].mean() for k in stems}
+        rms = db(loud[use].mean())
+        return {"bands_db": dict(zip(BANDS, share)), "width_db": float(db(side[use].mean()) - rms),
+                "crest_db": float(20 * np.log10(np.percentile(np.abs(audio), 99.95) + 1e-9) - rms),
+                "stems": {k: float(v / sum(power.values())) for k, v in power.items()}}
+
+    out = {"seconds": audio.shape[1] / RATE, "tempo": {"bpm": bpm, "clearness": clear}, "problems": []}
+    low_tones = chroma(mono["bass"])
+    if meter:
+        out["problems"].append(f"it repeats every {meter} beats, not every 4: not in 4/4")
+    if missed > MISSED or slide > SLIDE:
+        out["problems"].append(f"{missed:.0%} of its kicks miss a steady grid and they slide {slide:.2f} sixteenths: the tempo drifts, or there is no clear pulse")
+    if out["problems"]:
+        # Bars would be cut in the wrong place, so only what needs no grid is measured.
+        near = db(uniform_filter1d(loud, 200))
+        return rounded(out | {"harmony": key_of(tones, low_tones), "texture": texture(near > np.percentile(near, 90) - 4)}, 3)
 
     edges = np.arange(line, frames, bar)
     if len(edges) > 1 and frames - edges[-1] < 0.9 * bar:
@@ -192,11 +275,6 @@ def read(audio, stems, path=""):
     if len(edges) < 5:
         sys.exit(f"{path}: too short, it needs at least four bars")
     edges[0], bars = max(edges[0], 0), len(edges) - 1
-    env = {k: np.array([(v[i * HOP: (i + 1) * HOP] ** 2).mean() if (i + 1) * HOP <= len(v) else 0 for i in range(frames)]) for k, v in mono.items()}
-    bands = np.stack([mix[:, (hz >= a) & (hz < b)].sum(1) for a, b in BANDS.values()], 1)
-    side = ((audio[0] - audio[1]) / 2) ** 2
-    side = np.array([side[i * HOP: (i + 1) * HOP].mean() if (i + 1) * HOP <= len(side) else 0 for i in range(frames)])
-
     bar_loud, bar_bands = db(by_bar(loud, edges)), db(by_bar(bands, edges))
     bar_stems = {k: db(by_bar(env[k], edges)) for k in stems}
     top = np.percentile(bar_loud, 90)
@@ -219,7 +297,6 @@ def read(audio, stems, path=""):
         chosen[int(edges[i]): int(edges[i + 1])] = True
 
     # Groove
-    kick_steps = steps(kicks, line, bar, inside)
     hat_band = level(sosfiltfilt(butter(4, 6000, "highpass", fs=RATE, output="sos"), drums), RATE, window=0.004)
     hat_db = 20 * np.log10(np.maximum(hat_band, hat_band.max() * 0.01))
     peaks, _ = find_peaks(np.maximum(hat_db[8:] - hat_db[:-8], 0), height=5, distance=35)
@@ -230,29 +307,28 @@ def read(audio, stems, path=""):
     odd, even = (np.round(pos).astype(int) % 2 == r for r in (1, 0))
     enough = (in_drop & odd).sum() >= 8 and (in_drop & even).sum() >= 8
     swing = float(np.median(near[in_drop & odd]) - np.median(near[in_drop & even])) if enough else None
-    sixteenth_ms = bar / 16 * HOP / RATE * 1000
 
-    snap = flux(drum_power, hz, 1000, 4000)
-    slots = np.clip(line + (np.arange(bars * 16 + 1) - 0.4) * bar / 16, 0, frames)
-    snap = np.array([snap[int(a): max(int(b), int(a) + 1)].max(initial=0) for a, b in zip(slots[:-1], slots[1:])]).reshape(bars, 16)
-    snap = snap[sorted(inside)].mean(0) if inside else snap.mean(0)
-    snap = snap / (snap.max() + 1e-9)
+    # Snare line: what is left of 1-4 kHz from 25 to 80 ms after each sixteenth, once a kick's click has gone.
+    middle = level(sosfiltfilt(butter(4, [1000, 4000], "bandpass", fs=RATE, output="sos"), drums), RATE) ** 2
+    starts = ((line + np.arange(bars * 16) * bar / 16) * HOP / RATE * 1000).astype(int)
+    snap = np.array([middle[max(i + 25, 0): max(i + 80, 1)].mean() if i + 80 < len(middle) else 0 for i in starts]).reshape(bars, 16)
+    snap = np.nan_to_num(snap)
 
-    # How the parts move: activity per sixteenth
+    def groove(wanted):
+        body = np.sqrt(snap[sorted(wanted) or slice(None)].mean(0))
+        body = (body - body.min()) / (np.ptp(body) + 1e-9)
+        return {"kick_steps": steps(kicks, line, bar, wanted), "snap_steps": body, "half_time": float(body[8] - (body[4] + body[12]) / 2)}
+
+    per_drop = [groove(set(range(p["from_bar"], p["to_bar"]))) for p in drops[:2]] or [groove(inside)]
+    kick_steps = steps(kicks, line, bar, inside)
+
+    # Holes: sixteenths of a drop where lows, middle and highs are all well under their usual level
     count = bars * 16
-    slots = line + np.arange(count + 1) * bar / 16
-    slots = np.clip(slots, 0, frames)
-    act = {k: by_bar(env[k], slots) for k in ("bass", "other", "mix", "vocals")}
+    slots = np.clip(line + np.arange(count + 1) * bar / 16, 0, frames)
+    whole = by_bar(mix[:, hz >= 20].sum(1), slots)
     slot_in = np.array([i // 16 in inside for i in range(count)])
-    lead = by_bar(mix[:, (hz >= 800) & (hz < 5000)].sum(1), slots)
-    gaps = act["mix"][slot_in]
-    gaps = db(gaps) < np.median(db(gaps)) - 10
-    split = lambda x: uniform_filter1d(db(x), 4)[slot_in]
-    a, b = split(act["bass"]), split(act["other"])
-    answer = float(np.corrcoef(a, b)[0, 1]) if len(a) > 16 and a.std() > 0.5 and b.std() > 0.5 else 0.0
-    other_flux = flux(tone_power, hz, 200, 6000)
-    notes, _ = find_peaks(other_flux, height=np.percentile(other_flux[chosen], 75) if chosen.any() else 1, distance=6)
-    notes_per_bar = float(chosen[notes].sum() / max(len(inside), 1))
+    parted = np.stack([db(by_bar(mix[:, (hz >= lo) & (hz < hi)].sum(1), slots))[slot_in] for lo, hi in ((30, 200), (200, 2000), (2000, 14000))], 1)
+    gaps = (parted - np.median(parted, 0)).max(1) < -8 if len(parted) else np.zeros(0)
 
     # Pumping: how far the tones dip right after a kick
     pump = level(tonal, RATE, window=0.02)
@@ -264,9 +340,7 @@ def read(audio, stems, path=""):
     # Change inside the drops: how unlike each bar is to the one before, and drop to drop
     rows = db(np.stack([by_bar(mix[:, (hz >= lo) & (hz < hi)].sum(1), slots) for lo, hi in ((30, 150), (150, 1200), (1200, 14000))], 1))
     rows = np.maximum(rows, rows.max(0) - 40).reshape(bars, -1)
-    alike = lambda i, j: float(np.corrcoef(rows[i], rows[j])[0, 1])
-    pairs = lambda gap: [alike(i, i + gap) for i in sorted(inside) if i + gap in inside]
-    same = {gap: float(np.mean(pairs(gap))) if pairs(gap) else None for gap in (1, 2, 4)}
+    pairs = [float(np.corrcoef(rows[i], rows[i + 1])[0, 1]) for i in sorted(inside) if i + 1 in inside]
     second = None
     if len(drops) >= 2:
         shapes = [np.mean([rows[i] for i in range(p["from_bar"], p["to_bar"])], 0) for p in drops[:2]]
@@ -277,35 +351,25 @@ def read(audio, stems, path=""):
     moves = 0.5 * np.abs(np.diff(half_tones, axis=0)).sum(1)
     before = [p for p in parts if p["to_bar"] in {d["from_bar"] for d in drops}]
     lifts = [float(bar_loud[d["from_bar"]: d["to_bar"]].mean() - bar_loud[max(d["from_bar"] - 2, 0): d["from_bar"]].mean()) for d in drops if d["from_bar"] > 0]
-    hush = []
-    for d in drops:
-        i, n = d["from_bar"] * 16, 0
-        while d["from_bar"] and i - n - 1 >= 0 and db(act["mix"][i - n - 1]) < top - 12:
-            n += 1
-        hush.append(n / 4)
-    use = chosen if chosen.any() else np.ones(frames, bool)
-    share = db(bands[use].mean(0)) - db(bands[use].mean(0).sum())
-    stem_power = {k: env[k][use].mean() for k in stems}
-    total = sum(stem_power.values())
-    rms = db(loud[use].mean())
-    crest = 20 * np.log10(np.percentile(np.abs(audio), 99.95) + 1e-9) - rms
-
-    return rounded({
-        "seconds": audio.shape[1] / RATE, "bars": bars, "first_bar_at": line * HOP / RATE,
-        "tempo": {"bpm": bpm, "clearness": clear},
-        "harmony": key_of(bar_tones, by_bar(chroma(mono["bass"]), edges)) | {"movement": float(moves.mean())},
+    # Beats of near silence before a drop, against the loud part of the two bars that lead to it
+    hush, slot_db = [], db(whole)
+    for i in (d["from_bar"] * 16 for d in drops if d["from_bar"]):
+        lead_in = slot_db[max(i - 32, 0): i]
+        quiet = lead_in < np.percentile(lead_in, 75) - HUSH
+        quiet[-1] |= quiet[-2]  # the drop itself leaks into the last sixteenth
+        hush.append(int(np.argmin(quiet[::-1])) / 4)
+    return rounded(out | {
+        "bars": bars, "first_bar_at": line * HOP / RATE,
+        "harmony": key_of(bar_tones, by_bar(low_tones, edges)) | {"movement": float(moves.mean())},
         "form": {"parts": parts, "drops": len(drops), "drop_bars": float(np.mean([p["bars"] for p in drops])) if drops else 0.0,
                  "first_drop_at": drops[0]["from_bar"] / bars if drops else None, "share_full": len(inside) / bars,
                  "lift_db": float(np.mean(lifts)) if lifts else None, "hush_beats": max(hush, default=0.0),
                  "built_by": [p["kind"] for p in before]},
-        "groove": {"kick_steps": kick_steps, "snap_steps": snap, "half_time": float(snap[8] - (snap[4] + snap[12]) / 2), "kicks_per_bar": kick_steps.sum(), 
-                   "offbeat_kicks": float(kick_steps[[i for i in range(16) if i % 4]].sum() / max(kick_steps.sum(), 0.01)),
-                   "ticks_per_bar": float(in_drop.sum() / max(len(inside), 1)), "swing": swing},
-        "space": {"gap_share": float(gaps.mean()) if len(gaps) else 0.0, "notes_per_bar": notes_per_bar, "bass_answers": answer,
-                  "pump_db": float(np.median(dips)) if len(dips) >= 6 else None},
-        "change": {"like_last_bar": same[1], "like_two_back": same[2], "like_four_back": same[4], "second_drop_like_first": second},
-        "texture": {"bands_db": dict(zip(BANDS, share)), "width_db": float(db(side[use].mean()) - rms), "crest_db": float(crest),
-                    "stems": {k: float(v / total) for k, v in stem_power.items()}, "lead_db": float(db(lead[slot_in].mean()) - db(mix[use].sum(1).mean())) if slot_in.any() else None},
+        "groove": {"drops": per_drop, "half_time": per_drop[0]["half_time"], "kicks_per_bar": kick_steps.sum(),
+                   "offbeat_kicks": float(kick_steps[[i for i in range(16) if i % 4]].sum() / max(kick_steps.sum(), 0.01)), "swing": swing},
+        "space": {"gap_share": float(gaps.mean()) if len(gaps) else 0.0, "pumps": 1 if len(dips) >= 6 and np.median(dips) >= PUMP else None},
+        "change": {"like_last_bar": float(np.mean(pairs)) if pairs else None, "second_drop_like_first": second},
+        "texture": texture(chosen if chosen.any() else np.ones(frames, bool)),
     }, 3)
 
 
@@ -313,11 +377,10 @@ def read(audio, stems, path=""):
 TRAITS = [
     ("tempo.bpm", "Speed (bpm)", 4), ("form.first_drop_at", "First drop, as a share of the song", 0.1), ("form.share_full", "Share of the song at full force", 0.12),
     ("form.drop_bars", "Bars per full part", 4), ("form.lift_db", "Jump in level into a drop (dB)", 2), ("form.hush_beats", "Quiet beats right before a drop", 0.75),
-    ("groove.kicks_per_bar", "Kicks per bar", 1), ("groove.offbeat_kicks", "Share of kicks off the beat", 0.15), ("groove.half_time", "Snare on beat 3 (above 0) or on 2 and 4 (below 0)", 0.4),
-    ("groove.ticks_per_bar", "High drum hits per bar", 3), ("groove.swing", "Swing (0 straight, 0.33 triplet)", 0.06),
-    ("space.gap_share", "Share of a drop that is a hole", 0.05), ("space.notes_per_bar", "New notes per bar", 3), ("space.bass_answers", "Bass and tune: -1 take turns, 1 move together", 0.25),
-    ("space.pump_db", "Dip after each kick (dB)", 2.5), ("change.like_last_bar", "Bar like the one before (1 = same)", 0.12), ("change.second_drop_like_first", "Second drop like the first", 0.15),
-    ("harmony.movement", "How much harmony moves", 0.06), ("harmony.outside_scale", "Notes outside the scale", 0.06),
+    ("groove.kicks_per_bar", "Kicks per bar", 1), ("groove.offbeat_kicks", "Share of kicks off the beat", 0.15), ("groove.half_time", "First drop: snare on beat 3 (above 0) or on 2 and 4 (below 0)", 0.4),
+    ("groove.swing", "Swing (0 straight, 0.33 triplet)", 0.06),
+    ("space.gap_share", "Share of a drop that is a hole", 0.05), ("space.pumps", "Everything clearly pumps with the kick (1 = yes, – = cannot tell)", 0), ("change.like_last_bar", "Bar like the one before (1 = same)", 0.12), ("change.second_drop_like_first", "Second drop like the first", 0.15),
+    ("harmony.movement", "How much harmony moves", 0.06),
     ("texture.width_db", "Stereo width (dB, higher is wider)", 3), ("texture.crest_db", "Punch: peaks over average (dB)", 2),
     ("texture.bands_db.sub", "Sub, under 60 Hz (dB of total)", 3), ("texture.bands_db.bass", "Bass, 60-200 Hz", 3), ("texture.bands_db.low_mid", "Low mids, 200-800 Hz", 3),
     ("texture.bands_db.mid", "Mids, 0.8-3 kHz", 3), ("texture.bands_db.high", "Highs, 3-8 kHz", 3), ("texture.bands_db.air", "Air, over 8 kHz", 3), ("texture.stems.vocals", "Share that is voice", 0.1),
@@ -340,21 +403,26 @@ def number(v):
 
 def brief(name, songs):
     labels = [f"S{i + 1}" for i in range(len(songs))]
-    out = [f"# Taste: {name}", "", "Estimated from audio. No melody or chord sequence is stored. Aim at the traits, write new notes.", ""]
-    out += [f"- {l}: {s['tempo']['bpm']:.1f} bpm (clearness {s['tempo']['clearness']}), {s['harmony']['key']} ({'clear' if s['harmony']['sure'] else 'unsure, or ' + s['harmony']['runner_up']}), {s['bars']} bars" for l, s in zip(labels, songs)]
+    out = [f"# Taste: {name}", "", "Estimated from audio. No melody or chord sequence is stored. Aim at the traits, write new notes.",
+           "Bars assume 4/4: an odd meter is not always noticed, so check by ear.", ""]
+    out += [f"- {l}: {s['tempo']['bpm']:.1f} bpm (clearness {s['tempo']['clearness']}), {s['harmony']['key']} ({'clear' if s['harmony']['sure'] else 'unsure, or ' + s['harmony']['runner_up']}), {s['bars'] if 'bars' in s else 'unknown'} bars" for l, s in zip(labels, songs)]
+    for l, s in zip(labels, songs):
+        out += [f"- **{l} was not measured on a grid**: {p}. Its speed is a guess and its groove, form and changes are left out." for p in s["problems"]]
+    gridded = [(l, s) for l, s in zip(labels, songs) if not s["problems"]]
     rows = [(text, [pick(s, path) for s in songs], close) for path, text, close in TRAITS]
     for title, want in (("Shared by all" if len(songs) > 1 else "Traits", True), ("They differ: choose one side", False)):
         chosen = [r for r in rows if (None not in r[1] and max(r[1]) - min(r[1]) <= r[2]) == want] if len(songs) > 1 else rows if want else []
         if chosen:
             out += ["", f"## {title}", "", "| Trait | " + " | ".join(labels) + " |", "| --- |" + " --- |" * len(songs)]
             out += [f"| {t} | " + " | ".join(number(v) for v in vals) + " |" for t, vals, _ in chosen]
-    out += ["", "## Groove in the full parts", "", "One bar in sixteenths: `#` strong, `+` some, `.` little. `kick` counts kicks; `snap` is how hard the\nsnare, clap and click range hits.", "", "```"]
-    for l, s in zip(labels, songs):
-        for part in ("kick", "snap"):
-            line = drawn(s["groove"][f"{part}_steps"])
-            out.append(f"{l} {part:<4} " + " ".join(line[i: i + 4] for i in range(0, 16, 4)))
+    out += ["", "## Groove of the first two drops", "", "One bar in sixteenths: `#` strong, `+` some, `.` little. `kick` counts kicks; `snap` is how much\nof a snare or clap is there, against its strongest hit.", "", "```"]
+    for l, s in gridded:
+        for n, drop in enumerate(s["groove"]["drops"]):
+            for part in ("kick", "snap"):
+                line = drawn(drop[f"{part}_steps"])
+                out.append(f"{l} drop {n + 1} {part:<4} " + " ".join(line[i: i + 4] for i in range(0, 16, 4)))
     out += ["```", "", "## Shape", ""]
-    out += [f"- {l}: " + ", ".join(f"{p['kind']} {p['bars']}" for p in s["form"]["parts"]) + " (bars)" for l, s in zip(labels, songs)]
+    out += [f"- {l}: " + ", ".join(f"{p['kind']} {p['bars']}" for p in s["form"]["parts"]) + " (bars)" for l, s in gridded]
     return "\n".join(out) + "\n"
 
 
@@ -385,6 +453,8 @@ def main():
         print(text)
         return
     refs = json.loads((folder / "profile.json").read_text())["songs"]
+    for p in songs[0]["problems"]:
+        print(f"Not measured on a grid: {p}")
     print(f"key {songs[0]['harmony']['key']}\n| Trait | References | New | |\n| --- | --- | --- | --- |")
     inside = total = 0
     for path, text, close in TRAITS:
