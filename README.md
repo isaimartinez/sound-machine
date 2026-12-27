@@ -2,17 +2,68 @@
 
 Turn a score into finished audio, with exact beat timings. Runs locally on a Mac.
 
-The name is provisional. The project is in phase 0: three 20-second sketches to decide
-whether the sound is good enough to build on. See [docs/STATUS.md](docs/STATUS.md).
+The name is provisional. What works today and what is next: [docs/STATUS.md](docs/STATUS.md).
 
 ## Try it
 
 Needs Node 24 and ffmpeg.
 
 ```bash
-npm install --ignore-scripts
-npm run sketch
+npm ci --ignore-scripts
+npx sm new night-drive --type track
+npx sm render scores/tracks/night-drive.js
+npx sm check out/tracks/night-drive
 ```
 
-Each score in `scores/sketches/` is rendered twice and compared. Audio lands in `out/sketches/`,
-which is not in git. The first run downloads the recordings it needs (CC0, MIT or Unlicense).
+The first render downloads the recordings it needs (CC0, MIT or Unlicense).
+
+| Command | What it does |
+| --- | --- |
+| `sm new <name> --type track\|cue` | Writes a small starter score. `track` is a song; `cue` is a short hit. |
+| `sm render <score>` | Writes the finished folder in `out/`, which is not in git. |
+| `sm check <score or folder>` | Says what passes and what fails. Exits with 1 if anything fails. |
+
+The folder has `audio.wav`, `audio.mp3`, `beats.json`, `stems/`, `credits.json` and `report.json`.
+[docs/output.md](docs/output.md) explains each one, the stems and every check.
+[docs/beats-schema.md](docs/beats-schema.md) is the format of `beats.json`.
+
+Passing the checks means there are no technical faults. It does not mean that it sounds good.
+
+## Scores
+
+A score is a JavaScript file for [Walzer](https://github.com/DominikScholz/walzer). It is code, so
+only files inside this repo are run. It says a few things in comments:
+
+```js
+// @type track
+// @sections intro 0-4, build 4-6, drop 6-14, outro 14-16
+// @changes 5.75
+// @stems drums kick clap hats, bass sub, melody lead pad
+```
+
+`@type` is `track` when it is left out, and `@changes` is optional. `@sections` and `@stems` are required.
+
+To use an audio of your own, write a JSON score instead:
+
+```json
+{ "engine": "import", "audio": "imports/song.wav", "title": "Song", "type": "track" }
+```
+
+It needs demucs, in `.engines/demucs`, and it must be in `assets.json` first.
+
+## Licences
+
+Every recording must be in `assets.json` with its source, author, licence and link, as `"use": "final"`.
+`sm render` refuses anything else and gives the SHA-256 to register. For the recordings of Walzer:
+
+```bash
+node scripts/register-sounds.mjs scores/tracks/night-drive.js
+```
+
+It copies the author from Walzer's notices and stops if they do not name one.
+
+## Tests
+
+```bash
+npm test
+```

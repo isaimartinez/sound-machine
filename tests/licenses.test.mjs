@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { access, copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -11,7 +11,7 @@ after(() => rm(folder, { recursive: true }));
 const at = (name) => join(folder, name);
 const registry = at("assets.json");
 const entry = (text, use, licence) => ({
-  sha256: createHash("sha256").update(text).digest("hex"), title: `The ${text}`, source: "a test", author: "nobody", licence, use,
+  sha256: createHash("sha256").update(text).digest("hex"), title: `The ${text}`, source: "a test", author: "nobody", licence, use, link: "https://example.com/song",
 });
 const UNCONFIRMED = "solo prueba, licencia comercial sin confirmar";
 const assets = [
@@ -24,17 +24,46 @@ for (const [name, text] of [["lyria.wav", "original song"], ["G.mp3", "cut for t
   ["twice.wav", "listed twice"], ["unknown.wav", "something else"], ["changed.wav", "cleared song."]]) await writeFile(at(name), text);
 
 let count = 0;
-/** Tries the export, checks that a refusal leaves no file behind. */
-async function refused(name, message, options = { registry }) {
-  const target = at(`final-${count++}`);
-  await assert.rejects(exportFinal(at(name), target, options), message);
+/** Exports a folder with one file, a copy of the recording. */
+const send = async (name, target, options = { registry }) => {
+  const bytes = await readFile(at(name));
+  const recording = { name, sha256: createHash("sha256").update(bytes).digest("hex") };
+  return exportFinal([recording], target, async (to, cleared) => {
+    await writeFile(join(to, "report.json"), bytes);
+    return cleared[0];
+  }, options);
+};
+/** Tries the export, checks that a refusal leaves nothing behind. */
+async function refused(name, message, options) {
+  const target = at(`final-${count++}`), before = await readdir(folder);
+  await assert.rejects(send(name, target, options), message);
   await assert.rejects(access(target), { code: "ENOENT" });
+  assert.deepEqual(await readdir(folder), before);
 }
 
 test("a cleared file is exported unchanged", async () => {
-  const asset = await exportFinal(at("cleared.wav"), at("final.wav"), { registry });
+  const asset = await send("cleared.wav", at("final"));
   assert.equal(asset.licence, "CC0");
-  assert.equal(await readFile(at("final.wav"), "utf8"), "cleared song");
+  assert.equal(await readFile(at("final/report.json"), "utf8"), "cleared song");
+});
+
+test("one bad recording among good ones stops everything, and all the bad ones are named", async () => {
+  const good = { name: "good", sha256: assets[2].sha256 };
+  await assert.rejects(exportFinal([good, { name: "x", sha256: "0" }, { name: "y", sha256: assets[0].sha256 }], at("mixed"), assert.fail, { registry }),
+    /x is not in assets\.json.*; y is for testing only/);
+});
+
+test("a failed render leaves the last good export in place", async () => {
+  await send("cleared.wav", at("kept"));
+  await assert.rejects(exportFinal([], at("kept"), () => { throw new Error("no"); }, { registry }), /^Error: no$/);
+  assert.equal(await readFile(at("kept/report.json"), "utf8"), "cleared song");
+});
+
+test("a folder that sm did not make is never replaced", async () => {
+  await mkdir(at("mine"));
+  await writeFile(at("mine/photo.jpg"), "x");
+  await assert.rejects(send("cleared.wav", at("mine")), /it will not be replaced/);
+  assert.equal(await readFile(at("mine/photo.jpg"), "utf8"), "x");
 });
 
 test("an imported test song is refused, and the message says why", () => refused("lyria.wav", /licencia comercial sin confirmar/));
@@ -63,6 +92,8 @@ for (const [what, change, message] of [
   ["an unknown use", (a) => (a.use = "Final"), /use must be "final" or "test-only", not "Final"/],
   ["no use", (a) => delete a.use, /use must be/],
   ["no licence", (a) => (a.licence = " "), /licence is missing/],
+  ["no link", (a) => delete a.link, /link is missing/],
+  ["a link that is not one", (a) => (a.link = "my computer"), /link must be a web address/],
   ["a bad hash", (a) => (a.sha256 = a.sha256.toUpperCase()), /sha256 must be/],
 ]) test(`a registry entry with ${what} blocks every export`, async () => {
   const broken = structuredClone(assets);

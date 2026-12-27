@@ -9,7 +9,8 @@ One JSON file per audio. It says when things happen, so a video can cut on the b
 - **Zero is the first sample of the audio file**, silence included.
 - Each time is rounded on its own to the nearest millisecond, halves up. Errors never add up.
 - A time is the **start** of the sound, not its loudest point. In a file from a score it is the
-  moment the recording is triggered; recordings take up to 1.5 ms to become audible.
+  moment the recording is triggered; most recordings take up to 1.5 ms to become audible, and a
+  muffled kick up to about 10. See [How exact it is](#how-exact-it-is).
 - Lists are sorted, with no repeats. Every time in a list is before `duration`.
 
 To get a video frame: `Math.round(time * fps / 1000)`. Convert each time from the file; do not add
@@ -73,6 +74,9 @@ earliest. A kick and a snare together appear in both lists. An empty list means 
 means "not measured", which is not the same as an empty list. In a file from a score they are
 never `null`.
 
+`sm render` fills in `bpm`, `bars` and `beats` for an imported audio with a steady tempo. The beats are
+evenly spaced from the tempo it finds. `sections` and `changes` are always `null` there.
+
 ## Declaring sections in a score
 
 Notes do not say where a drop starts, so the score says it in a comment on a line of its own:
@@ -115,3 +119,7 @@ removes it when it reads the file, but a program that does not will play every h
 lands from the sound. In its 48 hits the largest error is 1.83 ms, always under 2 ms. Up to 0.5 ms
 of it is rounding; the rest is the time a recording takes to become audible, longest in the soft
 kick. A frame of video at 60 fps lasts 16.7 ms.
+
+`sm check` does this for every score. In `festival-zither-long`, 203 of its 245 hits are heard within 2 ms.
+The other 42 are kicks behind a low-pass filter, which climb slowly: they are heard 2 to 10.2 ms after
+their time. The check allows up to one frame at 60 fps and says how many take over 2 ms.

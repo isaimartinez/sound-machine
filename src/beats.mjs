@@ -12,35 +12,54 @@ const SNARE = /^(uzu\/(sd|cp)\/|sp-sn-|sp-drum-snare|vcsl\/handclap|(snare|clap)
 /** Seconds to whole milliseconds. Going through microseconds makes x.5 ms always round up. */
 const ms = (seconds) => Math.round(Math.round(seconds * 1e6) / 1000);
 const sorted = (times) => [...new Set(times)].sort((a, b) => a - b);
-/** Sorted hits in ms, with the layers of one hit joined at the earliest. */
-const hitTimes = (seconds) => seconds.map(ms).sort((a, b) => a - b)
-  .reduce((kept, t) => (kept.length && t - kept.at(-1) < SAME_HIT_MS ? kept : [...kept, t]), []);
+/** Sorted hits, with the layers of one hit joined at the earliest. */
+const joined = (hits) => hits.sort((a, b) => a.time - b.time).reduce((kept, hit) => {
+  if (!kept.length || hit.time - kept.at(-1).time >= SAME_HIT_MS) kept.push(hit);
+  else kept.at(-1).events.push(...hit.events);
+  return kept;
+}, []);
+
+/** Every kick and every snare or clap of a compiled score: { time (ms), t (seconds), events (indexes) }. */
+export function scoreHits({ events }) {
+  const hits = (sound) => joined(events.flatMap(({ t, p = {}, src }, i) =>
+    p.gain !== 0 && p.velocity !== 0 && p.postgain !== 0 && sound.test(src.sample ?? src.wave ?? "") ? [{ time: ms(t), t, events: [i] }] : []));
+  return { kick: hits(KICK), snare: hits(SNARE) };
+}
 
 /** Builds beats.json from what `compile()` returns for a score with a `// @sections` comment. */
 export function buildBeats({ program, score }) {
   const barSeconds = 240 / program.bpm; // a bar of a score is always four beats
   const every = (step) => Array.from({ length: Math.ceil(score.seconds / step - 1e-6) }, (_, i) => ms(i * step));
-  const duration = ms(score.seconds + (score.tail ?? 0));
+  const duration = ms(score.seconds + (score.loop ? 0 : score.tail ?? 0));
   const sections = declaredSections(program.source, score.cycles).map(({ name, from, to }) =>
     ({ name, start: ms(from * barSeconds), end: to === score.cycles ? duration : ms(to * barSeconds) }));
   const changes = declaredChanges(program.source, score.cycles).map((bar) => ms(bar * barSeconds));
-  const audible = score.events.filter(({ p = {} }) => p.gain !== 0 && p.velocity !== 0 && p.postgain !== 0);
-  const hits = (sound) => hitTimes(audible.filter(({ src }) => sound.test(src.sample ?? src.wave ?? "")).map((e) => e.t));
+  const hits = scoreHits(score);
   return checked({
     version: VERSION, source: "score", unit: "ms", duration, bpm: program.bpm,
     bars: every(barSeconds), beats: every(barSeconds / 4), sections,
     changes: sorted([...sections.slice(1).map((s) => s.start), ...changes]),
-    hits: { kick: hits(KICK), snare: hits(SNARE) },
+    hits: { kick: hits.kick.map((hit) => hit.time), snare: hits.snare.map((hit) => hit.time) },
   });
 }
 
-/** Builds beats.json from hits detected in audio, in seconds. What was not measured is null. */
-export function fromDetectedHits({ kick, snare }, durationSeconds) {
+/**
+ * Builds beats.json from hits detected in audio, in seconds. `grid` is the steady tempo found in it, as
+ * { bpm, firstBar }, when there is one. What was not measured is null.
+ */
+export function fromDetectedHits({ kick, snare }, durationSeconds, grid) {
+  const duration = ms(durationSeconds);
   // A detector can place a hit at the very start slightly before zero.
-  const hits = (times) => hitTimes(times.map((t) => Math.max(t, 0)));
+  const hits = (times) => joined(times.map((t) => ({ time: ms(Math.max(t, 0)), events: [] }))).map((hit) => hit.time);
+  let bars = null, beats = null;
+  if (grid) {
+    const beat = 60 / grid.bpm, first = Math.max(0, grid.firstBar), before = Math.floor(first / beat); // beats before the first bar line
+    beats = Array.from({ length: Math.ceil(durationSeconds / beat) + 1 }, (_, i) => ms(first + (i - before) * beat)).filter((t) => t < duration);
+    bars = beats.filter((_, i) => (i - before) % 4 === 0);
+  }
   return checked({
-    version: VERSION, source: "estimated", unit: "ms", duration: ms(durationSeconds), bpm: null,
-    bars: null, beats: null, sections: null, changes: null, hits: { kick: hits(kick), snare: hits(snare) },
+    version: VERSION, source: "estimated", unit: "ms", duration, bpm: grid?.bpm ?? null,
+    bars, beats, sections: null, changes: null, hits: { kick: hits(kick), snare: hits(snare) },
   });
 }
 
@@ -51,7 +70,7 @@ function checked(beats) {
 }
 
 /** The text after `// @name` in a score. Undefined when absent. */
-function declaration(source = "", name) {
+export function declaration(source = "", name) {
   const found = [...source.matchAll(new RegExp(`^[ \\t]*//[ \\t]*@${name}\\b(.*)$`, "gm"))];
   if (found.length > 1) throw new Error(`The score has ${found.length} @${name} comments; write one.`);
   return found[0]?.[1].trim();
