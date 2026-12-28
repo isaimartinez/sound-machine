@@ -49,3 +49,32 @@ It is back in 0.2 to 0.24 s. The chords go down with the kick too, by 9 dB in tw
 - **Less sure:** anything that needs the chords, which are estimated, and everything about the notes of the voice.
 - The reader of the voice was tried on two takes of ours with known notes: 88 and 69 % were found on time and on pitch. It cuts long notes with vibrato, and it misses how a phrase ends. So nothing is said about those, nor about syncopation.
 - The scripts that made these figures were for one use and are not in the repository.
+
+## What remaking them taught
+
+On the same day each song was made again with our own synths and drums, as a private study: "esto es mas que nada no para copiar, sino para entender como hacer algo de esa calidad de nuestro lado". The remakes copy melodies and chords, so they stay in `out/` and are never published.
+Each one was measured against the original by section, by part and by frequency band. Nobody has compared them by ear yet, except the owner's first words on `ref-5`.
+
+What had to change before the numbers came close:
+
+1. **Make room, do not turn down.** In the drop of `ref-2` the bass is not low when the kick sounds: it is not there. The bass has a rest on the first sixteenth of every beat, and the ducking only rounds the edge. In `ref-5` the bass is one held note that the kick cuts by about 12 dB. Written as off-beat notes it was wrong.
+2. **The low end belongs to two parts.** In the drops of `ref-1` and `ref-2` the chords and lines have very little under 120 Hz, and are thin from 300 to 700. Ours had too much there in all three songs, and still have 4 to 11 dB more. A high-pass on chords and leads is the first thing to try when a mix of ours is thick.
+3. **Wide on top, narrow below.** In the drop of `ref-2` the chords and the lead have as much at the sides as in the middle. Bass and kick are in the middle. Ours are 5 dB narrower.
+4. **One bar, two halves.** `ref-1` cuts the bar of its drop in two: a wide, noisy chord first, then a narrow line that slides. They take turns, so both can be loud.
+5. **The kick is long, and has a click.** In `ref-2` it takes about 200 ms at 48 to 53 Hz, and a click above 5 kHz lets it be heard on a small speaker.
+6. **Few claps.** In `ref-5` a low tuned drum does that work.
+7. **A change of section is something that goes away.** The low end leaves before the drop: in `ref-2`, six bars with no bass while the snare climbs.
+8. **The calm part of `ref-2` carries the tune of its drop,** softer and far away, so the tune is known when the drop comes.
+9. **The pattern is not as long as the bar.** The arpeggio of `ref-5` has three notes over eight steps, and starts again every 16 bars. So it falls on another step each time. That this is why it does not tire is our guess.
+
+| | loudness of the original | ours | notes of the bass alike | notes of the rest alike |
+| --- | --- | --- | --- | --- |
+| ref-1 | -8.1 LUFS | -11.3 | 0.94 | 0.72 |
+| ref-2 | -9.1 LUFS | -12.1 | 0.89 | 0.74 |
+| ref-5 | -11.8 LUFS | -13.3 | 0.98 | 0.79 |
+
+Alike goes from -1 to 1; the same notes moved to another key give 0.1 to 0.36.
+
+**What is still missing in ours:** 1.5 to 3 dB of loudness, width, and air above 8 kHz in the calm parts of `ref-2`, which in the original is in the voice. The rows cannot say if the sounds are good. Only the ear can.
+
+**Check the notes too, not only the level.** Twice every level was right and the notes were not: a loop that starts again at bar 79, and chords two bars late.

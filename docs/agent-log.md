@@ -184,3 +184,12 @@
 - The owner asked how the producers use bass, arpeggios, voice and chords. It is in [three-songs.md](three-songs.md), and it was passed to the session of the sung voice, for "Don't let go".
 - **Read a known case with the same reader before comparing.** Our tune never ends a phrase lower, and the reader said that half of our sung phrases do, the same as in the references. That difference was taken out before it was sent.
 - The terminal was left in the folder of another session after a read. Nothing was written there. Use absolute paths and do not change folder.
+
+## 2026-12-28: the three songs made again
+
+- The owner asked for it, as a study: "rehaz las 3 referencias que venimos iterando empezando por la 5". The scores and pages are private, in `out/remake/`. What they taught is in [three-songs.md](three-songs.md#what-remaking-them-taught).
+- On the first one: "en la rehecha me gusta que sacas los vocals con piano, estaría bien tener la voz original ahí tmb". So the page has two rows of voice, "Voz original" and "Voz con sinte", each with its switch.
+- Both versions are in one page and share the names of their rows, so a solo stays when the version changes.
+- The first page had 32 MB and the app opens 20. Opus at 24 kbps per row and fewer rows brought it to 16 to 19 MB.
+- Adding the original voice raised the peaks, and turning the whole song down for them made it quiet. A limiter does it now.
+- In `ref-2` the voice of some bars is syllables and effects with no clear note. The synth is silent there and nothing was invented.
