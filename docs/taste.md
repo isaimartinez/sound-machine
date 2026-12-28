@@ -89,3 +89,105 @@ is left 25 to 80 ms after each step. In busy grooves its strongest mark is right
 - Whether the bass or another part answers the tune has to be judged by ear.
 - The tune is left out on purpose. How a tune behaves (notes per bar, how soon it repeats) and whether a new
   tune is too close to a reference were checked by hand, outside this tool.
+
+# Taste and style: the practice
+
+`scripts/study.py` puts four things around the reader above: a grade of what goes in, the style, a brief that commits, and a log of rounds.
+The skill `.claude/skills/taste-and-style/` is the procedure for a session. `scripts/taste.py read` and `compare` work as before.
+Everything runs on the CPU: 48 seconds of audio are separated in about 8 when nothing else is running, and in about 25 on a busy Mac.
+
+    .engines/demucs/venv/bin/python scripts/study.py read --group dark references/ref-3.mp3 references/ref-4.mp3 --likes "..." --likes "..." --on 2
+    .engines/demucs/venv/bin/python scripts/study.py check out/practice/round-1-a/audio.wav --group dark
+    .engines/demucs/venv/bin/python scripts/study.py log
+
+## The grade of a file, and what a bad file spoils
+
+`scripts/grade.py` looks at the codec, the real top of the spectrum, flat peaks, stereo, lows and length. To know what each fault does, eight songs of
+ours were damaged on purpose and read again. A trait is kept when it moves less than what `compare` allows. **Bold** is under 75 %: there the brief
+says not to trust the trait. Where the table shows no damage, nothing is claimed.
+
+| Share of the 8 songs that kept the trait | 128 kbps | 64 kbps | Clipped | 20 s only | Mono | Phone |
+| --- | --- | --- | --- | --- | --- | --- |
+| First drop, as a share of the song | 100 % | 100 % | 88 % | **0 %** | 100 % | 75 % |
+| Share of the song at full force | 100 % | 100 % | **62 %** | **0 %** | 88 % | **50 %** |
+| Jump in level into a drop (dB) | 100 % | 100 % | 88 % | **62 %** | 88 % | **0 %** |
+| Quiet beats right before a drop | 100 % | 100 % | 100 % | 100 % | 100 % | **62 %** |
+| Kicks per bar | 100 % | 100 % | 100 % | 88 % | 100 % | **50 %** |
+| Share of kicks off the beat | 100 % | 100 % | 75 % | 88 % | 100 % | **62 %** |
+| First drop: snare on beat 3 (above 0) or on 2 and 4 (below 0) | 100 % | 100 % | **62 %** | 100 % | 100 % | 88 % |
+| Swing (0 straight, 0.33 triplet) | 100 % | 100 % | 100 % | 100 % | 100 % | **38 %** |
+| Bar like the one before (1 = same) | 100 % | 100 % | **62 %** | 75 % | 100 % | **38 %** |
+| Second drop like the first | 100 % | 100 % | **60 %** | **60 %** | 100 % | **40 %** |
+| How much harmony moves | 100 % | 100 % | 100 % | **62 %** | 100 % | **62 %** |
+| Stereo width (dB, higher is wider) | 100 % | 100 % | 100 % | 100 % | **0 %** | **0 %** |
+| Punch: peaks over average (dB) | 100 % | 100 % | **0 %** | 100 % | 100 % | 88 % |
+| Sub, under 60 Hz (dB of total) | 100 % | 100 % | 100 % | 100 % | 100 % | **0 %** |
+| Bass, 60-200 Hz | 100 % | 100 % | 100 % | 100 % | 100 % | **0 %** |
+| Low mids, 200-800 Hz | 100 % | 100 % | 100 % | 100 % | 100 % | **0 %** |
+| Mids, 0.8-3 kHz | 100 % | 100 % | 100 % | 100 % | 100 % | **0 %** |
+| Highs, 3-8 kHz | 100 % | 100 % | 100 % | 100 % | 100 % | **0 %** |
+| Air, 8-15 kHz | 100 % | **12 %** | 100 % | 100 % | 100 % | **0 %** |
+| Share of the song with bass | 100 % | 100 % | 88 % | **25 %** | 88 % | **0 %** |
+| Bass: share of the time it sounds | 100 % | 100 % | 100 % | 100 % | 88 % | **12 %** |
+| Bass: beats a note lasts | 100 % | 88 % | 88 % | **62 %** | 88 % | **12 %** |
+| Bass: changes of note per bar | 100 % | 100 % | 100 % | 88 % | 100 % | **25 %** |
+| Top of the tones at the start (Hz) | 100 % | 100 % | 75 % | **0 %** | 88 % | **62 %** |
+| Top of the tones in the drop (Hz) | 100 % | 75 % | 100 % | 100 % | 100 % | **62 %** |
+| How far it opens before the first drop (octaves) | 100 % | 88 % | 75 % | **0 %** | 75 % | **38 %** |
+| Width of the bass (dB) | 100 % | 100 % | 88 % | 75 % | **0 %** | **0 %** |
+| Width of the middle (dB) | 100 % | 100 % | 100 % | 100 % | **0 %** | **0 %** |
+| Width of the highs (dB) | 100 % | **12 %** | **62 %** | 100 % | **0 %** | **0 %** |
+| What is left after a snare (dB) | 100 % | 88 % | **62 %** | 75 % | 75 % | **25 %** |
+| Climb of the highs into a drop (dB) | 88 % | 88 % | 75 % | **0 %** | 75 % | **50 %** |
+| Bars without lows before a drop | 100 % | 100 % | **50 %** | **0 %** | 100 % | **25 %** |
+| Bars between one change of layers and the next | 88 % | 88 % | 88 % | **0 %** | **62 %** | **38 %** |
+
+Kept in all six cases: speed, bars per full part, share of a drop that is a hole, share that is voice, tones: how far they fall inside a bar, tones: how fast a hit dies.
+At 320 kbps every trait was kept in the eight songs.
+
+- **128 kbps spoiled nothing that we measure.** The five references are like that. A better file would give what is over 16 kHz and a cleaner sound to
+  study by ear, and no better numbers. So the quality of the input matters, but not at this point of the scale: a piece of a song, a recording of a speaker,
+  a clipped file and 64 kbps are what does harm.
+- All the faults were found in the 56 damaged files, with no false alarm in the clean ones and in those at 320 kbps, except that six of the eight songs last 30 s and are rightly called short.
+- The other half of the input is the sentence of the owner. A song without one is marked as a weaker input.
+
+**Not proven:** the phone is a simulation (mono, no lows, a room, noise), not a phone. Clipping is not seen if the file was compressed after it. A file
+compressed twice was not tested. Eight songs from one engine are few, and six of them last 30 s.
+
+## Style
+
+`scripts/style.py` reads who plays in each bar, what the bass does, whether the tones are held or struck, how bright they are bar by bar, width, and what is
+taken away before a drop. Checked with 24 random songs whose score we have (`scripts/style_truth.mjs`), half of them for tuning. Nothing was
+changed because of the other half, which gave:
+
+| Trait | The 12 songs kept apart |
+| --- | --- |
+| Bars where the kick, the bass, the tones and the tops sound | right in 99, 98, 99 and 99 % |
+| Share of the song with bass | median error 0.00, worst 0.12 |
+| Share of the time that the bass sounds | median error 0.00, worst 0.20 |
+| Beats a bass note lasts | median error 0.18, worst 0.32 |
+| Changes of note of the bass per bar | rank 0.81, but it counts about one too many |
+| Bars without lows before a drop | median error 0, worst 1.7 |
+| Chords held or struck | told apart in all 12 |
+| How far it opens, in octaves | rank 0.77. It says less than the filter really opened: 1.2 octaves less |
+| What is left after a snare, against the reverb | rank 0.85. Not used to commit: in real songs the separation cuts the tails |
+
+Width and the climb of the highs are plain measurements of the mix. They did not follow the spread of the chords (rank 0.21) or the presence of a riser, so nothing is said about their cause.
+Dirt was tried and removed: it did not agree with the scores. Depth, dirt, the tune, the signature sound and the reason of the tension are questions to answer by ear at the end of each brief.
+A short bass often ends up with the other tones when a song is separated, so the lows of both are added. A short bass over 140 Hz can still be missed.
+
+## The brief that commits
+
+Each trait is compared with what we write when nobody pushes: the median of seven of our songs. The furthest ones define the reference. Three are pushed, from
+different families, with a **safe** value (that of the reference) and a **bold** one (half as far again), and their opposites are what must not appear. The
+sentence of the owner wins over the ranking. A group with bright and dark songs gets a warning.
+
+For `ref-4` the owner had said "how it opens". The two traits that came first were how long the lows are away and how far it opens. Nobody had told the script. It is one case.
+
+`scripts/similar.py` compares the bass and the top line with every reference, in any key, against what the same notes give in random order. Five copies of our
+own songs were caught by their top line (damaged, or cut to 20 s). Of seven pairs of different songs, six passed and one was too simple to decide, and it says so. Chords are not compared.
+
+## The rounds
+
+`docs/practice-log.jsonl` has one line for each round: the reference, the sentence, how far the FIRST attempt was from the reference, the verdict in the words of the owner and the lesson.
+The distance is in steps that can be heard as different, over the traits that 20 s do not spoil. It says whether we reach what we aimed at, not whether it is good. One round proves nothing yet.

@@ -1004,6 +1004,86 @@
       "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Hard%20Mallets/Vibes_hard_G3_v2_rr1_Main.wav",
       "use": "final",
       "added": "2026-12-28"
+    },
+    {
+      "sha256": "46efdad2a05dcfa4226ad8d8b5438979f6778d20d14647e732faf369eb6d17e3",
+      "title": "vcsl/folkharp/10",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%232_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "cd8f81c7991dd71dae19d701f9dc69bd52e33f497114ce95b61dbfbb63a8db29",
+      "title": "vcsl/folkharp/11",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_A%232_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "bfc5a2cae93793ac46bfe50c1b71d1e64e29eba34e71164c47c29e67488abd96",
+      "title": "vcsl/folkharp/12",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C3_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "362b3e4c876a6723501f7176ebce88e6eadcfad7471bd1cf2fdd0039bc789416",
+      "title": "vcsl/folkharp/13",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D3_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "ed514f90376b971b75d7ff605e6b97a1767599d312ef60bf18e91f2d6c9b43c3",
+      "title": "vcsl/folkharp/14",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_E3_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "c872acf29a7863663a8bcdb6e4511fdfb53117e2793a5effcae2f5a264c33615",
+      "title": "vcsl/folkharp/9",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%232_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "4b566300ee58c75de89e97278607f710ba0a807622582118d9f2e451d8bf573c",
+      "title": "vcsl/vibraphone_bowed/2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Bowed/Vibes_bowed_G3_rr1_Main.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "b5a6ab0a6c51b446832bc3686e27a62489f3169182ad4c872698912536d1ece6",
+      "title": "vcsl/vibraphone_bowed/3",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+      "use": "final",
+      "added": "2026-12-28"
     }
   ]
 }

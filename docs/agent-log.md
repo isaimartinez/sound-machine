@@ -79,3 +79,14 @@
 - The draft was never run. Its idea stayed and most of the code was written again: its repeat had a gap, and its compressor delayed the components.
 - Made a score with the fault that started this, hats and rims that change every other bar. It is seen in the screenshot without listening.
 - Tried the comparison with `beats.json` on the 24 scores: it found a mark that is a kick and a snare at once. Two quick jumps while playing counted as one; fixed.
+
+## 2026-12-27: taste and style
+
+- Built the grade, the style reader, the brief that commits, the check of tunes, the log of rounds and the skill.
+- Damaged eight of our songs in seven ways. The surprise: 128 kbps changes nothing that we measure.
+- The first random songs had a bass that could not be heard, so the reader was right to miss it. Made them again.
+- Demucs is fast enough on the CPU: the turn of the GPU was given back.
+- The first ranking pushed the same trait three times (dark, dark and dark). Now each one comes from another family.
+- The numbers of the first sketches were fine, and their spectrogram showed a filter that opened in one step per bar. Each chord now opens by itself.
+- Round 1: safe 0.85 and bold 1.21 at the first attempt, 0.70 and 0.98 when sent. What we usually write is at 1.17.
+- The owner, on the blind pair: "me gusta mucho el bajo de la dos".

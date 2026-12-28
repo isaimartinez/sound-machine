@@ -1,5 +1,13 @@
 # Status
 
+**Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
+
+| Part | State |
+| --- | --- |
+| Grade of the input | Works. The five references are MP3 at about 128 kbps, and that spoils nothing that we measure. |
+| Style, committed brief, check of tunes | Work, with the limits written in taste.md. |
+| Round 1 | Two blind sketches from `ref-4`, in `scores/practice/`. The owner likes the bass of the one called "dos". They have not chosen one, and do not know which is safe and which is bold. |
+
 **Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner has not tried it yet.
 
 **Sound effects: the `sfx` type and two packs.** Built (2026-12-27). See [sfx.md](sfx.md). `sm render` and `sm check` cover them; `sm new` does not.
