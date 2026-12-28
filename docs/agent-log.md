@@ -113,3 +113,7 @@
 - `sm view` with several scores, as the owner asked. The first build lost 5 ms in some changes: the audio clock was read twice, and it moves on while the page works.
 - The page of round 10, 24.7 MB, did not open in the file pane: the second time that the owner met it. `sm view` now writes smaller audio when that is enough to pass under 20 MB: 18.8 MB, every component 0.99 or more alike and with no sample of delay.
 - Round 10: "Ya quedó". The full song of the chosen sketch is approved after one round of three drops: showing three ways to move told more than asking what was missing.
+
+## 2026-12-28: lessons of an approved song
+
+- Wrote [song-lessons.md](song-lessons.md) from the notes of the session that made No Words. Checked against its score and its report: key, speed, length, loudness, range of the bass, the cut of the lead and the silences. The levels of the layers and of the drums come from that session and were not measured again.
