@@ -714,6 +714,16 @@
       "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%233_mf_1.wav",
       "use": "final",
       "added": "2026-12-27"
+    },
+    {
+      "sha256": "9995e1e0c4279780ad4ec1cdc0b9ffede9cfd9239639f60de5906e002830c100",
+      "title": "vcsl/dantranh/7",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%233_mf_1.wav",
+      "use": "final",
+      "added": "2026-12-27"
     }
   ]
 }
