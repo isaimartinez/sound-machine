@@ -269,7 +269,8 @@ export async function loopEnd({ score, sources }) {
 /** `render` in another thread, at most six at a time. Every render gets a fresh engine. */
 let running = 0;
 const waiting = [];
-export async function renderApart(workerData) {
+export async function renderApart({ score, sources, frames }) {
+  const workerData = { score, sources, frames }; // the program stays here: it may hold functions, which cannot cross
   if (running === 6) await new Promise((resolve) => waiting.push(resolve));
   else running++;
   try {

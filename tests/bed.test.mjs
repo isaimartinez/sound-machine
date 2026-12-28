@@ -4,7 +4,7 @@ import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { arrange, bedShape, fadeOut, intensityAt, loopOf, parseIntensity } from "../src/bed.mjs";
 import { validateBeats } from "../src/beats.mjs";
-import { compile, render } from "../src/engines/walzer.mjs";
+import { compile, render, renderApart } from "../src/engines/walzer.mjs";
 import { voiceBand } from "../src/voice.mjs";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -112,6 +112,12 @@ test("after the last sample of the loop comes its first one: the next pass is th
   assert.ok(worst < 1e-6, `${worst}`);
   const cold = await render({ ...loop, score: { ...loop.score, loop: false }, frames: size }); // nothing before it: no ring at the start
   assert.ok(Math.abs(left[0]) > 100 * Math.abs(cold.left[0]), `${left[0]} ${cold.left[0]}`);
+});
+
+test("a score with random but fixed values can be rendered apart, whole program included", async () => {
+  const program = { ...good.program, tracks: [{ accent: () => 1 }] }; // what .humanize() and rand leave in it
+  const { left } = await renderApart({ ...loopOf(good, 0), program, frames: 480 });
+  assert.equal(left.length, 480);
 });
 
 test("the voice band is measured against loudness, so more bass does not hide it", () => {
