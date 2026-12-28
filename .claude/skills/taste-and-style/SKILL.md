@@ -45,6 +45,8 @@ In a worktree, both are in the main checkout. Everything here runs on the CPU.
 - **Rejected with no reason:** two versions of one idea were not enough to say why. Send three ideas that are far apart, 30 s each, once. This is the only time with more than two.
 - **Chosen:** 30 s, then about 95 s, then the whole song, with a verdict at each step.
 - **They name a moment:** build the rest around it.
+- **It becomes a full song for the profile:** its score and the steps to make it again go to the repository `0xisai`, not here. Agree on it first with the session that keeps that profile.
+  Here stay the tool, the practice log and the short sketches. What an approved full song taught goes in `docs/song-lessons.md`; the log links to it and does not repeat it.
 
 ## Two songs that feel like one
 
