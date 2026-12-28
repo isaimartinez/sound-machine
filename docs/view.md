@@ -23,7 +23,7 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Hear one, or silence one | S, M | ↑ ↓ to choose the row, then S or M |
 | Hear everything again | Oír todo | 0 |
 | Copy a hit | the hit | |
-| Copy the moment that sounds | Copiar este momento | C |
+| Copy the moment that sounds | Copiar momento | C |
 
 What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 19, tiempo 2.75`. Beat 2.75 is three quarters of the way from 2 to 3.
 
@@ -43,6 +43,9 @@ With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 
 - The delay of the speakers is the one that the browser reports. Nobody measured it with a microphone, and wireless headphones may report it wrong.
 
 MP3 adds silence at the start, and browsers differ in how much they remove. Each audio starts with one loud sample that the page looks for, and that is never played.
+
+The header is as tall in every state, so a button stays under the mouse after a solo. `moved()`, in the page that `scripts/measure-playhead.mjs` serves, gives
+how many pixels the buttons move: 0 at 800, 1024, 1280 and 1440 wide.
 
 ## Limits
 

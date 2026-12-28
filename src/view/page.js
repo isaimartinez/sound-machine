@@ -174,8 +174,8 @@ function switched() {
     track.line.classList.toggle("off", !heard(track));
   }
   route();
-  $("all").hidden = !apart();
-  $("note").textContent = apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final: el balance es el mismo, el sonido no es idéntico." : "Oyes la mezcla final.";
+  $("all").disabled = !apart();
+  $("note").textContent = apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
   layout();
 }
 

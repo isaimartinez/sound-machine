@@ -1,6 +1,6 @@
 // How far the playhead of a sm view page is from the sound. It serves the page with one more script, which records what the
 // page sends to the speakers and looks for each moment in audio.wav, a file the page does not have.
-//   node scripts/measure-playhead.mjs out/view/edm/x.html out/edm/x    then open http://localhost:4173 and run measure()
+//   node scripts/measure-playhead.mjs out/view/edm/x.html out/edm/x    then open http://localhost:4173 and run measure() or moved()
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -49,9 +49,16 @@ async function measure({ from = 30, seconds = 5, file = "audio.wav" } = {}) {
     frameMs: Math.max(...drawn.slice(16, -5).map(([t], i) => (t - drawn[15 + i][0]) * 1000)), latencyMs: (ctx.currentTime - speakers()) * 1000, reportedMs: ctx.outputLatency * 1000 };
 }
 
+/** Runs inside the page: how many pixels the buttons of the last row move, at most, when the page changes state. It must be 0. */
+function moved() {
+  const place = () => { const { x, y } = tracks.at(-1).buttons.solo.getBoundingClientRect(); return [x, y]; }, start = place();
+  const states = [() => switchTrack(0, "solo"), () => switchTrack(0, "mute"), hearAll, () => setLoop("bar"), () => setLoop("section"), () => jump(song.seconds - 1), () => setLoop("section"), () => jump(0)];
+  return Math.max(...states.map((change) => { change(); const now = place(); return Math.max(Math.abs(now[0] - start[0]), Math.abs(now[1] - start[1])); }));
+}
+
 createServer(async ({ url }, answer) => {
   try {
-    if (url === "/") answer.setHeader("content-type", "text/html").end((await readFile(page, "utf8")).replace("</body>", () => `<script>${measure}</script></body>`));
+    if (url === "/") answer.setHeader("content-type", "text/html").end((await readFile(page, "utf8")).replace("</body>", () => `<script>${measure}\n${moved}</script></body>`));
     else if (/^\/(audio|stems\/\w+)\.wav$/.test(url)) answer.end(await readFile(join(folder, url)));
     else answer.writeHead(404).end();
   } catch (error) { answer.writeHead(500).end(error.message); }
