@@ -1,10 +1,13 @@
 // Beds: how their notes are arranged for a length and an intensity, and how their loop is closed.
 import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { arrange, bedShape, fadeOut, intensityAt, loopOf, parseIntensity } from "../src/bed.mjs";
+import { arrange, bedShape, busiestLine, fadeOut, intensityAt, loopOf, parseIntensity } from "../src/bed.mjs";
 import { validateBeats } from "../src/beats.mjs";
-import { compile, render, renderApart } from "../src/engines/walzer.mjs";
+import { BED } from "../src/check-bed.mjs";
+import { compile, recordings, render, renderApart } from "../src/engines/walzer.mjs";
+import { checkFinal, loadAssets } from "../src/licenses.mjs";
 import { voiceBand } from "../src/voice.mjs";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -130,4 +133,15 @@ test("the voice band is measured against loudness, so more bass does not hide it
   const both = voiceBand(tone([[300, 0.1], [2000, 0.02]])), bassy = voiceBand(tone([[300, 0.1], [2000, 0.02], [40, 0.1]]));
   assert.ok(both.usual - bassy.usual < 1.5, `${both.usual} ${bassy.usual}`);
   assert.ok(Math.abs(voiceBand(tone([[1000, 0.1]])).lufs - -20) < 0.3); // BS.1770: a full sine of 1 kHz on both sides is 0 LUFS
+});
+
+test("every bed in scores/beds fits odd lengths, has layers, no fast line and only registered recordings", async () => {
+  const assets = await loadAssets();
+  for (const file of await readdir(new URL("../scores/beds/", import.meta.url))) {
+    const compiled = await compile(at(`../scores/beds/${file}`));
+    assert.ok(bedShape(compiled).levels.length > 2, file);
+    assert.ok(busiestLine(compiled).moves <= BED.moves, file);
+    for (const seconds of [15.5, 47.3]) assert.deepEqual(validateBeats(arrange(compiled, { seconds, intensity: [[0, 0.2], [seconds, 1]] }).beats), [], file);
+    checkFinal(await recordings(compiled.sources), assets);
+  }
 });

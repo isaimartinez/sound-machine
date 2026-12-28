@@ -33,3 +33,14 @@
 - Wrote a crossfade for the loop, believing that the engine changed from pass to pass. The first measurement was wrong: it
   compared copies of the notes, not a loop. Passes are the same, so the crossfade was removed.
 - The checks found two faults: a layer of the starter that could barely be heard, and silent stems at low intensity.
+
+## 2026-12-27: phase 2, step 2
+
+- Wrote six beds and registered 28 CC0 recordings for them, all from VCSL.
+- `kitchen` found a fault in the `bed` type: a score with `.humanize()` or `rand` could not make its loop, because the whole
+  program was sent to the render thread, functions included. Only the score is sent now.
+- Balanced each layer from its own loudness: the first versions had layers that could not be heard.
+- Read the notes of every track for tunes, which `sm check` cannot see. Two top layers jumped an octave every bar; fixed.
+- `playful` failed at 23.77 s, for two reasons. Its final bass stopped a bar early, so a long final ring ended in silence: fixed in the
+  score, and the longest ring was then tried on all seven beds. And the `loop` check called a gap what was only a bass going up and
+  down: it compared a single 10 ms. It now takes the quietest of three, and a test covers both sides.
