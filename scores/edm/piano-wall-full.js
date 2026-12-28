@@ -107,6 +107,6 @@ const near = room(stack(
 ).gain(1.6)).room(0.18).during("52-56 80-82");
 
 export default song({
-  title: "A piano behind the wall", bpm: 118, bars: BARS, seed: 152, loop: false, tail: 2,
+  title: "No Wall", bpm: 118, bars: BARS, seed: 152, loop: false, tail: 2,
   master: { gain: 1, ceiling: -2.8, compressor: { threshold: -14, ratio: 2.5, attack: 0.02, release: 0.14 } },
 }, { thud, kick, clap, open, shuffle, rims, dust, lift, crash, sub, line, far, slide, muffled, riff, bed, pedal, glide, near });
