@@ -78,7 +78,8 @@ const glide = deep(bent(at(per("~", { 24: [...phrase, ...phrase, ...phrase], 40:
 // Drums: next door first, then here
 const thud = sound("kick*4").lpf(per(90, { 8: [70, 75, 80, 90, 100, 115, 135, 160] })).gain(per(0.2, { 8: [0.1, 0.13, 0.15, 0.17, 0.19, 0.2, 0.21, 0.2] })).during("8-15.75");
 const kick = stack(sound("kick*4").gain(0.46).shape(0.3).transient(0.25), sound("bd:6*4").lpf(110).gain(0.22)).during("16-23.5 28-31.5 36-43.5");
-const clap = room(stack(sound("<[~ cp ~ cp:1]!3 [~ cp ~ [cp:1 ~ ~ cp]]>").hpf(350).lpf(6000).gain(0.55), sound("~ sd:4 ~ sd:4").hpf(180).lpf(4500).gain(0.3))).room(0.3).during("16-23.5 28-31.5 36-43.5");
+// One same clap, always on 2 and 4: a second sample or an extra hit stands out in a piece this steady
+const clap = room(stack(sound("~ cp ~ cp").hpf(350).lpf(5000).gain(0.42), sound("~ sd:4 ~ sd:4").hpf(180).lpf(4500).gain(0.3))).room(0.3).during("16-23.5 28-31.5 36-43.5");
 const open = sound("<[~ ~ oh:2 ~]*4 [[~ ~ oh:2 ~]*3 [~ oh:2 ~ oh:2]]>").cut(1).hpf(3200).lpf(9000).gain(per(1.2, { 16: [0.8, 0.8, 0.9, 0.9] })).pan(0.52).during("16-23.5 28-31.5 36-43.5");
 const shuffle = sound("hh:3*16").velocity("<[.3 .75 .45 .9]*4 [.3 .75 .1 .9 .5 0 .8 .4]*2 [.3 .75 .45 .9]*4 [.2 .9 .3 0 .7 .3 .9 .1]*2>").accent(rand.seed(5).range(0.3, 1)).nudge("[0 .014 0 .014]*4").hpf(3500)
   .lpf(per(8500, { 12: [2200, 3000, 4000, 5500] })).gain(per(1.5, { 12: [0.5, 0.7, 0.9, 1.1] })).pan(0.45).during(`12-15.75 ${drops} 34-35.75`);
