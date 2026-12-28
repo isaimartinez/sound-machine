@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "title": "Festival house with a zither, full length",
+  "engine": "code",
+  "tools": [
+    {
+      "name": "Walzer 0.2.0",
+      "author": "Dominik Scholz",
+      "licence": "MIT",
+      "link": "https://github.com/DominikScholz/walzer"
+    }
+  ],
+  "recordings": [
+    {
+      "title": "sp-bd-haus",
+      "source": "freesound.org, bundled with Walzer 0.2.0",
+      "author": "Rodrigo The Mad",
+      "licence": "CC0-1.0",
+      "link": "https://freesound.org/people/Rodrigo%20The%20Mad/sounds/137722",
+      "sha256": "5994251041ea30f5283764ba9e7e2ccacf6015858f36f913d30210009544ef94"
+    },
+    {
+      "title": "uzu/bd/6",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/bd/16_bd_switchangel.wav",
+      "sha256": "fed3d5b8b22c21feaf365c7a3053a79fcb4f9eccc3d19985094eaccde1fa0896"
+    },
+    {
+      "title": "uzu/cp/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cp/10_cp_switchangel.wav",
+      "sha256": "dbc7e2db60bb660dfb50be91fe8b0fdb27be8fa5212dc611edbb33e5ffc7467c"
+    },
+    {
+      "title": "uzu/cp/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cp/11_cp_mot4i.wav",
+      "sha256": "8b7702506950b4aaee698f580b749563341b1e6d52c00174220e190058c3d266"
+    },
+    {
+      "title": "uzu/cr/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/cr/11_cr_mot4i.wav",
+      "sha256": "9202c9a8f82b42b1ca0eafe31eae80b60b9f754a570bb99542ee312ee7ec84a4"
+    },
+    {
+      "title": "uzu/hh/3",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/hh/13_hh_switchangel.wav",
+      "sha256": "9ee016fa832bf90371fe32b2b54c8fa717ba248e6026dcde4946dcff51e64b7a"
+    },
+    {
+      "title": "uzu/oh/2",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/oh/12_oh_switchangel.wav",
+      "sha256": "198503779d4eeb902a11293a76ebb9bc719130d239837185655c88d45bc416fc"
+    },
+    {
+      "title": "uzu/rd/0",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/rd/10_rd_switchangel.wav",
+      "sha256": "90698e8cfcfa62ae23f556ccb4574a8af91c1b0be3bd58d1bf93cef44c9f3671"
+    },
+    {
+      "title": "uzu/sd/1",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/sd/11_sd_switchangel_3.wav",
+      "sha256": "befe57955db0fd0d9fcf8b67953756ac576a5dcbf18d3778af374cd258fe7784"
+    },
+    {
+      "title": "uzu/sd/4",
+      "source": "github.com/tidalcycles/uzu-drumkit, bundled with Walzer 0.2.0",
+      "author": "uzu-drumkit contributors (Mot4i, Switch Angel, Ludens)",
+      "licence": "Unlicense",
+      "link": "https://raw.githubusercontent.com/tidalcycles/uzu-drumkit/2f3e05c70ab4d73ad053a1467adec89bd27377a0/sd/14_sd.wav",
+      "sha256": "212dfa67375d1319b239ce5394a8c7cbecf09f2a0a8f7903ad6fe1722bd7adb0"
+    },
+    {
+      "title": "vcsl/dantranh/10",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B3_mf_1.wav",
+      "sha256": "df91841b4552f2367334ceafaf5a4d839bd5aa57721f0e360ccebd94d7b70c53"
+    },
+    {
+      "title": "vcsl/dantranh/11",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/C%234_mf_1.wav",
+      "sha256": "1a42d60aa511a50a5593bf9cc9c9754ba02a327091940eaeed9fc0ea19b1a0bc"
+    },
+    {
+      "title": "vcsl/dantranh/12",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/D%234_mf_1.wav",
+      "sha256": "aa65c890fc7ecbaba2a02cdd51a5a32ce695eff901280fdabbd9e6829996c68a"
+    },
+    {
+      "title": "vcsl/dantranh/13",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%234_mf_1.wav",
+      "sha256": "16fa2a1e4702c7045efa3db2db1cf3fe8cf0dbf76608befbbec12a7496949646"
+    },
+    {
+      "title": "vcsl/dantranh/14",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%234_mf_1.wav",
+      "sha256": "e45ed24defd9851a56f4752c684cb13812a77686f7b9baf5bf20f51fe106f243"
+    },
+    {
+      "title": "vcsl/dantranh/15",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/B4_mf_1.wav",
+      "sha256": "782da5b4bd0951d4f8d75fb13c3f86db0f733ed95dca0676e859b010a24ea42a"
+    },
+    {
+      "title": "vcsl/dantranh/8",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/F%233_mf_1.wav",
+      "sha256": "bf57662192fdf0cdaccffdaf40dc0c0b1008e7d02ee5452a2584fcc91248bfa5"
+    },
+    {
+      "title": "vcsl/dantranh/9",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Dan%20Tranh/Normal/G%233_mf_1.wav",
+      "sha256": "e5606a3d944a54e5f4f0b8e69885262d893d67658f43ac9f03b2fcaf9ff9dd6f"
+    }
+  ]
+}
