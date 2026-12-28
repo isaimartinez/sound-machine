@@ -5,7 +5,7 @@
 | Pack | State |
 | --- | --- |
 | `general` | 12 effects, 3 variants each. The owner listened to them and keeps them all. |
-| `guardian` | 8 textures, 3 variants each. They pass `sm check`, and nobody has listened to them yet. |
+| `guardian` | **Not approved.** 8 textures, 3 variants each. They pass `sm check`, but the owner listened to them and they do not sound like what they are called. Do not deliver them. |
 
 **Phase 3: ready for content-machine.** Done here (2026-12-27). Nothing was changed in content-machine.
 

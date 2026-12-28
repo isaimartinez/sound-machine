@@ -70,3 +70,4 @@
 
 - Wrote 8 textures and measured them inside the mix that will use them, over its song. Three were too low there and one was all peak; fixed.
 - The first wood creak had long clean resonances that would sound like a note. Its modes are now short and change with each slip.
+- The owner listened to the 8: they do not sound like what they are called. No check here measures whether a sound can be recognised.
