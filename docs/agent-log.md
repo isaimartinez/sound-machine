@@ -105,3 +105,4 @@
 - Round 6: "Prefiero la dos". What they praised in two sketches did not make a better one when it was joined.
 - Round 7, the chosen sketch in 97 s. `sm check` passed at the first try, and two faults were found only by measuring part by part: the bowed tune was 15 to 30 dB under the chords, and the half bar of
   silence was full, because `during` does not cut a note that has already started. A chord that has to stop needs a shorter `struct`.
+- Round 8, the full song of the chosen sketch, 2:47. Its score is not in this repository: full songs of the profile live in `0xisai`. Its page uses the new switches of the live view.
