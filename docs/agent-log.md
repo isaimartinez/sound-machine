@@ -106,3 +106,5 @@
 - Round 7, the chosen sketch in 97 s. `sm check` passed at the first try, and two faults were found only by measuring part by part: the bowed tune was 15 to 30 dB under the chords, and the half bar of
   silence was full, because `during` does not cut a note that has already started. A chord that has to stop needs a shorter `struct`.
 - Round 8, the full song of the chosen sketch, 2:47. Its score is not in this repository: full songs of the profile live in `0xisai`. Its page uses the new switches of the live view.
+- Compared it with No Wall, which came from the same reference. Bass and tune are not more alike than chance, but as a whole it is 0.73 steps away, and the nearest pair of our other seven songs is at 0.76. The owner decides by ear.
+- Its page, 22 MB, did not open in the file pane of the app ("Preview isn't available"). Served on 127.0.0.1 it does.

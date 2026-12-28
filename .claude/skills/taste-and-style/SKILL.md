@@ -33,7 +33,8 @@ In a worktree, both are in the main checkout. Everything here runs on the CPU.
    and whole at the end. Look at its spectrogram too: the numbers missed a filter that opened in steps. If a pushed trait is MISSING or a line is TOO CLOSE, fix it
    and check again. Listen to who leads: compare the level of the lead with that of the chords, since a sketch can be near the reference with nobody in front. Then every other part, in the drop too: play it alone in `sm view` and find it again in the mix. One that cannot be heard is raised or taken out. Keep the number of the FIRST attempt: it is the one that says whether we improve.
 7. **Show both in the viewer**, with the MP3 as well: `sm view scores/practice/round-N-a.js --out PAGE.html`, at the same loudness, never more than two, under names that do not say which
-   is which, drawn at random. The page shows the title of the score, so replace the title and the name of the file inside it with the blind name before sending. A page over 30 MB does not reach the phone.
+   is which, drawn at random. The page shows the title of the score, so replace the title and the name of the file inside it with the blind name before sending. A page over 30 MB does not reach the phone. One over 20 MB does not open in the file pane of the app:
+   serve a folder with only that page on 127.0.0.1 and open it in the Browser pane, or the owner sees "Preview isn't available".
    Tell them that it is blind, and keep the key out of git and out of the conversation until they choose. Then stop and wait.
    They can click a hit and paste it: `name · component · time · bar, beat`. That is the best form of a verdict, so keep it as it comes.
 8. **Write down the round** with `scripts/study.py round`, before sending, and with `--number N` when they answer: their verdict in their own words, and one lesson that comes only from what they said.
@@ -46,6 +47,7 @@ In a worktree, both are in the main checkout. Everything here runs on the CPU.
 - **Chosen:** 30 s, then about 95 s, then the whole song, with a verdict at each step.
 - **They name a moment:** build the rest around it.
 - **It becomes a full song for the profile:** its score and the steps to make it again go to the repository `0xisai`, not here. Agree on it first with the session that keeps that profile.
+  Before asking for the verdict, compare it with the songs that the profile already has, above all with those of the same reference: two uploads must not be nearly the same.
   Here stay the tool, the practice log and the short sketches. What an approved full song taught goes in `docs/song-lessons.md`; the log links to it and does not repeat it.
 
 ## Two songs that feel like one
