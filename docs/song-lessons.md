@@ -1,11 +1,12 @@
 # What approved songs taught us
 
 Notes from songs that the owner approved, with what they said on the way. **Each one is one song and one listener: evidence, not rules.**
+The songs of the profile 0xisai live in their own repository, with what is needed to make them again; here stays only what they taught.
 No measure here says that a song is good. The quotes are the owner's words. References are not named.
 
 ## No Words
 
-`scores/edm/close-hum-full.js`: dark and warm, 124 bpm, C minor, 2:41, -12.9 LUFS. Approved on 2026-12-28, third version. The
+The score is in the repository `0xisai`, `songs/no-words/score.js`. Dark and warm, 124 bpm, C minor, 2:41, -12.9 LUFS. Approved on 2026-12-28, third version. The
 measures were made on the exported audio by the session that wrote it.
 
 ### How it got there
