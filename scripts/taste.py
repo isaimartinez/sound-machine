@@ -226,7 +226,9 @@ def rounded(value, digits=2):
     return round(float(value), digits) if isinstance(value, (float, np.floating)) else int(value) if isinstance(value, np.integer) else value
 
 
-def read(audio, stems, path=""):
+def read(audio, stems, path="", lenient=False):
+    """`lenient` accepts a slide of a third of a sixteenth when nearly every kick is on the grid: a muffled kick that
+    takes turns with a clear one does that, and the bars are still cut in the right place."""
     mono = {k: v.mean(0) for k, v in stems.items()} | {"mix": audio.mean(0)}
     drums, tonal = mono["drums"], mono["bass"] + mono["other"] + mono["vocals"]
     kicks, claps = find(drums, RATE, 35, 110, 0.12, 0.3, place_kick), snares(drums, RATE)
@@ -263,7 +265,7 @@ def read(audio, stems, path=""):
     low_tones = chroma(mono["bass"])
     if meter:
         out["problems"].append(f"it repeats every {meter} beats, not every 4: not in 4/4")
-    if missed > MISSED or slide > SLIDE:
+    if missed > MISSED or slide > (0.35 if lenient and missed <= 0.1 else SLIDE):
         out["problems"].append(f"{missed:.0%} of its kicks miss a steady grid and they slide {slide:.2f} sixteenths: the tempo drifts, or there is no clear pulse")
     if out["problems"]:
         # Bars would be cut in the wrong place, so only what needs no grid is measured.
