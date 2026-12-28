@@ -46,7 +46,7 @@ Measured in the built-in browser with two versions of a song of 2:47: ten change
 
 ## What you hear
 
-With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps. With anything switched off, the components, which do
+With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps (192 in a page that would not fit in 20 MB, see [Limits](#limits)). With anything switched off, the components, which do
 [not add up to the mix](output.md#stems): they are before the master chain, in mono, and all with one same gain. The page says which of the two sounds.
 
 ## Is it on time?
@@ -68,5 +68,7 @@ how many pixels the buttons move: 0 at 800, 1024, 1280 and 1440 wide.
 
 - `festival-zither-long`, 88 seconds and 30 components: 25 s to make and 15 MB. A bed of 40 seconds: 6 s and 4 MB.
 - Two versions of a song of 2:47: 92 s to make and 33 MB, too much for a phone. Four of 26 seconds: 12.5 MB.
+- The file pane of the Claude app does not open a page over 20 MB. A page that passes it is written with smaller audio if that makes it fit: a song of 2:47 and
+  about 20 components goes from 24.7 to 19 MB. If it does not fit even so, as two versions of that song, it keeps the good audio and the command says to open it in a browser.
 - A sound effect, or a score that points at a finished audio, has no components: the command says so and writes nothing.
 - Only tried in Chromium.

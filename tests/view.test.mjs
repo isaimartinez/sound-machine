@@ -69,6 +69,16 @@ group("against beats.json", { concurrency: true }, () => {
   });
 });
 
+test("a page too big for the file pane is made smaller only if that makes it fit", async () => {
+  const score = at("fixtures/alternating-hats.js"), target = join(folder, "size.html");
+  const whole = await viewScore(score, target), panel = whole.bytes - 1;
+  const [less, never] = await Promise.all([viewScore(score, join(folder, "less.html"), { panel }), viewScore(score, join(folder, "never.html"), { panel: 1000 })]);
+  assert.ok(less.bytes < panel, `${less.bytes} of ${panel}`);
+  assert.equal(never.bytes, whole.bytes);
+  const [a, b] = await Promise.all([target, join(folder, "less.html")].map(async (file) => dataOf(await readFile(file, "utf8"))));
+  assert.deepEqual(a, b);
+});
+
 test("several versions go in one page: each with its data, as loud as the quietest, and with the audio they share only once", async () => {
   const first = at("fixtures/alternating-hats.js"), other = join(folder, "louder.js"), target = join(folder, "versions.html");
   const source = await readFile(first, "utf8"), changed = source.replace(".lpf(1800).gain(0.25)", ".lpf(1800).gain(0.6)");

@@ -50,10 +50,11 @@ async function main() {
     console.log(`${shown(out)}: ${(report.duration / 1000).toFixed(1)} s, ${report.loudnessLufs ?? "too short for"} LUFS, true peak ${report.truePeakDb} dB`);
   } else if (command === "view") {
     if (registry) throw new Error("--registry goes with render and check: a page is only to look for faults here, not to publish.");
-    const { versionOf, viewScore } = await import("../src/view.mjs");
+    const { PANEL, versionOf, viewScore } = await import("../src/view.mjs");
     const started = performance.now();
     const page = await viewScore([target, ...rest].map(versionOf), values.out && resolve(values.out), options);
     console.log(`${shown(page.target)}: ${page.versions.length > 1 ? page.versions.join(" / ") : `${page.tracks} components, ${page.hits} hits and notes`}, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
+    if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
   } else {
     const { checkFolder, checkScore, isFolder } = await import("../src/check.mjs");
     const path = resolve(target);
