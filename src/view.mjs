@@ -5,15 +5,54 @@ import { basename, dirname, relative, resolve } from "node:path";
 import { scoreHits } from "./beats.mjs";
 import { open } from "./engines/index.mjs";
 import { ROOT } from "./export.mjs";
+import { voiceBand } from "./voice.mjs";
 
 const RATE = 48000, STEP = 960; // a level every 20 ms
 const MARK = 2400, LEAD = 7200; // samples: where the mark of each audio is, and where its sound starts
+export const PANEL = 20e6; // bytes: the file pane of the Claude app does not open a bigger page
 const GAP = 4800, QUIET = 10 ** (-72 / 20); // a component is cut where it is this far under its own peak
 
-/** scores/edm/x.js goes to out/view/edm/x.html */
-export const pageFor = (file) => resolve(ROOT, "out/view", relative(ROOT, file).replace(/^scores\//, "").replace(/\.\w+$/, ".html"));
+/** scores/edm/x.js goes to out/view/edm/x.html, and with other versions to x-versions.html */
+export const pageFor = (file, several = false) => resolve(ROOT, "out/view", relative(ROOT, file).replace(/^scores\//, "").replace(/\.\w+$/, `${several ? "-versions" : ""}.html`));
 
-export async function viewScore(file, target = pageFor(file), options = {}) {
+/** "New bass=scores/x.js" is that score under that name; without a name, the page uses the title of the score. */
+export function versionOf(text) {
+  const cut = text.lastIndexOf("=");
+  return cut > 0 ? { label: text.slice(0, cut).trim(), file: resolve(text.slice(cut + 1)) } : { file: resolve(text) };
+}
+
+/** `scores`: one file, or several versions to change between, as { file, label }. */
+export async function viewScore(scores, target, options = {}) {
+  const list = [scores].flat().map((score) => (typeof score === "string" ? { file: score } : score)), several = list.length > 1;
+  target ??= pageFor(list[0].file, several);
+  const versions = [], audios = new Map(), small = [];
+  for (const { file, label } of list) {
+    const { song, sounds, lufs } = await readSong(file, options, several);
+    // Versions of one song share most of their components: each audio goes in the page once.
+    for (const { audio, less } of sounds) if (!audios.has(audio)) small[audios.size] = less, audios.set(audio, audios.size);
+    versions.push({ ...song, label: label ?? song.title, lufs, audio: sounds.map(({ audio }) => audios.get(audio)) });
+  }
+  const names = versions.map(({ label }) => label), twice = names.find((name, i) => names.indexOf(name) < i);
+  if (twice !== undefined) throw new Error(`Two versions are called "${twice}". Give each a name of its own: sm view "Name=score.js" "Other name=score.js".`);
+  // All as loud as the quietest one: the louder of two versions seems the better one.
+  const quietest = Math.min(...versions.map(({ lufs }) => lufs));
+  for (const song of versions) {
+    song.volume = Number.isFinite(quietest) ? 10 ** ((quietest - song.lufs) / 20) : 1;
+    delete song.lufs;
+  }
+
+  let html = await page(versions, [...audios.keys()]);
+  if (Buffer.byteLength(html) > (options.panel ?? PANEL)) {
+    const less = await page(versions, small);
+    if (Buffer.byteLength(less) <= (options.panel ?? PANEL)) html = less; // a smaller page that does not open either is only worse
+  }
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, html);
+  return { target, bytes: Buffer.byteLength(html), versions: names, tracks: versions[0].tracks.length, hits: versions[0].tracks.reduce((n, { hits }) => n + hits.length, 0) };
+}
+
+/** What the page needs of one score: its data, and its audios as text, the mix first, each also `less` heavy. `light` is for a mix that shares the page. */
+async function readSong(file, options, light) {
   const job = await open(file, options);
   if (job.type === "sfx") throw new Error("A sound effect has no components to show: it is one sound, with no tempo and no tracks. Use sm render and listen to its WAV files.");
   if (!job.components) throw new Error("This score points at a finished audio, which has no components to show. sm view needs a score written in code.");
@@ -24,12 +63,12 @@ export async function viewScore(file, target = pageFor(file), options = {}) {
 
   const frames = Math.round((beats.duration / 1000) * RATE), sum = new Float32Array(frames);
   const [whole, ...parts] = await Promise.all([
-    mix().then(async (audio) => ({ level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], audio: await mp3(marked([audio.left, audio.right]), ["-b:a", "320k"]) })),
+    mix().then(async (audio) => ({ lufs: voiceBand(audio).lufs, level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], ...await both(marked([audio.left, audio.right]), ["-b:a", light ? "192k" : "320k"], ["-b:a", "192k"]) })),
     ...song.tracks.map(async ({ name }) => {
       const { left, right } = await part(name), mono = left.map((v, i) => (v + right[i]) / 2);
       for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
       const peak = Math.max(peakOf(mono), 1e-6), { regions, packed } = pack(mono, peak);
-      return { level: levels({ left, right }), peak, regions, audio: await mp3(marked([packed]), ["-q:a", "4"]) };
+      return { level: levels({ left, right }), peak, regions, ...await both(marked([packed]), ["-q:a", "4"], ["-q:a", "5"]) };
     }),
   ]);
   // One gain for all the components, which keeps their balance: as loud as the mix, unless their sum would clip.
@@ -38,12 +77,8 @@ export async function viewScore(file, target = pageFor(file), options = {}) {
   song.regions = whole.regions;
   song.lead = (LEAD - MARK) / RATE;
   song.partsDb = Math.round(200 * Math.log10(gain)) / 10;
-  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: gain * parts[i].peak / 0.7 }));
-
-  const html = await page(song, [whole.audio, ...parts.map(({ audio }) => audio)]);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, html);
-  return { target, bytes: Buffer.byteLength(html), tracks: song.tracks.length, hits: song.tracks.reduce((n, { hits }) => n + hits.length, 0) };
+  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: Number((gain * parts[i].peak / 0.7).toPrecision(6)) })); // rounded: the parts are added as they finish, and the order moves the last digits
+  return { song, lufs: whole.lufs, sounds: [whole, ...parts].map(({ audio, less }) => ({ audio, less })) };
 }
 
 /** Everything the page draws, from the score and never from the audio. */
@@ -166,6 +201,11 @@ function marked(channels) {
   return { pcm: out, channels: channels.length };
 }
 
+async function both(sound, quality, lower) {
+  const [audio, less] = await Promise.all([mp3(sound, quality), mp3(sound, lower)]);
+  return { audio, less };
+}
+
 function mp3({ pcm, channels }, quality) {
   return new Promise((resolve, reject) => {
     const ffmpeg = spawn("ffmpeg", ["-v", "error", "-f", "f32le", "-ar", `${RATE}`, "-ac", `${channels}`, "-i", "pipe:0", "-map_metadata", "-1", "-codec:a", "libmp3lame", ...quality, "-f", "mp3", "pipe:1"]);
@@ -179,17 +219,17 @@ function mp3({ pcm, channels }, quality) {
   });
 }
 
-async function page(song, audios) {
+async function page(versions, audios) {
   const read = (name) => readFile(new URL(`view/${name}`, import.meta.url), "utf8");
   const [html, timeline, script] = await Promise.all(["page.html", "timeline.js", "page.js"].map(read));
-  const escaped = song.title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const title = versions.length > 1 ? versions.map(({ label }) => label).join(" / ") : versions[0].title, escaped = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const fill = {
-    title: escaped, data: JSON.stringify(song).replaceAll("<", "\\u003c"),
+    title: escaped, data: JSON.stringify(versions).replaceAll("<", "\\u003c"),
     audio: audios.map((audio) => `<script type="text/plain" class="audio">${audio}</script>`).join("\n"),
     script: `${timeline.replace(/^export /gm, "")}\n${script}`,
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, name) => fill[name]);
 }
 
-/** The data of a finished page, for the tests. */
+/** The versions in a finished page, for the tests. */
 export const dataOf = (html) => JSON.parse(html.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);

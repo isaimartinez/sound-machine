@@ -7,6 +7,7 @@ const HELP = `sm new <name> --type track|cue|bed   write a starter score in scor
 sm render <score> [--out folder]     write the finished folder: audio, beats, stems, credits, report
 sm check <score or folder>           say what passes and what fails; exits with 1 if anything fails
 sm view <score> [--out page.html]    write a page that plays the song and shows every component; see docs/view.md
+sm view <score> <score> …            the same page with several versions, to change between them at the same moment; "Name=score.js" gives one a name
 
 A sound effect (@type sfx) gives a WAV and a JSON for each variant instead. See docs/sfx.md.
 
@@ -25,7 +26,7 @@ async function main() {
   });
   if (values.help || !command) return console.log(HELP);
   if (!["new", "render", "check", "view"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
-  if (!target || rest.length) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
+  if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
   const registry = values.registry && resolve(values.registry);
 
   const options = { registry };
@@ -49,10 +50,11 @@ async function main() {
     console.log(`${shown(out)}: ${(report.duration / 1000).toFixed(1)} s, ${report.loudnessLufs ?? "too short for"} LUFS, true peak ${report.truePeakDb} dB`);
   } else if (command === "view") {
     if (registry) throw new Error("--registry goes with render and check: a page is only to look for faults here, not to publish.");
-    const { pageFor, viewScore } = await import("../src/view.mjs");
-    const file = resolve(target), started = performance.now();
-    const page = await viewScore(file, values.out ? resolve(values.out) : pageFor(file), options);
-    console.log(`${shown(page.target)}: ${page.tracks} components, ${page.hits} hits and notes, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
+    const { PANEL, versionOf, viewScore } = await import("../src/view.mjs");
+    const started = performance.now();
+    const page = await viewScore([target, ...rest].map(versionOf), values.out && resolve(values.out), options);
+    console.log(`${shown(page.target)}: ${page.versions.length > 1 ? page.versions.join(" / ") : `${page.tracks} components, ${page.hits} hits and notes`}, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
+    if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
   } else {
     const { checkFolder, checkScore, isFolder } = await import("../src/check.mjs");
     const path = resolve(target);

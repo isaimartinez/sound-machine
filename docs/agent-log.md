@@ -84,6 +84,36 @@
 - Made a score with the fault that started this, hats and rims that change every other bar. It is seen in the screenshot without listening.
 - Tried the comparison with `beats.json` on the 24 scores: it found a mark that is a kick and a snare at once. Two quick jumps while playing counted as one; fixed.
 
+## 2026-12-27: taste and style
+
+- Built the grade, the style reader, the brief that commits, the check of tunes, the log of rounds and the skill.
+- Damaged eight of our songs in seven ways. The surprise: 128 kbps changes nothing that we measure.
+- The first random songs had a bass that could not be heard, so the reader was right to miss it. Made them again.
+- Demucs is fast enough on the CPU: the turn of the GPU was given back.
+- The first ranking pushed the same trait three times (dark, dark and dark). Now each one comes from another family.
+- The numbers of the first sketches were fine, and their spectrogram showed a filter that opened in one step per bar. Each chord now opens by itself.
+- Round 1: safe 0.85 and bold 1.21 at the first attempt, 0.70 and 0.98 when sent. What we usually write is at 1.17.
+- The owner, on the blind pair: "me gusta mucho el bajo de la dos".
+
+## 2026-12-28: more rounds, the viewer and families
+
+- The two sketches of round 1 went to the owner as pages of the live view. The title of the page said which one was which, so it is replaced by the blind name.
+- Wrote down the four rounds of `ref-5`, made in another session. Checked if the brief would have pointed at what worked: no. What decided was who leads, and that is not measured.
+- Added `study.py family`. It sees six of eight pairs made on purpose, and does not see two approved songs of ours that go in one direction.
+- The owner asked if the harp of "uno" was missing on purpose. It was not: it played, 17 to 24 dB under the rest. The parts were never measured one against another before sending. Now that is in the skill.
+- Round 6 joins the intro of one sketch with the bass and drums of the other. The bass has the same wave as in the one that they liked.
+- Round 6: "Prefiero la dos". What they praised in two sketches did not make a better one when it was joined.
+- Round 7, the chosen sketch in 97 s. `sm check` passed at the first try, and two faults were found only by measuring part by part: the bowed tune was 15 to 30 dB under the chords, and the half bar of
+  silence was full, because `during` does not cut a note that has already started. A chord that has to stop needs a shorter `struct`.
+- Round 8, the full song of the chosen sketch, 2:47. Its score is not in this repository: full songs of the profile live in `0xisai`. Its page uses the new switches of the live view.
+- Compared it with No Wall, which came from the same reference. Bass and tune are not more alike than chance, but as a whole it is 0.73 steps away, and the nearest pair of our other seven songs is at 0.76. The owner decides by ear.
+- Its page, 22 MB, did not open in the file pane of the app ("Preview isn't available"). Served on 127.0.0.1 it does.
+- Round 9: the drop of round 8 measured the same in every sixteenth of the bar, which fits "le falta movimiento". Three drops that move in one thing each, beside the old one, on one page that changes between them at the same instant.
+- Round 10: the chords and the running bass in the full song. The owner asked for the viewer to compare versions, as the page of round 9 does.
+- `sm view` with several scores, as the owner asked. The first build lost 5 ms in some changes: the audio clock was read twice, and it moves on while the page works.
+- The page of round 10, 24.7 MB, did not open in the file pane: the second time that the owner met it. `sm view` now writes smaller audio when that is enough to pass under 20 MB: 18.8 MB, every component 0.99 or more alike and with no sample of delay.
+- Round 10: "Ya quedó". The full song of the chosen sketch is approved after one round of three drops: showing three ways to move told more than asking what was missing.
+
 ## 2026-12-28: lessons of an approved song
 
 - Wrote [song-lessons.md](song-lessons.md) from the notes of the session that made No Words. Checked against its score and its report: key, speed, length, loudness, range of the bass, the cut of the lead and the silences. The levels of the layers and of the drums come from that session and were not measured again.

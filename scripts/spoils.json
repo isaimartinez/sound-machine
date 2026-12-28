@@ -1,0 +1,1218 @@
+{
+ "songs": 8,
+ "traits": {
+  "Speed (bpm)": {
+   "close": 2.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 1.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.005,
+    "mp3_64": 0.004,
+    "clipped": 0.001,
+    "short": 0.014,
+    "mono": 0.006,
+    "phone": 0.021
+   }
+  },
+  "First drop, as a share of the song": {
+   "close": 0.05,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 0.0,
+    "mono": 1.0,
+    "phone": 0.75
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.006,
+    "short": 0.169,
+    "mono": 0.0,
+    "phone": 0.0
+   }
+  },
+  "Share of the song at full force": {
+   "close": 0.06,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.62,
+    "short": 0.0,
+    "mono": 0.88,
+    "phone": 0.5
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.021,
+    "short": 0.309,
+    "mono": 0.0,
+    "phone": 0.063
+   }
+  },
+  "Bars per full part": {
+   "close": 2.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 0.88,
+    "mono": 1.0,
+    "phone": 0.75
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.25,
+    "short": 1.0,
+    "mono": 0.0,
+    "phone": 0.5
+   }
+  },
+  "Jump in level into a drop (dB)": {
+   "close": 1.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 0.62,
+    "mono": 0.88,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.001,
+    "mp3_128": 0.012,
+    "mp3_64": 0.031,
+    "clipped": 0.737,
+    "short": 0.525,
+    "mono": 0.499,
+    "phone": 2.911
+   }
+  },
+  "Quiet beats right before a drop": {
+   "close": 0.375,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.62
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.0,
+    "short": 0.0,
+    "mono": 0.0,
+    "phone": 0.0
+   }
+  },
+  "Kicks per bar": {
+   "close": 0.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 0.88,
+    "mono": 1.0,
+    "phone": 0.5
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.022,
+    "short": 0.058,
+    "mono": 0.0,
+    "phone": 0.413
+   }
+  },
+  "Share of kicks off the beat": {
+   "close": 0.075,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.75,
+    "short": 0.88,
+    "mono": 1.0,
+    "phone": 0.62
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.014,
+    "short": 0.02,
+    "mono": 0.0,
+    "phone": 0.034
+   }
+  },
+  "First drop: snare on beat 3 (above 0) or on 2 and 4 (below 0)": {
+   "close": 0.2,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.62,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.88
+   },
+   "median_error": {
+    "mp3_320": 0.001,
+    "mp3_128": 0.006,
+    "mp3_64": 0.008,
+    "clipped": 0.064,
+    "short": 0.012,
+    "mono": 0.005,
+    "phone": 0.072
+   }
+  },
+  "Swing (0 straight, 0.33 triplet)": {
+   "close": 0.03,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.38
+   },
+   "median_error": {
+    "mp3_320": 0.002,
+    "mp3_128": 0.004,
+    "mp3_64": 0.008,
+    "clipped": 0.009,
+    "short": 0.004,
+    "mono": 0.002,
+    "phone": 0.074
+   }
+  },
+  "Share of a drop that is a hole": {
+   "close": 0.025,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 0.88,
+    "mono": 1.0,
+    "phone": 0.88
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.0,
+    "short": 0.0,
+    "mono": 0.0,
+    "phone": 0.004
+   }
+  },
+  "Bar like the one before (1 = same)": {
+   "close": 0.06,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.62,
+    "short": 0.75,
+    "mono": 1.0,
+    "phone": 0.38
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.002,
+    "mp3_64": 0.003,
+    "clipped": 0.032,
+    "short": 0.03,
+    "mono": 0.002,
+    "phone": 0.163
+   }
+  },
+  "Second drop like the first": {
+   "close": 0.075,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.6,
+    "short": 0.6,
+    "mono": 1.0,
+    "phone": 0.4
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.008,
+    "mp3_64": 0.007,
+    "clipped": 0.028,
+    "short": 0.033,
+    "mono": 0.0,
+    "phone": 0.416
+   }
+  },
+  "How much harmony moves": {
+   "close": 0.03,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 0.62,
+    "mono": 1.0,
+    "phone": 0.62
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.001,
+    "mp3_64": 0.001,
+    "clipped": 0.003,
+    "short": 0.023,
+    "mono": 0.002,
+    "phone": 0.02
+   }
+  },
+  "Stereo width (dB, higher is wider)": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 0.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.003,
+    "mp3_128": 0.009,
+    "mp3_64": 0.076,
+    "clipped": 0.454,
+    "short": 0.183,
+    "mono": 93.692,
+    "phone": 90.734
+   }
+  },
+  "Punch: peaks over average (dB)": {
+   "close": 1.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.88
+   },
+   "median_error": {
+    "mp3_320": 0.006,
+    "mp3_128": 0.106,
+    "mp3_64": 0.25,
+    "clipped": 4.417,
+    "short": 0.154,
+    "mono": 0.117,
+    "phone": 0.687
+   }
+  },
+  "Sub, under 60 Hz (dB of total)": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.024,
+    "mp3_64": 0.018,
+    "clipped": 0.197,
+    "short": 0.036,
+    "mono": 0.0,
+    "phone": 33.846
+   }
+  },
+  "Bass, 60-200 Hz": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.021,
+    "mp3_64": 0.013,
+    "clipped": 0.078,
+    "short": 0.058,
+    "mono": 0.0,
+    "phone": 13.354
+   }
+  },
+  "Low mids, 200-800 Hz": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.018,
+    "mp3_64": 0.014,
+    "clipped": 0.107,
+    "short": 0.075,
+    "mono": 0.0,
+    "phone": 4.056
+   }
+  },
+  "Mids, 0.8-3 kHz": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.001,
+    "mp3_128": 0.01,
+    "mp3_64": 0.128,
+    "clipped": 0.142,
+    "short": 0.133,
+    "mono": 0.0,
+    "phone": 4.731
+   }
+  },
+  "Highs, 3-8 kHz": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.003,
+    "mp3_128": 0.163,
+    "mp3_64": 0.426,
+    "clipped": 0.122,
+    "short": 0.053,
+    "mono": 0.0,
+    "phone": 4.07
+   }
+  },
+  "Air, 8-15 kHz": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 0.12,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.008,
+    "mp3_128": 0.403,
+    "mp3_64": 2.765,
+    "clipped": 0.099,
+    "short": 0.157,
+    "mono": 0.0,
+    "phone": 3.236
+   }
+  },
+  "Share that is voice": {
+   "close": 0.05,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 1.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.0,
+    "short": 0.0,
+    "mono": 0.0,
+    "phone": 0.0
+   }
+  },
+  "Share of the song with bass": {
+   "close": 0.075,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 0.25,
+    "mono": 0.88,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.0,
+    "short": 0.179,
+    "mono": 0.0,
+    "phone": 0.676
+   }
+  },
+  "Bass: share of the time it sounds": {
+   "close": 0.1,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 0.88,
+    "phone": 0.12
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.004,
+    "clipped": 0.013,
+    "short": 0.028,
+    "mono": 0.009,
+    "phone": 0.753
+   }
+  },
+  "Bass: beats a note lasts": {
+   "close": 0.375,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 0.88,
+    "clipped": 0.88,
+    "short": 0.62,
+    "mono": 0.88,
+    "phone": 0.12
+   },
+   "median_error": {
+    "mp3_320": 0.008,
+    "mp3_128": 0.032,
+    "mp3_64": 0.043,
+    "clipped": 0.208,
+    "short": 0.164,
+    "mono": 0.082,
+    "phone": 2.126
+   }
+  },
+  "Bass: changes of note per bar": {
+   "close": 0.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 0.88,
+    "mono": 1.0,
+    "phone": 0.25
+   },
+   "median_error": {
+    "mp3_320": 0.027,
+    "mp3_128": 0.038,
+    "mp3_64": 0.134,
+    "clipped": 0.092,
+    "short": 0.153,
+    "mono": 0.14,
+    "phone": 1.185
+   }
+  },
+  "Tones: how far they fall inside a bar (dB)": {
+   "close": 2.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.88
+   },
+   "median_error": {
+    "mp3_320": 0.003,
+    "mp3_128": 0.041,
+    "mp3_64": 0.078,
+    "clipped": 0.554,
+    "short": 0.536,
+    "mono": 0.167,
+    "phone": 0.749
+   }
+  },
+  "Tones: how fast a hit dies (dB in an eighth)": {
+   "close": 2.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.88
+   },
+   "median_error": {
+    "mp3_320": 0.026,
+    "mp3_128": 0.11,
+    "mp3_64": 0.099,
+    "clipped": 0.634,
+    "short": 0.362,
+    "mono": 0.203,
+    "phone": 0.987
+   }
+  },
+  "Top of the tones at the start (Hz)": {
+   "close": 300.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.75,
+    "short": 0.0,
+    "mono": 0.88,
+    "phone": 0.62
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 5.383,
+    "mp3_64": 18.842,
+    "clipped": 13.458,
+    "short": null,
+    "mono": 5.383,
+    "phone": 53.833
+   }
+  },
+  "Top of the tones in the drop (Hz)": {
+   "close": 600.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 0.75,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 1.0,
+    "phone": 0.62
+   },
+   "median_error": {
+    "mp3_320": 2.692,
+    "mp3_128": 10.767,
+    "mp3_64": 263.782,
+    "clipped": 153.424,
+    "short": 142.657,
+    "mono": 113.049,
+    "phone": 522.18
+   }
+  },
+  "How far it opens before the first drop (octaves)": {
+   "close": 0.35,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 0.88,
+    "clipped": 0.75,
+    "short": 0.0,
+    "mono": 0.75,
+    "phone": 0.38
+   },
+   "median_error": {
+    "mp3_320": 0.002,
+    "mp3_128": 0.008,
+    "mp3_64": 0.026,
+    "clipped": 0.079,
+    "short": null,
+    "mono": 0.087,
+    "phone": 0.63
+   }
+  },
+  "Width of the bass (dB)": {
+   "close": 2.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.88,
+    "short": 0.75,
+    "mono": 0.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.002,
+    "mp3_128": 0.039,
+    "mp3_64": 0.055,
+    "clipped": 0.929,
+    "short": 0.377,
+    "mono": 78.214,
+    "phone": 65.108
+   }
+  },
+  "Width of the middle (dB)": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 1.0,
+    "short": 1.0,
+    "mono": 0.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.009,
+    "mp3_64": 0.035,
+    "clipped": 0.269,
+    "short": 0.112,
+    "mono": 90.654,
+    "phone": 93.306
+   }
+  },
+  "Width of the highs (dB)": {
+   "close": 1.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 0.12,
+    "clipped": 0.62,
+    "short": 1.0,
+    "mono": 0.0,
+    "phone": 0.0
+   },
+   "median_error": {
+    "mp3_320": 0.05,
+    "mp3_128": 0.162,
+    "mp3_64": 3.086,
+    "clipped": 1.232,
+    "short": 0.172,
+    "mono": 78.461,
+    "phone": 78.112
+   }
+  },
+  "What is left after a snare (dB)": {
+   "close": 2.5,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 0.88,
+    "clipped": 0.62,
+    "short": 0.75,
+    "mono": 0.75,
+    "phone": 0.25
+   },
+   "median_error": {
+    "mp3_320": 0.101,
+    "mp3_128": 0.324,
+    "mp3_64": 0.631,
+    "clipped": 2.283,
+    "short": 0.487,
+    "mono": 1.117,
+    "phone": 3.951
+   }
+  },
+  "Climb of the highs into a drop (dB)": {
+   "close": 2.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 0.88,
+    "mp3_64": 0.88,
+    "clipped": 0.75,
+    "short": 0.0,
+    "mono": 0.75,
+    "phone": 0.5
+   },
+   "median_error": {
+    "mp3_320": 0.009,
+    "mp3_128": 0.065,
+    "mp3_64": 0.411,
+    "clipped": 0.436,
+    "short": null,
+    "mono": 0.0,
+    "phone": 2.29
+   }
+  },
+  "Bars without lows before a drop": {
+   "close": 0.75,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 1.0,
+    "mp3_64": 1.0,
+    "clipped": 0.5,
+    "short": 0.0,
+    "mono": 1.0,
+    "phone": 0.25
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.4,
+    "short": null,
+    "mono": 0.0,
+    "phone": 3.0
+   }
+  },
+  "Bars between one change of layers and the next": {
+   "close": 1.0,
+   "kept": {
+    "mp3_320": 1.0,
+    "mp3_128": 0.88,
+    "mp3_64": 0.88,
+    "clipped": 0.88,
+    "short": 0.0,
+    "mono": 0.62,
+    "phone": 0.38
+   },
+   "median_error": {
+    "mp3_320": 0.0,
+    "mp3_128": 0.0,
+    "mp3_64": 0.0,
+    "clipped": 0.0,
+    "short": 4.775,
+    "mono": 0.261,
+    "phone": 1.25
+   }
+  }
+ },
+ "usual": {
+  "tempo.bpm": 128.018,
+  "form.first_drop_at": 0.267,
+  "form.share_full": 0.6,
+  "form.drop_bars": 8.0,
+  "form.lift_db": 6.068,
+  "form.hush_beats": 0.0,
+  "groove.kicks_per_bar": 3.938,
+  "groove.offbeat_kicks": 0.353,
+  "groove.half_time": -0.477,
+  "groove.swing": 0.015,
+  "space.gap_share": 0.0,
+  "change.like_last_bar": 0.811,
+  "change.second_drop_like_first": 0.47,
+  "harmony.movement": 0.223,
+  "texture.width_db": -12.573,
+  "texture.crest_db": 10.141,
+  "texture.bands_db.sub": -7.002,
+  "texture.bands_db.bass": -3.757,
+  "texture.bands_db.low_mid": -7.04,
+  "texture.bands_db.mid": -9.299,
+  "texture.bands_db.high": -12.179,
+  "texture.bands_db.air": -16.361,
+  "texture.stems.vocals": 0.0,
+  "style.bass.share_of_bars": 0.824,
+  "style.bass.sounds": 0.844,
+  "style.bass.note_beats": 3.558,
+  "style.bass.moves_per_bar": 1.125,
+  "style.tones.dip_db": 5.001,
+  "style.tones.fall_db": 2.216,
+  "style.light.start_hz": 1238.159,
+  "style.light.drop_hz": 2637.817,
+  "style.light.opens_octaves": 0.169,
+  "style.space.wide_low_db": -23.21,
+  "style.space.wide_mid_db": -7.871,
+  "style.space.wide_high_db": -13.308,
+  "style.space.tail_db": -17.418,
+  "style.tension.highs_climb_db": 0.967,
+  "style.tension.bars_without_lows": 2.5,
+  "style.tension.change_every_bars": 4.7
+ },
+ "ours": {
+  "tempo.bpm": [
+   127.99,
+   174.026,
+   128.018,
+   135.986,
+   150.013,
+   120.015,
+   123.965
+  ],
+  "form.first_drop_at": [
+   0.25,
+   0.182,
+   0.34,
+   0.353,
+   0.211,
+   0.267,
+   0.267
+  ],
+  "form.share_full": [
+   0.5,
+   0.727,
+   0.34,
+   0.471,
+   0.632,
+   0.6,
+   0.6
+  ],
+  "form.drop_bars": [
+   4.0,
+   8.0,
+   8.0,
+   8.0,
+   6.0,
+   9.0,
+   9.0
+  ],
+  "form.lift_db": [
+   7.305,
+   6.068,
+   3.159,
+   6.588,
+   7.049,
+   4.585,
+   2.559
+  ],
+  "form.hush_beats": [
+   0.0,
+   1.25,
+   0.0,
+   0.0,
+   1.75,
+   0.0,
+   0.0
+  ],
+  "groove.kicks_per_bar": [
+   4.5,
+   2.438,
+   3.938,
+   2.75,
+   4.333,
+   3.778,
+   5.667
+  ],
+  "groove.offbeat_kicks": [
+   0.194,
+   0.59,
+   0.016,
+   0.636,
+   0.462,
+   0.0,
+   0.353
+  ],
+  "groove.half_time": [
+   -0.477,
+   -0.389,
+   -0.599,
+   0.806,
+   0.799,
+   -0.501,
+   -0.894
+  ],
+  "groove.swing": [
+   0.009,
+   0.064,
+   0.015,
+   0.228,
+   -0.014,
+   -0.005,
+   0.107
+  ],
+  "space.gap_share": [
+   0.031,
+   0.0,
+   0.0,
+   0.016,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "change.like_last_bar": [
+   0.658,
+   0.353,
+   0.841,
+   0.726,
+   0.811,
+   0.939,
+   0.886
+  ],
+  "change.second_drop_like_first": [
+   0.491,
+   0.448,
+   0.989,
+   null,
+   0.326,
+   null,
+   null
+  ],
+  "harmony.movement": [
+   0.259,
+   0.28,
+   0.221,
+   0.223,
+   0.314,
+   0.208,
+   0.179
+  ],
+  "texture.width_db": [
+   -10.319,
+   -12.689,
+   -11.816,
+   -14.16,
+   -13.398,
+   -11.477,
+   -12.573
+  ],
+  "texture.crest_db": [
+   10.141,
+   10.04,
+   9.499,
+   10.269,
+   9.723,
+   10.869,
+   10.868
+  ],
+  "texture.bands_db.sub": [
+   -11.109,
+   -7.346,
+   -5.81,
+   -5.634,
+   -5.821,
+   -7.002,
+   -7.717
+  ],
+  "texture.bands_db.bass": [
+   -3.194,
+   -3.757,
+   -4.419,
+   -3.724,
+   -4.662,
+   -4.547,
+   -3.139
+  ],
+  "texture.bands_db.low_mid": [
+   -6.821,
+   -7.087,
+   -7.973,
+   -7.04,
+   -7.434,
+   -5.971,
+   -6.329
+  ],
+  "texture.bands_db.mid": [
+   -8.921,
+   -9.604,
+   -8.855,
+   -13.658,
+   -9.126,
+   -9.299,
+   -13.646
+  ],
+  "texture.bands_db.high": [
+   -11.289,
+   -11.075,
+   -12.179,
+   -12.706,
+   -11.476,
+   -12.638,
+   -13.347
+  ],
+  "texture.bands_db.air": [
+   -14.851,
+   -19.389,
+   -15.862,
+   -20.914,
+   -16.493,
+   -16.08,
+   -16.361
+  ],
+  "texture.stems.vocals": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.031,
+   0.0,
+   0.0
+  ],
+  "style.bass.share_of_bars": [
+   0.5,
+   0.818,
+   0.957,
+   0.824,
+   0.895,
+   0.533,
+   0.867
+  ],
+  "style.bass.sounds": [
+   0.945,
+   0.708,
+   0.894,
+   0.844,
+   0.901,
+   0.789,
+   0.716
+  ],
+  "style.bass.note_beats": [
+   3.816,
+   2.748,
+   5.321,
+   5.454,
+   3.558,
+   0.963,
+   0.961
+  ],
+  "style.bass.moves_per_bar": [
+   1.125,
+   0.5,
+   1.244,
+   0.5,
+   1.412,
+   0.625,
+   2.538
+  ],
+  "style.tones.dip_db": [
+   4.885,
+   7.58,
+   4.005,
+   6.522,
+   5.001,
+   3.319,
+   5.475
+  ],
+  "style.tones.fall_db": [
+   0.238,
+   3.783,
+   2.346,
+   3.55,
+   1.166,
+   2.216,
+   0.878
+  ],
+  "style.light.start_hz": [
+   2104.871,
+   2357.886,
+   1238.159,
+   947.461,
+   651.379,
+   1641.907,
+   559.863
+  ],
+  "style.light.drop_hz": [
+   3283.813,
+   3337.646,
+   3547.595,
+   1415.808,
+   2497.852,
+   2637.817,
+   1152.026
+  ],
+  "style.light.opens_octaves": [
+   0.16,
+   0.176,
+   0.525,
+   -0.202,
+   0.994,
+   0.169,
+   -0.209
+  ],
+  "style.space.wide_low_db": [
+   -23.241,
+   -19.214,
+   -22.072,
+   -23.679,
+   -23.21,
+   -23.886,
+   -14.985
+  ],
+  "style.space.wide_mid_db": [
+   -5.46,
+   -7.871,
+   -6.406,
+   -8.613,
+   -8.604,
+   -7.39,
+   -7.871
+  ],
+  "style.space.wide_high_db": [
+   -11.489,
+   -13.308,
+   -10.799,
+   -14.753,
+   -11.467,
+   -15.752,
+   -16.529
+  ],
+  "style.space.tail_db": [
+   -12.848,
+   -13.654,
+   -38.154,
+   -17.418,
+   -12.251,
+   -33.273,
+   -23.686
+  ],
+  "style.tension.highs_climb_db": [
+   0.584,
+   0.967,
+   10.634,
+   -4.404,
+   -5.862,
+   26.723,
+   18.975
+  ],
+  "style.tension.bars_without_lows": [
+   2.0,
+   2.5,
+   11.0,
+   6.0,
+   2.5,
+   1.0,
+   0.0
+  ],
+  "style.tension.change_every_bars": [
+   2.667,
+   7.333,
+   4.7,
+   4.25,
+   6.333,
+   3.75,
+   5.0
+  ]
+ }
+}

@@ -151,3 +151,14 @@ credit is not needed. The other types do not use any of this.
 - **A command, and not a server.** The page can be opened later or sent, and nothing has to be running.
 - **All the audio starts on one clock**, and each file has a mark that says where its sound begins. In Chromium it corrects 23 ms.
 - **Mono and packed components.** Only the stretches that sound are kept: decoded, the festival song takes 149 MB and not 1019.
+
+## 14. A study commits, and it is graded first (2026-12-27)
+
+- **What a weak file spoils is measured, not supposed.** The table comes from our own songs, damaged on purpose. It showed that 128 kbps spoils none of our traits, which is not what we expected, and the brief says so.
+- **The opposite of the average.** Three traits, chosen for being far from what we usually write, and not the middle of all of them.
+- **One song for each round.** The group is context. The average of three songs had three names for the same darkness and nothing else.
+- **`taste.py` keeps its own rule for tempo.** The study accepts a small slide of the kicks (`lenient`), because a muffled kick that takes turns with a clear one was called a drift.
+- **Nothing of a reference is kept.** The check of tunes separates them again each time. It takes minutes, and `--quick` leaves it out.
+- **The rounds are blind**, and the key stays out of git.
+- **A family is compared with pairs that are not one.** Without that, "they share six rare traits" sounds like a finding: pairs of our songs with nothing in common share up to eight.
+- **The lesson is only what the owner said.** What a session measured goes in `judged`.
