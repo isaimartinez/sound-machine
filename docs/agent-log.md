@@ -83,3 +83,7 @@
 - The draft was never run. Its idea stayed and most of the code was written again: its repeat had a gap, and its compressor delayed the components.
 - Made a score with the fault that started this, hats and rims that change every other bar. It is seen in the screenshot without listening.
 - Tried the comparison with `beats.json` on the 24 scores: it found a mark that is a kick and a snare at once. Two quick jumps while playing counted as one; fixed.
+
+## 2026-12-28: lessons of an approved song
+
+- Wrote [song-lessons.md](song-lessons.md) from the notes of the session that made No Words. Checked against its score and its report: key, speed, length, loudness, range of the bass, the cut of the lead and the silences. The levels of the layers and of the drums come from that session and were not measured again.
