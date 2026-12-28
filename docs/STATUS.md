@@ -1,6 +1,6 @@
 # Status
 
-**Phase 2, step 1: the `bed` type.** Built (2026-12-27); waiting for the owner. See [beds.md](beds.md).
+**Phase 2, step 1: the `bed` type.** Built and merged (2026-12-27). See [beds.md](beds.md).
 
 | Part | State |
 | --- | --- |
@@ -11,7 +11,10 @@
 | No competing melody | Only the speed of a line is checked. The rest is a rule for whoever writes the score. |
 | `scores/beds/starter.js` | Only proves the type. It is not one of the six beds, and nobody has judged it. |
 
-Not started: the mix with the owner's real voice, and the six beds.
+**Phase 2, step 2: six beds.** Done (2026-12-27). The owner listened to the six and keeps them all.
+`calm`, `curious`, `tense`, `playful`, `kitchen` and `technology` pass `sm check`. See [the six beds](beds.md#the-six-beds).
+
+On hold: the mix with the owner's real voice, so the voice limit is provisional. Phase 3 has not started.
 
 **Phase 1: the whole path.** Built (2026-12-27).
 
@@ -20,7 +23,7 @@ Not started: the mix with the owner's real voice, and the six beds.
 | `sm new`, `sm render`, `sm check` | Work for `track`, `cue` and `bed`. |
 | Finished folder | Complete from one command. See [output.md](output.md). |
 | Engines | `code` (Walzer) and `import` work. `model` only says that it is not available. |
-| Licences | 67 recordings registered with author and link. Every export goes through the gate. |
+| Licences | 96 recordings registered with author and link. Every export goes through the gate. |
 | Tests | Each check has a score or a folder that is broken on purpose and must fail for that reason. |
 | The song | `festival-zither-long`, 88 seconds, passes every check. The owner approved it. |
 

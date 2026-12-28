@@ -6,6 +6,7 @@ import { basename, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readPcm } from "../src/audio.mjs";
+import { seamProblem } from "../src/check-bed.mjs";
 import { checkFolder, checkScore } from "../src/check.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { wav24 } from "../src/wav.mjs";
@@ -28,6 +29,25 @@ const BROKEN = {
   loops: ["score", /must say loop: false/],
   "wrong-sections": ["score", /a bed has two/],
 };
+
+test("a bass that goes up and down by itself is not a gap, and 10 ms of silence is", () => {
+  // 10 ms are a quarter of a wave of 25 Hz: its level moves more than 6 dB from one to the next
+  const wave = (from, size) => Float32Array.from({ length: size }, (_, i) => 0.2 * Math.sin(((from + i) * 2 * Math.PI * 25) / 48000));
+  const both = (side) => ({ left: side, right: side });
+  let swings = 0;
+  for (let shift = 0; shift < 1200; shift += 60) {
+    const body = wave(shift, 48000), tail = wave(shift + 48000, 4800), loop = Float32Array.from(body);
+    loop.set(tail.subarray(0, 480)); // what still rings when it starts again
+    const power = (side) => 10 * Math.log10(side.reduce((sum, v) => sum + v * v, 0) / side.length);
+    if (power(body.subarray(-480)) < power(tail.subarray(0, 480)) - 6) {
+      swings++;
+      assert.doesNotMatch(seamProblem(both(loop), both(tail)).problem ?? "", /gap/);
+    }
+    loop.fill(0, 48000 - 480);
+    assert.match(seamProblem(both(loop), both(tail)).problem, /gap/);
+  }
+  assert.ok(swings > 0, "no case where the level really moves");
+});
 
 describe("broken beds", { concurrency: 3 }, () => {
   for (const [name, [check, message]] of Object.entries(BROKEN))

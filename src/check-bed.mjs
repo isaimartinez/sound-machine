@@ -27,7 +27,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** What is wrong where a loop starts again: a click, a hole, or a reverb that is gone. `tail` is what should still ring. */
 export function seamProblem(loop, tail) {
   const size = loop.left.length, short = 480; // 10 ms
-  const rings = tail ? level(tail, 0, short) : -Infinity;
+  // The quietest of three: a bass alone goes up and down more than 6 dB from one 10 ms to the next.
+  const rings = tail ? Math.min(...[0, 1, 2].map((i) => level(tail, i * short, (i + 1) * short))) : -Infinity;
   const start = level(loop, 0, short), end = level(loop, size - short, size);
   if (rings > -60) {
     if (end < rings - BED.seam.drop) return { problem: `there is a gap before it starts again: the last 10 ms are at ${db(end)} and ${db(rings)} should be ringing` };

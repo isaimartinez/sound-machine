@@ -89,8 +89,8 @@ is compared with the loudness of the whole, because the whole is what gets mixed
 | 16 renders of the songs and sketches in this repo | -15.0 to -9.6 | -11.1 to -6.8 |
 | Pink noise | -10.4 | -10.2 |
 
-Every song fails and the starter passes. **Not tested with a real voice yet**: that is the next step of phase 2, and it can move
-the limit. It also assumes that the bed is mixed 20 dB under the voice; louder than that, passing means less.
+Every song fails and the starter passes. **The limit is provisional**: it comes from synthetic voices, and the test with a real one is
+on hold. It also assumes that the bed is mixed 20 dB under the voice; louder than that, passing means less.
 
 ## No competing melody
 
@@ -105,13 +105,48 @@ What it cannot see, and is a rule for whoever writes the score:
 - Nothing that calls attention: no solo instrument, no sudden hit, no vocal sounds.
 - Keep chords low and filtered. Air for brightness goes over 6 kHz.
 
+## The six beds
+
+In `scores/beds/`. `starter.js` is only the example that `sm new` writes.
+
+| Score | What makes it that mood | Tempo and key | Body | Instruments |
+| --- | --- | --- | --- | --- |
+| `calm` | No pulse at any intensity; most of each bar is empty. | 62 bpm, D flat major | 12 bars, 46.5 s | Muffled piano, pad, harp |
+| `curious` | Short steps that stop, and an answer from the other side; a raised fourth. | 112, A lydian | 24 bars, 51.4 s | Damped harp, marimba, woodblock |
+| `tense` | One note like a clock, and half steps that swell and go away. | 80, C phrygian | 16 bars, 48.0 s | Drone, synth clock, timpani |
+| `playful` | A fat bass on one foot, a marimba on the other, all swinging. | 126, G major | 24 bars, 45.7 s | Synth bass, marimba, snaps, vibraphone |
+| `kitchen` | Easy bossa chords, like someone playing at the table. No noise that sounds like frying. | 88, B flat major | 16 bars, 43.6 s | Harp as a guitar, soft synth keys, conga |
+| `technology` | Three steps against sixteen, so the pattern keeps moving; chords without thirds. | 108, F sharp | 24 bars, 53.3 s | Glassy synths, half-time kick, high ticks |
+
+How they grow, and how much repeats inside a body. "Starts" are moments when something new sounds.
+
+| Score | LUFS at 0.2 → 1 | Starts a second at 0.2 → 1 | Different bars at 0.2 → 1 |
+| --- | --- | --- | --- |
+| `starter`, to compare | -23.2 → -18.6 | 0.2 → 6.0 | 5 → 8 of 8 |
+| `calm` | -22.7 → -18.1 | 0.5 → 0.9 | 12 → 12 of 12 |
+| `curious` | -23.0 → -17.9 | 1.3 → 2.7 | 19 → 22 of 24 |
+| `tense` | -23.5 → -19.0 | 2.5 → 5.3 | 13 → 14 of 16 |
+| `playful` | -22.1 → -17.6 | 2.2 → 4.2 | 19 → 19 of 24 |
+| `kitchen` | -22.0 → -17.6 | 1.7 → 3.5 | 16 → 16 of 16 |
+| `technology` | -21.0 → -17.2 | 3.7 → 6.3 | 24 → 24 of 24 |
+
+**The melody rule, read by hand.** The notes of every track were written out bar by bar at full intensity and read:
+
+- In all six, the high parts hold or repeat notes of the chord; `technology` alternates two of them. What changes from bar to bar is the harmony.
+- Closest to a tune: the harp of `calm` (from 0.6), which climbs up to three notes of the chord, one a second at most.
+- Then the low steps of `curious`, always there: root, fifth and octave under middle C, with a new rhythm in most bars. It is a figure and not a tune,
+  but it is the part most likely to be noticed.
+- One fault was found and fixed: the top layer of `curious` and `kitchen` jumped an octave every bar.
+
+This reading says that there is no tune in the notes. Whether something distracts is for the owner's ear.
+
 ## What sm check adds for beds
 
 | Check | Fails when |
 | --- | --- |
 | `length` | The audio is not exactly the seconds asked for, or the loop is not whole bars. To the sample. |
 | `edges` | The first 0.1 ms are over -40 dB, or the last millisecond is over -60 dB. |
-| `loop` | In `loop.wav`: the wave jumps where it starts again, there is a gap, or what was ringing is lost. |
+| `loop` | In `loop.wav`: the wave jumps where it starts again, there is a gap, or what was ringing is lost. The gap is measured against the quietest of the first 30 ms that should ring. |
 | `voice` | The band from 1 to 4 kHz is over its limits, in the audio, the loop or any intensity. |
 | `melody` | A line moves like a tune. |
 | `intensity` | A layer does not raise the loudness by 0.3 LU, or all of them together by 3 LU. |

@@ -118,5 +118,7 @@ special cases, and nothing is cut or stretched as audio. How, and the measuremen
   not match. The start gives up whole bars and the final ring takes the rest.
 - **Intensity is ours, not Walzer's.** Its own only turns the volume of a layer, and never quite fully at 1.
 - **The loop needs no repair.** The engine plays each pass the same as the one before, to -133 dB. A test keeps it so.
+  That is for a pass that lasts a whole number of samples. If not, each pass falls a fraction of a sample away and its noise
+  sounds (snaps, claps) are drawn again: another take of the same bar, with no jump where it starts again.
 - **The voice limit is a check, not an equalizer.** A filter on the finished mix would hide a score that is wrong and would change
   its sound in silence.
