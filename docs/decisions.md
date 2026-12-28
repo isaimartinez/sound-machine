@@ -108,3 +108,15 @@ a delay in the engine would still be noticed.
 ## 9. Scores declare their stems and their type (2026-12-27)
 
 In comments, like `@sections`. Guessing a stem from the name of a track would be wrong in silence.
+
+## 10. Beds are arranged as notes, before any sound (2026-12-27)
+
+Length and intensity choose which notes of the score play. So `beats.json`, the stems and the checks stay exact without
+special cases, and nothing is cut or stretched as audio. How, and the measurements: [beds.md](beds.md).
+
+- **The tempo never changes to fit a length.** On a bed of 10 seconds it could take over 10 %, and the loop and the full version would
+  not match. The start gives up whole bars and the final ring takes the rest.
+- **Intensity is ours, not Walzer's.** Its own only turns the volume of a layer, and never quite fully at 1.
+- **The loop needs no repair.** The engine plays each pass the same as the one before, to -133 dB. A test keeps it so.
+- **The voice limit is a check, not an equalizer.** A filter on the finished mix would hide a score that is wrong and would change
+  its sound in silence.

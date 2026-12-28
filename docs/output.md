@@ -10,6 +10,7 @@ if `sm` made it. If anything fails, nothing is written and the last good export 
 | `beats.json` | When things happen. See [beats-schema.md](beats-schema.md). |
 | `stems/` | `drums.wav`, `bass.wav`, `melody.wav`: 48 kHz, 24-bit, as long as the mix. |
 | `credits.json` | Every recording with its source, author, licence and link, and the engine. |
+| `loop.wav` | Only in a bed: the version that repeats. See [beds.md](beds.md#the-loop). |
 | `report.json` | Loudness, true peak, silences, duration, and the hash of every other file. |
 
 No file holds a date or a time of rendering, so two exports of one score are identical.
@@ -25,7 +26,7 @@ The score puts every track in one of three stems, `drums`, `bass` or `melody`:
 // @stems drums kick clap hats, bass sub, melody lead pad
 ```
 
-A stem that the score does not name is not written. A track left out, repeated or misspelled is an error.
+A stem that the score does not name is not written, nor is one that never plays at the intensity of a bed. A track left out, repeated or misspelled is an error.
 
 **The stems do not add up to the mix.** They add up to the mix *before* the master compressor and limiter,
 which react to everything at once and cannot be shared out. Reverb, delay and the pumping under the
@@ -75,6 +76,8 @@ temporary folder first.
 | `stems` | A stem is silent or does not last as long as the mix. |
 | `identical` | A second export, in another process, differs in any file; or the score changed since. |
 | `clicks` | A click placed from `beats.json` is over 1 ms from the time in the score; or a hit is heard over a frame of video (16.7 ms at 60 fps) after its time; or it makes no sound. |
+
+A bed has more checks, and other limits: see [beds.md](beds.md#what-sm-check-adds-for-beds).
 
 A check that does not apply says `skip` and why.
 

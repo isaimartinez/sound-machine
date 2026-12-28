@@ -19,12 +19,19 @@ The first render downloads the recordings it needs (CC0, MIT or Unlicense).
 
 | Command | What it does |
 | --- | --- |
-| `sm new <name> --type track\|cue` | Writes a small starter score. `track` is a song; `cue` is a short hit. |
+| `sm new <name> --type track\|cue\|bed` | Writes a small starter score. `track` is a song; `cue` is a short hit; `bed` is music under a voice. |
 | `sm render <score>` | Writes the finished folder in `out/`, which is not in git. |
 | `sm check <score or folder>` | Says what passes and what fails. Exits with 1 if anything fails. |
 
 The folder has `audio.wav`, `audio.mp3`, `beats.json`, `stems/`, `credits.json` and `report.json`.
 [docs/output.md](docs/output.md) explains each one, the stems and every check.
+A bed also has `loop.wav`. It takes any length and an intensity from 0 to 1:
+
+```bash
+npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:1
+```
+
+[docs/beds.md](docs/beds.md) explains it.
 [docs/beats-schema.md](docs/beats-schema.md) is the format of `beats.json`.
 
 Passing the checks means there are no technical faults. It does not mean that it sounds good.

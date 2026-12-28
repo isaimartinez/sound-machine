@@ -24,12 +24,12 @@ after(() => rm(folder, { recursive: true }));
 const sm = (...args) => new Promise((resolve) =>
   execFile(process.execPath, [at("../bin/sm.mjs"), ...args], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, text: stdout + stderr })));
 
-for (const type of ["track", "cue"]) test(`a new ${type} renders the whole folder and passes`, async () => {
+for (const type of ["track", "cue", "bed"]) test(`a new ${type} renders the whole folder and passes`, async () => {
   const score = await newScore(`first-${type}`, type, folder);
   const out = join(folder, `${type}-out`);
   const rendered = await sm("render", score, "--out", out);
   assert.equal(rendered.code, 0, rendered.text);
-  assert.deepEqual((await readdir(out)).sort(), ["audio.mp3", "audio.wav", "beats.json", "credits.json", "report.json", "stems"]);
+  assert.deepEqual((await readdir(out)).sort(), ["audio.mp3", "audio.wav", "beats.json", "credits.json", ...(type === "bed" ? ["loop.wav"] : []), "report.json", "stems"]);
   assert.deepEqual((await readdir(join(out, "stems"))).sort(), ["bass.wav", "drums.wav", "melody.wav"]);
 
   const read = async (name) => JSON.parse(await readFile(join(out, name), "utf8"));
@@ -69,8 +69,12 @@ test("sm new never writes over a score", async () => {
 });
 
 for (const [what, args, message] of [
-  ["no type", ["new", "x"], /--type must be track or cue/],
-  ["a type of a later phase", ["new", "x", "--type", "bed"], /--type must be track or cue, not "bed"/],
+  ["no type", ["new", "x"], /--type must be track, cue, bed/],
+  ["an unknown type", ["new", "x", "--type", "jingle"], /--type must be track, cue, bed, not "jingle"/],
+  ["a length that is not a number", ["render", "tests/broken-beds/good.js", "--seconds", "ten"], /"ten" is not a number/],
+  ["a length for a track", ["render", "tests/broken/good.js", "--seconds", "10"], /only for beds, and this score is a track/],
+  ["an intensity over 1", ["render", "tests/broken-beds/good.js", "--intensity", "2"], /goes over 1/],
+  ["a length in new", ["new", "x", "--type", "bed", "--seconds", "10"], /go with render, not with new/],
   ["a name that is a path", ["new", "../x", "--type", "cue"], /lowercase words joined by hyphens/],
   ["an unknown command", ["play", "x"], /Unknown command "play"/],
   ["a score that does not exist", ["render", "scores/none.js"], /ENOENT/],

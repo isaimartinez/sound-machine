@@ -1,10 +1,23 @@
 # Status
 
-**Phase 1: the whole path.** Built (2026-12-27); waiting for the owner. Phase 2 has not started.
+**Phase 2, step 1: the `bed` type.** Built (2026-12-27); waiting for the owner. See [beds.md](beds.md).
 
 | Part | State |
 | --- | --- |
-| `sm new`, `sm render`, `sm check` | Work for `track` and `cue`. `bed` belongs to phase 2. |
+| Exact length | Any length from a bar and a half to 30 minutes, to the sample, with a final chord. |
+| Loop | `loop.wav` in the same folder. |
+| Intensity | From 0 to 1, fixed or changing over time. It decides which layers play. |
+| Room for the voice | Measured and enforced from 1 to 4 kHz. The limit comes from synthetic voices, not from the owner's. |
+| No competing melody | Only the speed of a line is checked. The rest is a rule for whoever writes the score. |
+| `scores/beds/starter.js` | Only proves the type. It is not one of the six beds, and nobody has judged it. |
+
+Not started: the mix with the owner's real voice, and the six beds.
+
+**Phase 1: the whole path.** Built (2026-12-27).
+
+| Part | State |
+| --- | --- |
+| `sm new`, `sm render`, `sm check` | Work for `track`, `cue` and `bed`. |
 | Finished folder | Complete from one command. See [output.md](output.md). |
 | Engines | `code` (Walzer) and `import` work. `model` only says that it is not available. |
 | Licences | 67 recordings registered with author and link. Every export goes through the gate. |

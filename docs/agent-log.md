@@ -25,3 +25,11 @@
 - Gave the 14 older scores their `@sections`, `@changes` and `@stems`. All of them render the same audio as before.
 - `tribal-electronic` found a fault in the click test: the tail of a soft kick was taken for the start of the
   next one. Hits that seem early are now measured again, each one alone.
+
+## 2026-12-27: phase 2, step 1
+
+- Built the `bed` type: exact length, `loop.wav`, intensity and the checks for them. Ten beds broken on purpose.
+- Measured Walzer's `intensity` before using it, and left it out.
+- Wrote a crossfade for the loop, believing that the engine changed from pass to pass. The first measurement was wrong: it
+  compared copies of the notes, not a loop. Passes are the same, so the crossfade was removed.
+- The checks found two faults: a layer of the starter that could barely be heard, and silent stems at low intensity.
