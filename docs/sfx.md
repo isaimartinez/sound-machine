@@ -119,21 +119,29 @@ The three variants of an effect are equally loud over 0.1 s, to 0.1 LU. Over 0.4
 
 ## The guardian pack
 
-Eight textures in `scores/sfx/guardian/`, made to go over a song with heavy low hits. They are all `main`.
+Eight materials in `scores/sfx/guardian/`, made to go over a song with heavy low hits. They are all `main`.
+Here a variant is not the same sound with other numbers: it is another way for the same thing to happen, with its own recipe.
 
-| Score | What it is | Length of each variant | Hit |
+| Score | Variants 1, 2 and 3 | Length | Hit |
 | --- | --- | --- | --- |
-| `fibre-rub` | dry strands that catch and let go | 386, 326, 430 ms | attack, 10, 25, 17 ms |
-| `wood-creak` | wood that sticks and slips under a slow weight | 817, 659, 899 ms | attack, 49, 36, 29 ms |
-| `strand-snap` | a tear, a short twang and a last fibre or two | 66, 63, 78 ms | attack, 1 ms |
-| `earth-weight` | dry soil that gives way, carried by its grains and not by its low end | 728, 543, 878 ms | attack, 2, 2, 13 ms |
-| `electric-hum` | a mains buzz that grows and is cut | 380, 330, 400 ms | end, 377, 327, 397 ms |
-| `far-breath` | only air, at the end of a large dark place | 2439, 2189, 2479 ms | attack, 261, 228, 431 ms |
-| `short-gust` | wind that comes, shakes and leaves | 923, 769, 965 ms | loudest, 413, 248, 468 ms |
-| `air-out` | a pressure let go at once, that empties | 1100, 900, 1180 ms | attack, 14, 11, 11 ms |
+| `wood-creak` | an old door; a board that gives way; a trunk that bends | 859, 878, 879 ms | attack, 1, 1, 79 ms |
+| `fibre-rub` | a dry brush, there and back; a rope that tightens; a nail over a coarse weave | 433, 439, 387 ms | attack, 29, 1, 55 ms |
+| `strand-snap` | a tight thread; a cord that tears first; a dry stalk | 95, 140, 86 ms | attack, 49, 70, 1 ms |
+| `earth-weight` | a step on stony ground; a bank that crumbles; packed ground that grinds | 580, 875, 854 ms | attack, 39, 6, 93 ms |
+| `electric-hum` | a transformer; a tube lamp that tries to light; a bad contact that spits | 390, 400, 360 ms | end, 387, 397, 357 ms |
+| `far-breath` | in and out; only the way out; asleep, through the nose | 2340, 2167, 2387 ms | attack, 309, 127, 305 ms |
+| `short-gust` | through a gap, howling; through dry leaves; over open ground | 917, 925, 826 ms | loudest, 401, 360, 194 ms |
+| `air-out` | a valve that opens and shuts; a tyre that empties, fluttering; a sealed lid that pops | 595, 1098, 900 ms | attack, 2, 13, 1 ms |
 
-The closest two variants are 2.7 (`electric-hum`, `short-gust`) to 4.9 (`wood-creak`) apart, and 4.1 in `fibre-rub`, which is meant to be repeated.
-At the same loudness, each one is at least 9.3 from the hits of the song that they were made for: those are under 200 Hz, and most of these are over 1 kHz.
+The owner chose the three woods and the three fibres by ear: do not retune them. The other six are made the same way and have not been approved.
+
+A first version was rejected because the sounds could not be recognised. What changed is that each one now follows a movement:
+
+- Something moves (`slips`, `strokes`, a pressure, a gust), and everything else follows its speed.
+- What moves pushes a body that stays the same (`body`, `plank`). A body that changes with each push is heard as a buzz.
+- Small breaks (`crackle`) are mostly faint, with a few strong. All alike, they are heard as hiss.
+
+No check can tell if a sound is recognised. Let someone listen to one or two before making a whole pack.
 
 A pack is only a folder of scores. Nothing in `src/` knows its name.
 

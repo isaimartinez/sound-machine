@@ -71,3 +71,5 @@
 - Wrote 8 textures and measured them inside the mix that will use them, over its song. Three were too low there and one was all peak; fixed.
 - The first wood creak had long clean resonances that would sound like a note. Its modes are now short and change with each slip.
 - The owner listened to the 8: they do not sound like what they are called. No check here measures whether a sound can be recognised.
+- Second version, still only code: three drafts of wood and three of fibre, modelled from their movement. The owner approved the six, and they are the variants of those two effects, byte for byte.
+- Remade the other six in the same way. The owner has not listened to them yet.
