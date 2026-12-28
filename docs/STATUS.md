@@ -1,5 +1,20 @@
 # Status
 
+**Phase 3: ready for content-machine.** Done here (2026-12-27). Nothing was changed in content-machine.
+
+| Part | State |
+| --- | --- |
+| Example folder | [examples/content-machine](../examples/content-machine/README.md): one bed and one song. `npm run example` makes the audio, and a test compares it with the committed reports. |
+| Guide | [content-machine.md](content-machine.md). Its ffmpeg command is run by a test. The levels under a voice are provisional. |
+| Prompt | [content-machine-prompt.md](content-machine-prompt.md), for the owner to paste. Not sent, and nobody has tried it. |
+| Test video | 63 hits, at most 16.6 ms between picture and sound: half a frame. See [test-video.md](test-video.md). |
+
+Left from the original list:
+
+- The README opens with a picture and not with an audio.
+- One line for the CV, one for LinkedIn and a post for X.
+- content-machine does not read `beats.json` yet, and does not accept a song of the owner as `own`. The prompt asks for both.
+
 **Phase 2, step 1: the `bed` type.** Built and merged (2026-12-27). See [beds.md](beds.md).
 
 | Part | State |
@@ -14,7 +29,7 @@
 **Phase 2, step 2: six beds.** Done (2026-12-27). The owner listened to the six and keeps them all.
 `calm`, `curious`, `tense`, `playful`, `kitchen` and `technology` pass `sm check`. See [the six beds](beds.md#the-six-beds).
 
-On hold: the mix with the owner's real voice, so the voice limit is provisional. Phase 3 has not started.
+On hold: the mix with the owner's real voice, so the voice limit is provisional.
 
 **Phase 1: the whole path.** Built (2026-12-27).
 
