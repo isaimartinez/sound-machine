@@ -110,6 +110,17 @@ test("a group switch looks only at the components of the version that is open, a
   state.flip((i) => i === 2);
   state.flip(bass, seen); // all that is seen is on, so it goes off
   assert.deepEqual(state.on, [false, false, false]);
+  state.flip(bass, seen);
+  assert.deepEqual(state.on, [true, true, false], "what was turned off by hand in another version stays off");
+});
+
+test("what only another version has goes off and comes back with its group, unless it was off before", () => {
+  const state = switches(3), voices = () => true, first = (i) => i === 0, second = (i) => i > 0;
+  state.flip((i) => i === 1); // in the second version, one of its two voices goes off
+  for (const [seen, wanted] of [[first, [false, false, false]], [first, [true, false, true]], [second, [true, true, true]], [first, [false, false, false]], [second, [false, true, true]]]) {
+    state.flip(voices, seen);
+    assert.deepEqual(state.on, wanted);
+  }
 });
 
 test("a pattern that changes every other bar is marked in its own rows and in no other", async () => {
