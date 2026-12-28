@@ -66,6 +66,10 @@
 - The spectrograms found two more: birds hidden under the wind, and a room tone with nothing over 400 Hz.
 - A first client asked for short, dry hits: the cut now starts with its snap, the low hit lasts 0.8 s and the riser stops at its hit.
 
+## 2026-12-27: music for the piñata video
+
+- Wrote two options for one video, `scores/video/pinata-marimba.js` and `pinata-strings.js`: 38.267 s under a voice, with the hit on a beat at 35.267 s. They are of type `track`, because a `bed` fades its final chord and cannot place a hit and a celebration. The voice limits of beds were measured apart, up to the hit. The owner chose the strings, by listening to both with the video.
+
 ## 2026-12-27: the guardian pack
 
 - Wrote 8 textures and measured them inside the mix that will use them, over its song. Three were too low there and one was all peak; fixed.
