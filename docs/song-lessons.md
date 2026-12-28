@@ -58,3 +58,33 @@ measures were made on the exported audio by the session that wrote it.
 - Walzer's GM instruments (`gm_cello` and the like) cannot be exported. Recordings in WAV or FLAC can.
 - The page of this song weighs 28 MB. The browser pane of the Claude app did not open it as a local file, and opened it when it was served
   on 127.0.0.1. The limit seems to be about 20 MB.
+
+## No Lights
+
+The score is in the repository `0xisai`, `songs/no-lights/score.js`. Dark, 117 bpm, F sharp minor, 2:47, -13.7 LUFS. Approved on 2026-12-28, second version. It grew from
+the practice of the skill `taste-and-style`; every round is in [practice-log.jsonl](practice-log.jsonl).
+
+### How it got there
+
+| Step | What it was | What the owner said |
+| --- | --- | --- |
+| Two blind sketches | One careful, one bold | "me gusta mucho el bajo de la dos", "el boceto 2 está mas completo" |
+| Both joined | The intro of one with the bass and drums of the other | "Prefiero la dos" |
+| Long version | A break, a silence and a drop that opens | "Va por ahí" |
+| Version 1 | The full song | "Me gusta, pero siento que le falta algo, ams movimiento mas drop? no se" |
+| Three drops | The chords, the bass or the drums move | "podemos mezclar acordes con bajo suena cabron!, tal vez ir metiendo el bajo desde antes" |
+| Version 2 | Both, with the running bass from before | "Ya quedó" |
+
+### In the music
+
+1. **A drop that did not move measured flat.** In version 1 every sixteenth of the bar had the same level, within 1 dB: the low bass filled the holes of the kick.
+2. **What moved it was two parts together:** chords with a filter like a wave and short notes off the kick, and a bass that runs between the kicks. The low bass also falls deeper under the kick.
+3. **The running bass is announced.** Closed in the first drop, near and without its lows in the breaks, whole in the last drop. Without lows, the break does not spend the arrival of the floor.
+4. **A slow recording needs help to be the lead.** The bowed vibraphone starts so slowly that its short notes were not heard. A soft triangle plays the same line under it.
+5. **An intro needs chords that change.** One held chord was "muy como simple".
+
+### In the way of working
+
+- **When the owner feels that something is missing and cannot name it, show it and do not ask.** Three versions that change one thing each, on one page that switches while it plays, got a precise answer in one turn.
+- **Parts that are liked in two sketches do not make a better one when they are joined.**
+- **Measure each part inside the mix before sending.** A harp was 17 to 24 dB under the rest, and the owner asked if it was missing on purpose.
