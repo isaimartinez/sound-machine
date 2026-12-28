@@ -209,13 +209,16 @@ const only = (score, keep) => ({ ...score, events: score.events.map((e, i) => (k
 /** The master's gain without its compressor, limiter and filter, so that parts add up. */
 const unmastered = (score) => ({ ...score, master: { gain: score.master?.gain ?? 1, dc: 0, limiter: "none", ceiling: 0 } });
 
+/** Some tracks of a score, by name, before the master chain. */
+export const renderPart = ({ score, sources, frames }, names) =>
+  renderApart({ sources, frames, score: only(unmastered(score), (e) => names.includes(score.tracks[e.track].name)) });
+
 /** The finished mix and, apart, each group of tracks before the master chain. `groups`: name to track names. */
-export async function renderParts({ score, sources, frames }, groups) {
-  const flat = unmastered(score);
+export async function renderParts(compiled, groups) {
+  const { score, sources, frames } = compiled;
   const [mix, ...parts] = await Promise.all([
     renderApart({ score, sources, frames }),
-    ...Object.values(groups).map((names) =>
-      renderApart({ sources, frames, score: only(flat, (e) => names.includes(score.tracks[e.track].name)) })),
+    ...Object.values(groups).map((names) => renderPart(compiled, names)),
   ]);
   return { mix, parts: Object.fromEntries(Object.keys(groups).map((name, i) => [name, parts[i]])) };
 }

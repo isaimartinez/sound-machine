@@ -26,6 +26,7 @@ The first render downloads the recordings it needs (CC0, MIT or Unlicense).
 | `sm new <name> --type track\|cue\|bed` | Writes a small starter score. `track` is a song; `cue` is a short hit; `bed` is music under a voice. |
 | `sm render <score>` | Writes the finished folder in `out/`, which is not in git. |
 | `sm check <score or folder>` | Says what passes and what fails. Exits with 1 if anything fails. |
+| `sm view <score>` | Writes a page that plays the song and shows every component, to find a sound that is wrong. See [docs/view.md](docs/view.md). |
 
 The folder has `audio.wav`, `audio.mp3`, `beats.json`, `stems/`, `credits.json` and `report.json`.
 [docs/output.md](docs/output.md) explains each one, the stems and every check.

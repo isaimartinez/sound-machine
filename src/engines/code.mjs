@@ -2,7 +2,7 @@
 import { arrange, bedShape, busiestLine, DEFAULTS, fadeOut, loopOf } from "../bed.mjs";
 import { buildBeats, declaration, scoreHits } from "../beats.mjs";
 import { stemGroups } from "../stems.mjs";
-import { compile, CREDIT, hitStarts, loopEnd, recordings, renderApart, renderParts } from "./walzer.mjs";
+import { compile, CREDIT, hitStarts, loopEnd, recordings, renderApart, renderPart, renderParts } from "./walzer.mjs";
 
 export async function open(file, { seconds, intensity } = {}) {
   const compiled = await compile(file);
@@ -20,8 +20,23 @@ export async function open(file, { seconds, intensity } = {}) {
       const { mix, parts } = await renderParts(compiled, groups);
       return { mix, stems: parts, beats };
     },
+    components: () => components(compiled, groups, beats),
     hitStarts: () => heard(compiled),
     loopEnd: () => loopEnd(compiled),
+  };
+}
+
+/** What sm view needs: the notes, the times, and the sound of the mix or of one track, each rendered when asked. */
+function components({ score, sources, frames }, groups, beats, finish = () => {}) {
+  const finished = async (rendering) => {
+    const audio = await rendering;
+    finish(audio);
+    return audio;
+  };
+  return {
+    score, groups, beats,
+    mix: () => finished(renderApart({ score, sources, frames })),
+    part: (name) => finished(renderPart({ score, sources, frames }, [name])),
   };
 }
 
@@ -49,6 +64,7 @@ function bed(compiled, groups, { seconds, intensity }) {
       for (const audio of [mix, ...Object.values(parts)]) fadeOut(audio, fadeFrom);
       return { mix, stems: parts, beats, loop };
     },
+    components: () => components(arranged, groups, beats, (audio) => fadeOut(audio, fadeFrom)),
     hitStarts: () => heard(arranged),
     levels, renderLoop,
     /** What still rings after the body when nothing follows it, from its last bar line on. */

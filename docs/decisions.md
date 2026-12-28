@@ -145,3 +145,9 @@ credit is not needed. The other types do not use any of this.
 - **The pack is balanced over the loudest 0.1 s**, not over the 0.4 s of the standard: that asked a cut of 0.1 s for a peak over the ceiling.
 - **The hit is measured in the audio**, so the JSON stays true if a score changes.
 - **The JSON says how the sound was made and that commercial use is allowed.** It gives no public licence: that is the owner's decision.
+
+## 13. The live view is one file with the sound inside (2026-12-27)
+
+- **A command, and not a server.** The page can be opened later or sent, and nothing has to be running.
+- **All the audio starts on one clock**, and each file has a mark that says where its sound begins. In Chromium it corrects 23 ms.
+- **Mono and packed components.** Only the stretches that sound are kept: decoded, the festival song takes 149 MB and not 1019.
