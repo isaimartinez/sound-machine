@@ -8,7 +8,7 @@
 | Style, committed brief, check of tunes | Work, with the limits written in taste.md. |
 | `study.py family` | Sees six of eight pairs made on purpose. With real songs it is not proven. |
 | Round 1 | The owner prefers "dos" (the safe one) as a whole and for its intro, and the bass and the drums of the drop of "uno" (the bold one). |
-| Round 6 | `scores/practice/round-6.js` joins both, with the harp to be heard in the drop. Waiting for the owner. |
+| Round 6 | `scores/practice/round-6.js` joined both. The owner still prefers "dos" of round 1, `scores/practice/round-1-a.js`, and gave no reason. |
 
 **Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner has not tried it yet.
 
