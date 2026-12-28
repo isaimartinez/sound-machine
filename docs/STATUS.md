@@ -1,8 +1,11 @@
 # Status
 
-**Sound effects: the `sfx` type and its general pack.** Built (2026-12-27), and waiting for the owner to listen. See [sfx.md](sfx.md).
-12 effects, 3 variants each, made by code. `sm render` and `sm check` cover them; `sm new` does not. The `guardian` pack has not been started:
-it waits for the owner's yes to this one.
+**Sound effects: the `sfx` type and two packs.** Built (2026-12-27). See [sfx.md](sfx.md). `sm render` and `sm check` cover them; `sm new` does not.
+
+| Pack | State |
+| --- | --- |
+| `general` | 12 effects, 3 variants each. The owner listened to them and keeps them all. |
+| `guardian` | 8 textures, 3 variants each. They pass `sm check`, and nobody has listened to them yet. |
 
 **Phase 3: ready for content-machine.** Done here (2026-12-27). Nothing was changed in content-machine.
 

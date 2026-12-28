@@ -66,9 +66,9 @@ export function filter(sound, kind, hertz, { q = Math.SQRT1_2, loop = false } = 
   return out;
 }
 
-/** A sine whose pitch may move. */
-export function tone(seconds, hertz) {
-  let phase = 0;
+/** A sine whose pitch may move. `start` is where in its turn it begins, from 0 to 1. */
+export function tone(seconds, hertz, start = 0) {
+  let phase = TAU * start;
   const moves = typeof hertz === "function";
   return silence(seconds).map((_, i) => {
     const v = Math.sin(phase);

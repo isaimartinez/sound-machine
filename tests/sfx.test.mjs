@@ -1,4 +1,4 @@
-// Sound effects: what is measured in them, effects that are broken on purpose, and the general pack.
+// Sound effects: what is measured in them, effects that are broken on purpose, and the packs.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
@@ -227,5 +227,38 @@ describe("the general pack", { concurrency: 2 }, () => {
     const results = await checkScore(join(PACK, `${name}.js`));
     assert.deepEqual(failed(results), [], text(results));
     assert.match(reason(results, "files"), /^3 variants/);
+  });
+});
+
+describe("the guardian pack", { concurrency: 2 }, () => {
+  const pack = join(ROOT, "scores/sfx/guardian");
+  // the longest that each one may last, in ms, and what its hit is
+  const asked = {
+    "air-out": [1200, "attack"], "earth-weight": [900, "attack"], "electric-hum": [400, "end"], "far-breath": [2500, "attack"],
+    "fibre-rub": [450, "attack"], "short-gust": [1000, "loudest"], "strand-snap": [150, "attack"], "wood-creak": [900, "attack"],
+  };
+  let parent;
+  before(async () => {
+    await mkdir(join(ROOT, ".cache"), { recursive: true });
+    parent = await mkdtemp(join(ROOT, ".cache", "test-"));
+  });
+  after(() => rm(parent, { recursive: true }));
+
+  test("it has its eight effects", async () => {
+    assert.deepEqual((await readdir(pack)).sort(), Object.keys(asked).map((name) => `${name}.js`));
+  });
+
+  for (const [name, [longest, hitIs]] of Object.entries(asked)) test(`${name} passes, has three variants and is as short as it was asked`, async () => {
+    const out = join(parent, name);
+    await exportScore(join(pack, `${name}.js`), out);
+    const results = await checkFolder(out);
+    assert.deepEqual(failed(results), [], text(results));
+    assert.match(reason(results, "files"), /^3 variants/);
+    for (const i of [1, 2, 3]) {
+      const facts = JSON.parse(await readFile(join(out, `${name}-${i}.json`), "utf8"));
+      assert.equal(facts.hitIs, hitIs);
+      assert.ok(facts.duration <= longest, `${name}-${i} lasts ${facts.duration} ms`);
+      if (hitIs === "end") assert.ok(facts.duration - facts.hit <= 5, `${name}-${i} goes on after its hit`);
+    }
   });
 });
