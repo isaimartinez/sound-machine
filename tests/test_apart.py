@@ -1,0 +1,93 @@
+"""Run: . .engines/env.sh; .engines/demucs/venv/bin/python -m unittest tests/test_apart.py
+No separation here: small signals whose answer is known."""
+import sys, unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import apart, taste
+from apart_test import shares
+
+RATE = taste.RATE
+NOISE = np.random.default_rng(4).standard_normal(RATE * 9).astype("float32")
+
+
+def at(times, sound, seconds=8):
+    out = np.zeros(seconds * RATE, "float32")
+    for t in times:
+        i = int(t * RATE)
+        out[i: i + len(sound)] += sound[: len(out) - i]
+    return out
+
+
+def fade(seconds, half):
+    t = np.arange(int(seconds * RATE)) / RATE
+    return t, 0.5 ** (t / half)
+
+
+def kit():
+    """A kick on every beat, a snare on 2 and 4 on top of it, a hat between the beats and a tom that nobody lists."""
+    t, f = fade(0.25, 0.04)
+    kick = at(np.arange(0.1, 7.6, 0.5), 0.7 * np.sin(2 * np.pi * 55 * t) * f)
+    t, f = fade(0.2, 0.03)
+    snare = at(np.arange(0.6, 7.6, 1), taste.sosfiltfilt(taste.butter(2, [400, 8000], "bandpass", fs=RATE, output="sos"), NOISE[: len(t)]) * f * 0.5)
+    t, f = fade(0.06, 0.01)
+    hats = at(np.arange(0.35, 7.6, 0.5), taste.sosfiltfilt(taste.butter(4, 8000, "highpass", fs=RATE, output="sos"), NOISE[: len(t)]) * f * 0.3)
+    t, f = fade(0.3, 0.06)
+    tom = at([1.2, 3.2, 5.2], 0.4 * np.sin(2 * np.pi * 180 * t) * f)
+    return {"kick": kick, "snare": snare, "hats": hats, "percussion": tom}
+
+
+class Drums(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.truth = kit()
+        cls.whole = sum(cls.truth.values())
+        cls.hits = {"kick": list(np.arange(0.1, 7.6, 0.5)), "snare": list(np.arange(0.6, 7.6, 1)), "hats": list(np.arange(0.35, 7.6, 0.5))}
+        cls.made = apart.split_drums(cls.whole, cls.hits)
+
+    def test_the_rows_add_up_to_the_drums(self):
+        self.assertLess(np.abs(sum(self.made.values()) - self.whole).max(), 1e-5)
+
+    def test_each_drum_goes_to_its_row_and_the_tom_to_the_rest(self):
+        found = shares(self.made, self.truth)
+        for name in ("kick", "snare", "hats", "percussion"):
+            self.assertGreater(found[name]["right"], 0.9, f"{name}: {found[name]}")
+
+    def test_a_drum_with_no_hits_gets_no_sound(self):
+        made = apart.split_drums(self.whole, self.hits | {"snare": []})
+        self.assertEqual(np.abs(made["snare"]).max(), 0)
+
+    def test_hats_are_found_between_the_beats_and_not_on_the_click_of_a_snare(self):
+        found = apart.ticks(self.whole, self.hits["kick"], self.hits["snare"])
+        self.assertEqual(len(found), 15)
+        self.assertLess(max(abs(a - b) for a, b in zip(found, self.hits["hats"])), 0.01)
+
+
+class Notes(unittest.TestCase):
+    def test_the_notes_of_a_bass_with_one_that_repeats(self):
+        want = [(0.5, 36), (1.0, 36), (1.5, 43), (2.0, 41), (3.0, 34)]
+        x = np.zeros(4 * RATE)
+        for t, note in want:
+            s, _ = fade(0.42, 1)
+            x[int(t * RATE): int(t * RATE) + len(s)] = 0.4 * sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * s) / k for k in (1, 2, 3)) * np.minimum(1, np.minimum(s, s[::-1]) / 0.01)
+        found = apart.bass_notes(x)
+        self.assertEqual([n["note"] for n in found], [n for _, n in want])
+        self.assertLess(max(abs(n["t"] - t) for n, (t, _) in zip(found, want)), 0.03)
+
+    def test_silence_gives_nothing(self):
+        self.assertEqual(apart.bass_notes(np.zeros(RATE * 2)), [])
+
+
+class Chords(unittest.TestCase):
+    def test_the_chords_of_a_clean_part(self):
+        tones, bass = np.zeros((800, 12)), np.zeros((800, 12))
+        for k, notes in enumerate([(0, 3, 7), (8, 0, 3), (3, 7, 10), (10, 2, 5)]):
+            tones[k * 200: (k + 1) * 200, list(notes)] = 1 / 3
+            bass[k * 200: (k + 1) * 200, notes[0]] = 1
+        self.assertEqual(apart.chords(tones, bass, np.arange(0, 801, 100)), ["Cm", "Cm", "Ab", "Ab", "Eb", "Eb", "Bb", "Bb"])
+
+
+if __name__ == "__main__":
+    unittest.main()

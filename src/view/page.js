@@ -3,10 +3,11 @@
 const versions = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
 const css = getComputedStyle(document.documentElement), color = (name) => css.getPropertyValue(`--${name}`).trim();
 const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].map(color);
-const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía" };
+const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Todo lo demás" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
-const TOP = 22, GROUP = 30, STEP = 0.02;
+const GROUP = 30, STEP = 0.02, CHORDS = 20;
+const taken = () => song.type === "apart"; // a finished song that sm apart took apart: its marks are estimates
 const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of a row: a finger needs more
 // A component is on or off in all the versions at once, so the switches are for every component of any of them.
 const idOf = ({ group, name }) => `${group}/${name}`, ids = [...new Set(versions.flatMap(({ tracks }) => tracks.map(idOf)))];
@@ -116,8 +117,8 @@ function jump(t) {
 
 // ---- Repeat
 function boundsOf(kind, t) {
-  const b = Math.floor(t / song.bar + 1e-4), section = sectionAt(t);
-  return kind === "bar" ? { from: b * song.bar, to: Math.min((b + 1) * song.bar, song.seconds) } : { from: section.from, to: section.to };
+  const b = barAt(t), section = sectionAt(t);
+  return kind === "bar" ? { from: Math.max(0, lineOf(b)), to: Math.min(lineOf(b + 1), song.seconds) } : { from: section.from, to: section.to };
 }
 const sectionAt = (t) => song.sections.findLast(({ from }) => from <= t + 1e-4) ?? song.sections[0];
 function setLoop(kind) {
@@ -130,7 +131,12 @@ function setLoop(kind) {
 
 // ---- Rows
 let chosen = 0, first = 0, row = 24, marks = [], picked = null;
-const bars = () => Math.ceil(song.seconds / song.bar - 1e-4), count = () => +$("zoom").value || bars();
+// Bars are counted from 0 here. A finished song may start before its first bar line: that stretch is the bar -1.
+const lineOf = (b) => (song.first ?? 0) + b * song.bar, barAt = (t) => Math.floor((t - (song.first ?? 0)) / song.bar + 1e-4);
+const lowest = () => ((song.first ?? 0) > song.bar / 50 ? -1 : 0), bars = () => Math.ceil((song.seconds - (song.first ?? 0)) / song.bar - 1e-4);
+const count = () => +$("zoom").value || bars() - lowest();
+const top = () => 22 + (song.chords ? CHORDS : 0);
+const struck = (track) => track.group === "drums" || track.struck; // its marks are hits, with no length and no pitch
 const controls = []; // a switch and a Solo button for each group and each row
 /** `key` is the id of a component for a row and the name for a group. A group is also the components that only other versions have. */
 function controlsFor(key, label, color) {
@@ -169,10 +175,10 @@ function makeRows() {
     meter.className = "meter";
     meter.append(document.createElement("i"));
     meter.firstChild.style.background = track.color;
-    if (ownName(track)) name.append(Object.assign(document.createElement("small"), { textContent: track.name }));
-    name.title = `${track.name}: ${track.sounds.join(", ")}`;
+    if (ownName(track)) name.append(Object.assign(document.createElement("small"), { textContent: ownName(track) }));
+    name.title = track.about ?? `${track.name}: ${track.sounds.join(", ")}`;
     Object.assign(track, { line, meter: meter.firstChild });
-    track.odd = new Set(track.group === "drums" ? oddBars(track.hits, song.bar, song.sections) : []);
+    track.odd = new Set(track.group === "drums" && !taken() ? oddBars(track.hits, song.bar, song.sections) : []);
     line.append(meter, name, ...controlsFor(track.id, `${track.label} (${track.name})`, track.color));
     line.onclick = () => choose(i);
     $("names").append(line);
@@ -197,16 +203,16 @@ function switched() {
   for (const track of tracks) track.line.classList.toggle("off", !heard(track));
   route();
   $("all").disabled = !apart();
-  $("note").textContent = !tracks.some(heard) ? "Nada suena: aquí todo lo que tiene esta versión está apagado." : apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
+  $("note").textContent = !tracks.some(heard) ? "Nada suena: aquí todo lo que tiene esta versión está apagado." : taken() ? (apart() ? "Oyes las partes separadas, en mono." : "Oyes el archivo original.") : apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
   layout();
 }
 
 // ---- Drawing. `view` is drawn when something changes; `over`, with what moves, in every frame.
-const start = () => first * song.bar, width = () => count() * song.bar;
+const start = () => lineOf(first), width = () => count() * song.bar;
 function follow(t) {
-  const b = Math.floor(t / song.bar + 1e-4);
+  const b = barAt(t);
   if (b >= first && b < first + count()) return false;
-  first = Math.floor(b / count()) * count();
+  first = b < 0 || !+$("zoom").value ? lowest() : Math.floor(b / count()) * count();
   return true;
 }
 function fit(canvas, height) {
@@ -220,8 +226,8 @@ function fit(canvas, height) {
 }
 function layout() {
   const groups = new Set(tracks.map((track) => track.group)).size;
-  row = Math.max(SMALLEST, Math.min(38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - TOP - groups * GROUP - 90) / tracks.length)));
-  let y = TOP;
+  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - top() - groups * GROUP - 90) / tracks.length)));
+  let y = top();
   for (const [i, track] of tracks.entries()) {
     if (track.group !== tracks[i - 1]?.group) y += GROUP;
     track.y = y;
@@ -261,22 +267,31 @@ function drawView() {
   for (let i = 0; i <= n * steps; i++) {
     const isBar = i % steps === 0, isBeat = i % (steps / 4) === 0;
     g.fillStyle = isBar ? STRONG : isBeat ? "#30373d" : "#1d2226";
-    g.fillRect((i / steps) * barWide, isBar ? 0 : TOP, 1, height);
+    g.fillRect((i / steps) * barWide, isBar ? 0 : top(), 1, height);
   }
   for (const track of tracks) for (const b of track.odd) if (b >= first && b < first + n) {
     g.fillStyle = ODD;
     g.globalAlpha = 0.2;
-    g.fillRect(x(b * song.bar), track.y, barWide, row - 1);
+    g.fillRect(x(lineOf(b)), track.y, barWide, row - 1);
     g.globalAlpha = 1;
-    g.fillRect(x(b * song.bar), track.y, barWide, 2);
+    g.fillRect(x(lineOf(b)), track.y, barWide, 2);
   }
   const every = Math.ceil(26 / barWide);
   for (let i = 0; i < n; i++) if (i % every === 0 && first + i < bars()) {
-    const b = first + i, section = song.sections.find((s) => Math.abs(s.from - b * song.bar) < 0.01), label = barWide > 70 ? `Compás ${b + 1}` : `${b + 1}`;
+    const b = first + i, section = song.sections.find((s) => Math.abs(s.from - Math.max(0, lineOf(b))) < 0.01);
+    const label = song.loose ? clock(lineOf(b)).slice(0, -3) : barWide > 70 ? `Compás ${b + 1}` : `${b + 1}`;
     g.fillStyle = section ? TEXT : DIM;
     g.fillText(section && barWide > 110 ? `${label} · ${sectionName(section)}` : label, i * barWide + 5, 14);
   }
   for (const s of song.sections) if (s.from >= from && s.from < from + width()) { g.fillStyle = TEXT; g.fillRect(x(s.from), 0, 2, height); }
+
+  for (const { name, from: a, to } of song.chords ?? []) if (to > from && a < from + width()) {
+    const left = Math.max(0, x(a)), wide = Math.min(w, x(to)) - left;
+    g.fillStyle = "#252b30";
+    g.fillRect(left + 1, top() - CHORDS + 1, wide - 2, CHORDS - 4);
+    g.fillStyle = TEXT;
+    if (g.measureText(name).width + 6 < wide) g.fillText(name, left + 5, top() - 7);
+  }
 
   marks = [];
   for (const [i, track] of tracks.entries()) {
@@ -293,11 +308,12 @@ function drawView() {
     const notes = track.hits.map((hit) => hit.note ?? 0), low = Math.min(...notes), high = Math.max(...notes);
     for (const hit of track.hits) {
       if (hit.t + hit.d < from || hit.t >= from + width()) continue;
-      const left = x(hit.t), mark = track.group === "drums"
+      const left = x(hit.t), mark = struck(track)
         ? { h: 4 + hit.force * (row - 8), wide: Math.max(2, Math.min(5, barWide / 40)) }
         : { h: Math.max(3, Math.min(5, row / 6)), wide: Math.max(2, (hit.d / width()) * w - 1.5) };
-      const y = track.group === "drums" ? bottom - 2 - mark.h : track.y + 3 + (high > low ? (high - (hit.note ?? 0)) / (high - low) : 0.5) * (row - 7 - mark.h);
+      const y = struck(track) ? bottom - 2 - mark.h : track.y + 3 + (high > low ? (high - (hit.note ?? 0)) / (high - low) : 0.5) * (row - 7 - mark.h);
       g.fillRect(left, y, mark.wide, mark.h);
+      if (taken() && hit.note !== undefined && mark.wide > 24 && row >= 34) g.fillText(noteName(hit.note), left + 1, y - track.y > 14 ? y - 3 : y + mark.h + 10);
       marks.push({ i, track, hit, x: left, y, w: mark.wide, h: mark.h });
     }
     g.globalAlpha = 1;
@@ -318,7 +334,7 @@ function drawOver() {
   if (x >= 0 && x <= w) g.fillRect(x - 1, 0, 2, height);
   for (const { canvas, song: drawn } of maps) canvas.style.background = drawn === song ? `linear-gradient(#fff,#fff) ${(t / song.seconds) * (canvas.clientWidth - 2)}px 0/2px 100% no-repeat` : "";
   for (const track of tracks) track.meter.style.transform = `scaleX(${playing && heard(track) ? (track.level[Math.floor(t / STEP)] ?? 0) / 99 : 0})`;
-  $("time").replaceChildren(Object.assign(document.createElement("b"), { textContent: clock(t) }), `${placeText(Math.floor((t / song.bar) * 16 + 1e-3) / 16 * song.bar, song.bar)} · ${sectionName(sectionAt(t))}`);
+  $("time").replaceChildren(Object.assign(document.createElement("b"), { textContent: clock(t) }), [song.loose ? "" : placeText(Math.floor(((t - lineOf(0)) / song.bar) * 16 + 1e-3) / 16 * song.bar + lineOf(0), song), sectionName(sectionAt(t)), song.chords?.find(({ from, to }) => t >= from && t < to)?.name].filter(Boolean).join(" · "));
 }
 function frame() {
   if (!playing) return;
@@ -342,7 +358,7 @@ function markAt({ offsetX: x, offsetY: y }) {
   let best = null, least = 7; // pixels
   for (const m of marks) {
     if (y < m.track.y || y >= m.track.y + row) continue;
-    const aside = Math.max(m.x - x, 0, x - m.x - m.w), over = m.track.group === "drums" ? 0 : Math.max(m.y - y, 0, y - m.y - m.h);
+    const aside = Math.max(m.x - x, 0, x - m.x - m.w), over = struck(m.track) ? 0 : Math.max(m.y - y, 0, y - m.y - m.h);
     const far = aside + over / 100 + Math.abs(x - m.x) / 1e5; // the closest one aside, then the closest note, then the closest start
     if (far < least) [best, least] = [m, far];
   }
@@ -359,7 +375,7 @@ async function copy(text) {
   }
   $("said").textContent = done ? `Copiado: ${text}` : `No se pudo copiar. Selecciónalo aquí: ${text}`;
 }
-const copyMoment = () => { const t = position(); return copy(`${song.name} · ${clock(t)} · ${placeText(t, song.bar)}`); };
+const copyMoment = () => { const t = position(); return copy([song.name, clock(t), placeText(t, song)].filter(Boolean).join(" · ")); };
 $("stage").onclick = (event) => {
   const mark = markAt(event), i = tracks.findIndex((track) => event.offsetY >= track.y && event.offsetY < track.y + row);
   if (i >= 0) choose(i);
@@ -380,9 +396,9 @@ $("map").onclick = (event) => jump((event.offsetX / $("map").clientWidth) * song
 function change(next) {
   if (next === song) return;
   const when = ctx ? ctx.currentTime + SOON : 0; // read once: the clock can move on while this runs
-  const bar = (playing ? positionAt(passes, when) : resting) / song.bar, name = tracks[chosen] && idOf(tracks[chosen]);
+  const bar = ((playing ? positionAt(passes, when) : resting) - lineOf(0)) / song.bar, name = tracks[chosen] && idOf(tracks[chosen]);
   show(next);
-  const t = Math.min(song.seconds - 0.05, bar * song.bar);
+  const t = Math.max(0, Math.min(song.seconds - 0.05, lineOf(bar)));
   if (loop) loop = { ...boundsOf(loop.kind, t), kind: loop.kind };
   choose(tracks.findIndex((track) => idOf(track) === name));
   if (ctx) route(true); // before anything of this version sounds
@@ -400,7 +416,10 @@ function show(next) {
     line.classList.toggle("now", own === song);
     line.firstChild.ariaPressed = own === song;
   }
-  $("more").textContent = song.silent.length ? `No suenan en esta versión: ${song.silent.join(", ")}.` : "";
+  $("names").firstElementChild.style.height = `${top()}px`;
+  $("names").firstElementChild.textContent = song.chords ? "Acordes (estimados)" : "";
+  $("odd").hidden = taken();
+  $("more").textContent = song.about ?? (song.silent.length ? `No suenan en esta versión: ${song.silent.join(", ")}.` : "");
 }
 if (versions.length > 1) {
   $("map").hidden = true;
@@ -428,7 +447,7 @@ const KEYS = {
   Space: toggle, ArrowRight: () => jump(position() + song.bar), ArrowLeft: () => jump(position() - song.bar),
   ArrowDown: () => choose(chosen + 1), ArrowUp: () => choose(chosen - 1),
   KeyS: () => press(chosen, "solo"), KeyM: () => press(chosen, "flip"),
-  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press("melody", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyC: copyMoment,
+  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyC: copyMoment,
   KeyV: () => change(versions[(versions.indexOf(song) + 1) % versions.length]),
 };
 addEventListener("keydown", (event) => {
@@ -465,6 +484,8 @@ async function load() {
   switched();
 }
 show(song);
+if (taken()) $("hint").textContent = $("hint").textContent.replace("3 melodía", "3 voz · 4 lo demás");
 choose(0);
+follow(0);
 layout();
 load().catch((error) => { $("note").textContent = `No se pudo cargar el audio: ${error.message}`; });

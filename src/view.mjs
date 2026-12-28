@@ -41,14 +41,19 @@ export async function viewScore(scores, target, options = {}) {
     delete song.lufs;
   }
 
-  let html = await page(versions, [...audios.keys()]);
-  if (Buffer.byteLength(html) > (options.panel ?? PANEL)) {
+  return writePage(versions, [...audios.keys()], small, target, options.panel);
+}
+
+/** `small` are the same audios, less heavy, for a page that would not fit in the file pane. */
+export async function writePage(versions, audios, small, target, panel = PANEL) {
+  let html = await page(versions, audios);
+  if (Buffer.byteLength(html) > panel) {
     const less = await page(versions, small);
-    if (Buffer.byteLength(less) <= (options.panel ?? PANEL)) html = less; // a smaller page that does not open either is only worse
+    if (Buffer.byteLength(less) <= panel) html = less; // a smaller page that does not open either is only worse
   }
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
-  return { target, bytes: Buffer.byteLength(html), versions: names, tracks: versions[0].tracks.length, hits: versions[0].tracks.reduce((n, { hits }) => n + hits.length, 0) };
+  return { target, bytes: Buffer.byteLength(html), versions: versions.map(({ label }) => label), tracks: versions[0].tracks.length, hits: versions[0].tracks.reduce((n, { hits }) => n + hits.length, 0) };
 }
 
 /** What the page needs of one score: its data, and its audios as text, the mix first, each also `less` heavy. `light` is for a mix that shares the page. */
@@ -60,15 +65,26 @@ async function readSong(file, options, light) {
   const song = songData(basename(file).replace(/\.\w+$/, ""), { ...job, score, groups, beats });
   const wrong = misplaced(song, beats);
   if (wrong.length) throw new Error(`The page would not agree with beats.json:\n${wrong.join("\n")}`);
+  return withAudio(song, mix, ({ name }) => part(name), light);
+}
 
-  const frames = Math.round((beats.duration / 1000) * RATE), sum = new Float32Array(frames);
+/**
+ * The song with its levels, and its audios as text. `mix` and `part(track)` give { left, right } at 48 kHz. `lightest` is for the
+ * smaller copy of each component, as an option of ffmpeg.
+ */
+export async function withAudio(song, mix, part, light, lightest = "5") {
+  const frames = Math.round(song.seconds * RATE), sum = new Float32Array(frames);
+  // Added up in the order of the tracks, whichever is ready first: in another order the last decimals change, and so would the page.
+  const added = song.tracks.map(() => Promise.withResolvers());
   const [whole, ...parts] = await Promise.all([
     mix().then(async (audio) => ({ lufs: voiceBand(audio).lufs, level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], ...await both(marked([audio.left, audio.right]), ["-b:a", light ? "192k" : "320k"], ["-b:a", "192k"]) })),
-    ...song.tracks.map(async ({ name }) => {
-      const { left, right } = await part(name), mono = left.map((v, i) => (v + right[i]) / 2);
+    ...song.tracks.map(async (track, at) => {
+      const { left, right } = await part(track), mono = left.map((v, i) => (v + right[i]) / 2);
+      if (at) await added[at - 1].promise;
       for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
+      added[at].resolve();
       const peak = Math.max(peakOf(mono), 1e-6), { regions, packed } = pack(mono, peak);
-      return { level: levels({ left, right }), peak, regions, ...await both(marked([packed]), ["-q:a", "4"], ["-q:a", "5"]) };
+      return { level: levels({ left, right }), peak, regions, ...await both(marked([packed]), ["-q:a", "4"], ["-q:a", lightest]) };
     }),
   ]);
   // One gain for all the components, which keeps their balance: as loud as the mix, unless their sum would clip.

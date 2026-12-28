@@ -1,0 +1,60 @@
+// sm apart: one HTML page, like that of sm view, for a finished song that the owner gives. See docs/take-apart.md.
+// scripts/apart.py takes the song apart; here the page is made. Everything stays in out/, and the page never has the name of the file.
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { basename, extname, join, resolve } from "node:path";
+import { promisify } from "node:util";
+import { readPcm } from "./audio.mjs";
+import { demucs } from "./engines/import.mjs";
+import { ROOT } from "./export.mjs";
+import { withAudio, writePage } from "./view.mjs";
+
+const run = promisify(execFile);
+
+/** ref-5.mp3 is "ref-5". Any other file is known by the start of its hash, so that no title gets out. */
+export function idOf(file, bytes) {
+  const name = basename(file, extname(file));
+  return /^ref-\d+$/.test(name) ? name : `song-${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}`;
+}
+
+const ROWS = { kick: "Kick", snare: "Snare o clap", hats: "Hats y otros agudos", percussion: "Resto de la batería", bass: "Bajo", vocals: "Voz", other: "Todo lo demás" };
+const KINDS = { full: "Con todo", light: "Ligera", rising: "Subiendo", beat: "Solo ritmo" };
+const KIND = { separated: "separado", split: "división" };
+const LOOSE = 4; // seconds that stand for a bar when the bars could not be found
+const lists = new Intl.ListFormat("es", { type: "conjunction" });
+const spanish = (key) => { const [note, mode] = key.split(" "); return `${note}${mode === "minor" ? "m" : ""}`; };
+
+/** What the page draws, from the contents of apart.json. */
+export function apartData(id, { seconds, bpm, bar, first, problems, quality, harmony, sections, chords, rows }) {
+  const loose = !bar, key = `${spanish(harmony.key)}${harmony.sure ? "" : ` (o ${spanish(harmony.runner_up)}, no es seguro)`}`;
+  const present = rows.filter(({ share_db }) => share_db > -90), missing = rows.filter((row) => !present.includes(row)).map(({ name }) => ROWS[name]);
+  const tracks = present.map(({ name, group, kind, faint, share_db, hits }) => ({
+    name, group, label: ROWS[name], tag: faint ? "casi nada" : KIND[kind], sounds: [], hits, struck: name === "other",
+    about: `${kind === "separated" ? "Parte separada por el modelo" : "División de la batería por golpes y bandas: menos segura"}. Suena ${Math.abs(share_db).toFixed(0)} dB por debajo de la canción completa.${faint ? " Es tan poco que pueden ser restos de otras partes." : ""}`,
+  }));
+  const about = [
+    `Todo lo que se marca aquí es estimado del audio. Separado: el bajo, la voz, todo lo demás y la batería completa los separa un modelo, y en cada uno quedan restos de los otros. División: las filas de la batería las parto después por golpes y bandas, y son menos seguras; juntas suenan igual que la batería separada.`,
+    `Una mezcla terminada no se puede partir en cada instrumento que se grabó: dos sintes a la vez se quedan juntos en "Todo lo demás", y ahí las marcas dicen cuándo entra algo, no qué nota es. Las notas del bajo y los acordes son la mejor aproximación, no la partitura.`,
+    loose && `No se marcaron compases ni acordes, porque no se encontró un pulso fijo de cuatro tiempos. Las líneas van cada ${LOOSE} segundos.`,
+    missing.length && `No se encontró: ${lists.format(missing)}.`,
+    quality.faults.length && `El archivo es ${quality.codec} a ${quality.kbps} kbps. Uno mejor puede separar más limpio.`,
+  ].filter(Boolean).join("\n");
+  return {
+    name: id, type: "apart", title: [id, bpm && `${bpm.toFixed(1)} bpm`, key].filter(Boolean).join(" · "), bpm, bar: bar ?? LOOSE, first, loose, seconds, silent: [], tracks, about, problems,
+    sections: loose ? [{ name: "Sin compases", from: 0, to: seconds }] : sections.map(({ name, from, to }) => ({ name: KINDS[name], from, to })),
+    ...(chords.length ? { chords } : {}),
+  };
+}
+
+export async function apartSong(file, target, options = {}) {
+  const id = idOf(file, await readFile(file)), folder = join(ROOT, "out/apart", id);
+  target ??= join(ROOT, "out/apart", `${id}.html`);
+  const { python, env } = await demucs();
+  await run(python, [join(ROOT, "scripts/apart.py"), resolve(file), "--out", folder], { env, maxBuffer: 1 << 26 })
+    .catch(({ stderr, message }) => { throw new Error(`The song could not be taken apart:\n${(stderr || message).trim().split("\n").slice(-4).join("\n")}`); });
+  const found = JSON.parse(await readFile(join(folder, "apart.json"), "utf8")), files = new Map(found.rows.map((row) => [row.name, row.file]));
+  const { song, sounds } = await withAudio(apartData(id, found), () => readPcm(file), ({ name }) => readPcm(join(folder, files.get(name))), false, "7");
+  const page = await writePage([{ ...song, label: id, volume: 1, audio: sounds.map((_, i) => i) }], sounds.map(({ audio }) => audio), sounds.map(({ less }) => less), target, options.panel);
+  return { ...page, id, folder, problems: found.problems };
+}

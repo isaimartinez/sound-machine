@@ -6,13 +6,15 @@ export const clock = (t) => {
   return `${Math.floor(hundredths / 6000)}:${((hundredths % 6000) / 100).toFixed(2).padStart(5, "0")}`;
 };
 
-/** Bar and beat, both counted from 1. Halfway between the beats 2 and 3 is 2.5. */
+/** Bar and beat, both counted from 1. Halfway between the beats 2 and 3 is 2.5. What comes before the first bar line is bar 0. */
 export function placeOf(t, bar) {
   const beats = Math.round((t / bar) * 400) / 100; // in hundredths of a beat, which also hides rounding
-  return { bar: Math.floor(beats / 4) + 1, beat: Math.round((beats % 4) * 100) / 100 + 1 };
+  return { bar: Math.floor(beats / 4) + 1, beat: Math.round((((beats % 4) + 4) % 4) * 100) / 100 + 1 };
 }
-export const placeText = (t, bar) => {
-  const place = placeOf(t, bar);
+/** `first` is where bar 1 starts, in a song that did not start on it. A song is `loose` when its bars could not be found: nothing is said then. */
+export const placeText = (t, { bar, first = 0, loose }) => {
+  if (loose) return "";
+  const place = placeOf(t - first, bar);
   return `compás ${place.bar}, tiempo ${+place.beat.toFixed(2)}`;
 };
 
@@ -20,13 +22,13 @@ const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 export const noteName = (note) => `${NOTES[Math.round(note) % 12]}${Math.floor(Math.round(note) / 12) - 1}`;
 
 /** "Kick" says enough for the track "kick"; "Hi-hats" does not for "ticks". */
-export const ownName = ({ label, name }) => (label.toLowerCase() === name ? "" : name);
+export const ownName = ({ label, name, tag }) => tag ?? (label.toLowerCase() === name ? "" : name);
 
 /** The text to paste in a chat. The name of the track in the score goes too: that is what has to be edited. */
 export const describe = (song, track, hit) => [
-  song.name, ownName(track) ? `${track.label} (${track.name})` : track.label, clock(hit.t), placeText(hit.t, song.bar),
+  song.name, ownName(track) ? `${track.label} (${ownName(track)})` : track.label, clock(hit.t), placeText(hit.t, song),
   ...(hit.note === undefined || track.group === "drums" ? [] : [`nota ${noteName(hit.note)}`]),
-].join(" · ");
+].filter(Boolean).join(" · ");
 
 /**
  * The bars where a component does not play the rhythm it plays most in that section. When two rhythms

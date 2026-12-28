@@ -162,3 +162,24 @@ credit is not needed. The other types do not use any of this.
 - **The rounds are blind**, and the key stays out of git.
 - **A family is compared with pairs that are not one.** Without that, "they share six rare traits" sounds like a finding: pairs of our songs with nothing in common share up to eight.
 - **The lesson is only what the owner said.** What a session measured goes in `judged`.
+
+## 15. A finished song can be taken apart, for study and in private (2026-12-28)
+
+The owner asked for it: "que le hicieras ing inversa a cualquier rola que te pase, y que pueda verla en el viewer con todos los instrumentos desacoplados". See [take-apart.md](take-apart.md).
+
+- **The page says less than was asked, on purpose.** A finished mix cannot be split into every instrument that was recorded. A row is either separated by the model or a further split of the drums, and it says which.
+  No row has the name of an instrument that was not measured.
+- **The rows of the drums add up to the separated drums**, sample by sample. What no hit explains is a row too, so nothing is hidden.
+- **Its folder may hold notes and chords of a song that is not ours.** Until now nothing of a reference was written down. This is only in `out/apart/`, which git ignores, and it is for looking and listening:
+  no score reads it, and the study tools do not either.
+- **On the CPU, with the weights that are already there.** It takes no turn of the GPU, and it is told not to use the network.
+- **A file is `ref-N` or a piece of its hash**, on the page too, because what is copied from the page goes to chats and notes.
+
+## 16. The style of an artist is allowed for the beats that the owner asks for (2026-12-28)
+
+The first spec said "Nada de imitar. Ni artistas, ni canciones, ni voces reales". The owner changed it for this work: "Ubicas el formato TYPE BEAT?. te paso yo unas rolas del mismo artista y me ayudas a hacer el beat".
+
+- **Allowed:** tempo, groove, weight, kind of sounds, space and form, learnt from several songs of one artist, in a beat that is written from zero.
+- **Still forbidden:** copying a melody, a chord sequence with its rhythm, a lyric or a sample; using any separated audio inside a beat; imitating a real voice.
+- **`similar.py` runs against every song that they gave**, before anything is shown.
+- **The title is the owner's.** "[Artist] type beat" uses the name of a real person. No session writes such a title by itself, and nothing may suggest that the artist took part.
