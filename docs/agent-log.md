@@ -126,3 +126,14 @@
 - In `ref-5` the kick row held two drums, one at 38 Hz and one at 110 Hz. The numbers of our songs did not show it: only looking at the marks, almost two in each beat, did. The higher one has its own row now. The same rule takes the hand drums of `tribal-electronic` out of its kicks.
 - The page of a song changed by a few bytes from one run to the next, because its parts were added as they finished. They are added in order now.
 - Tried `htdemucs_6s` for guitar and piano, with the permission of the owner. It put none of our piano in the piano row, so those rows are not on the page.
+- The owner saw the page of `ref-5`: "veo mucho valor en que desmenuzes 'Lo demás' tambien. la separación de voz en ref-5 es increíble". The rest is two rows now, "Línea principal" and "Acordes y fondo". Of four ways tried, following the note that is heard most was the best. Measured on 11 songs of ours with each synth rendered alone (`scripts/apart_tracks.mjs`).
+- The first measure of that split gave zero to everything, even to a plain half: the truth was at 48 kHz and the parts at 44.1. A measure needs one case with a known answer.
+
+## 2026-12-28: round 11, two sketches from a group of three songs
+
+- The owner gave three songs of one artist, with no sentence about them yet: `ref-1`, `ref-2` and `ref-5`. `study.py family` found one shared trait, and chance gives a median of three, so the numbers do not see a family. Measured on the parts of each, and judged by the session: a kick alone on every beat, the bass a sixteenth later, chords that sink at each kick, one long chord per bar, and the tune in the part without kick.
+- Two sketches: `round-11-a` (open and bright) and `round-11-b` (dark and closed).
+- In the first builds the chords sank only 1 to 4 dB at each kick, and the silences still held the reverb. The levels of each part had looked right. Now they sink 6 and 7 dB, and the silences are more than 20 dB under the drop.
+- `similar.py` called the bass of `round-11-a` "too simple to tell" against `ref-1`, and in the next build, with the same notes, "100 % alike, TOO CLOSE". So "too simple to tell" clears nothing: look at the raw match, and at the notes. It was right: three roots in a row, with the same rhythm. That descent was written again.
+- `round-11-b` had the same problem hidden: with its first bass, 100 % like `ref-1` where chance gives 69 %. Two hand-made fixes were flagged as well. Then 112 lines with the same rhythm were measured against the five songs: half of them are 74 % like `ref-1` or `ref-2`, so in this style a match of 70 % is what any line gives. The one that passed with the most room goes under the same chords by B flat, D flat, G flat, A flat. The horn and the chords did not change.
+- The owner, on an earlier build of both: "De noche definitivamente tiene mejor taste" (`round-11-b`).
