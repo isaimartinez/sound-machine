@@ -6,7 +6,6 @@ const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].
 const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Lo demás" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
-const TALL = 2.5; // a row with several notes at once takes this many rows
 const GROUP = 30, STEP = 0.02, CHORDS = 20;
 const taken = () => song.type === "apart"; // a finished song that sm apart took apart: its marks are estimates
 const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of a row: a finger needs more
@@ -227,12 +226,12 @@ function fit(canvas, height) {
 }
 function layout() {
   const groups = new Set(tracks.map((track) => track.group)).size;
-  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - rowsAt() - groups * GROUP - 90) / tracks.reduce((sum, { tall }) => sum + (tall ? TALL : 1), 0))));
+  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - rowsAt() - groups * GROUP - 90) / tracks.reduce((sum, { tall }) => sum + (tall ?? 1), 0))));
   let y = rowsAt();
   for (const [i, track] of tracks.entries()) {
     if (track.group !== tracks[i - 1]?.group) y += GROUP;
     track.y = y;
-    track.h = track.tall ? row * TALL : row;
+    track.h = row * (track.tall ?? 1); // some rows are as tall as several
     track.line.style.height = `${track.h}px`;
     y += track.h;
   }
@@ -312,10 +311,10 @@ function drawView() {
       if (hit.t + hit.d < from || hit.t >= from + width()) continue;
       const left = x(hit.t), mark = struck(track)
         ? { h: 4 + hit.force * (row - 8), wide: Math.max(2, Math.min(5, barWide / 40)) }
-        : { h: Math.max(3, Math.min(5, row / 6)), wide: Math.max(2, (hit.d / width()) * w - 1.5) };
+        : { h: Math.max(3, Math.min(5, row / 6)) * (taken() && track.group === "other" ? 0.5 + 0.8 * hit.force : 1), wide: Math.max(2, (hit.d / width()) * w - 1.5) };
       const y = struck(track) ? bottom - 2 - mark.h : track.y + 3 + (high > low ? (high - (hit.note ?? 0)) / (high - low) : 0.5) * (track.h - 7 - mark.h);
       g.fillRect(left, y, mark.wide, mark.h);
-      if (taken() && hit.note !== undefined && mark.wide > 24 && row >= 34 && !track.tall) g.fillText(noteName(hit.note), left + 1, y - track.y > 14 ? y - 3 : y + mark.h + 10);
+      if (taken() && hit.note !== undefined && mark.wide > 24 && track.h >= 34 && track.name !== "back") g.fillText(noteName(hit.note), left + 1, y - track.y > 14 ? y - 3 : y + mark.h + 10);
       marks.push({ i, track, hit, x: left, y, w: mark.wide, h: mark.h });
     }
     g.globalAlpha = 1;

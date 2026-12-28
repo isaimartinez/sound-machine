@@ -16,7 +16,7 @@ from pathlib import Path
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # the weights are on disk, or it stops: nothing is downloaded without asking
 
 import numpy as np
-from scipy.ndimage import binary_closing, maximum_filter1d, median_filter, uniform_filter1d
+from scipy.ndimage import binary_closing, maximum_filter1d, median_filter, minimum_filter1d, percentile_filter, uniform_filter1d
 from scipy.signal import butter, find_peaks, istft, resample_poly, sosfiltfilt, stft
 
 import grade, style, taste
@@ -208,29 +208,100 @@ def phrases(voice, whole):
 
 # ---- The tune
 
-def follow(size):
-    """The note of the tune in each frame, as a MIDI number, and how clear it is. A note is heard by itself and by its overtones,
-    and the line prefers to stay or to move little."""
+def even(size, seconds=4, most=12):
+    """Each passage against its own loudness, so that a soft one is heard like a loud one, also right before a loud one: of the
+    seconds before and after, the softer ones count. At most `most` times louder."""
+    loud = uniform_filter1d(size.sum(0), 5)
+    k = max(int(seconds * RATE / HOP_WIDE / 8), 3) | 1
+    before, after = (percentile_filter(loud[::8], 90, size=k, origin=side * (k // 2)) for side in (1, -1))
+    around = np.interp(np.arange(len(loud)), np.arange(len(before)) * 8, np.minimum(before, after))
+    around = np.maximum(around, uniform_filter1d(loud, int(0.5 * RATE / HOP_WIDE)))
+    return size / np.maximum(around, np.percentile(loud, 95) / most + 1e-9)
+
+
+def moving(size, seconds=1):
+    """What is over the usual level of each frequency in the second around it: notes that come and go, without the pad that stays."""
+    slow = uniform_filter1d(size, 4, axis=1)[:, ::4]
+    stays = np.repeat(median_filter(slow, (1, int(seconds * RATE / HOP_WIDE / 4) | 1)), 4, axis=1)[:, : size.shape[1]]
+    return np.maximum(size - stays, 0)
+
+
+def heard(size):
+    """How clearly each note is heard in each frame, by itself and by its overtones."""
     log = np.log1p(50 * size / (np.percentile(size.max(0), 90) + 1e-9))
     log = np.maximum(log - uniform_filter1d(log, 31, axis=0), 0)
-    heard = np.zeros((NOTE_COUNT, size.shape[1]), "float32")
+    out = np.zeros((NOTE_COUNT, size.shape[1]), "float32")
     for n in range(NOTE_COUNT):
         for k in range(1, 7):
             i = 440 * 2 ** ((n + LOWEST - 69) / 12) * k * WIDE / RATE
-            heard[n] += 0.8 ** (k - 1) * log[int(i - 0.5): int(i + 1.5) + 1].max(0)
+            out[n] += 0.8 ** (k - 1) * log[int(i - 0.5): int(i + 1.5) + 1].max(0)
+    return out
+
+
+def follow(size):
+    """The note of the tune in each frame, as a MIDI number, and how clear it is. The line prefers to stay or to move little."""
+    size = even(size)
+    clear = heard(size) + 0.25 * heard(moving(size))
     notes = np.arange(NOTE_COUNT)
-    cost = np.minimum(np.abs(notes[:, None] - notes), 6) * 0.1 * heard.max(0).mean()
-    score, back = heard[:, 0].copy(), np.zeros(heard.shape, int)
-    for i in range(1, heard.shape[1]):
+    cost = np.minimum(np.abs(notes[:, None] - notes), 6) * 0.1 * clear.max(0).mean()
+    score, back = clear[:, 0].copy(), np.zeros(clear.shape, int)
+    for i in range(1, clear.shape[1]):
         ways = score - cost
         back[:, i] = ways.argmax(1)
-        score = ways.max(1) + heard[:, i]
-    line = np.zeros(heard.shape[1], int)
+        score = ways.max(1) + clear[:, i]
+    line = np.zeros(clear.shape[1], int)
     line[-1] = score.argmax()
     for i in range(len(line) - 1, 0, -1):
         line[i - 1] = back[line[i], i]
-    clear = heard[line, np.arange(len(line))]
+    clear = clear[line, np.arange(len(line))]
     return line + LOWEST, clear / (np.percentile(clear, 80) + 1e-9)
+
+
+def own(size, line, overtones=8):
+    """The energy of the note of the line and its overtones, in each frame."""
+    at, out = np.arange(len(line)), np.zeros(len(line))
+    for k in range(1, overtones + 1):
+        i = np.clip((440 * 2 ** ((line - 69) / 12) * k * WIDE / RATE).round().astype(int), 1, len(size) - 2)
+        out += size[i - 1, at] ** 2 + size[i, at] ** 2 + size[i + 1, at] ** 2
+    return out
+
+
+def comb(pitch, note):
+    """The place of a note and its overtones in the spectrum."""
+    out = np.zeros(len(pitch))
+    for k in range(1, 25):
+        if 440 * 2 ** ((note - 69) / 12) * k < 16000:
+            out = np.maximum(out, np.exp(-0.5 * ((pitch - note - 12 * np.log2(k)) / 0.4) ** 2))
+    return out
+
+
+PITCH = 69 + 12 * np.log2(np.maximum(np.fft.rfftfreq(WIDE, 1 / RATE), 20) / 440)
+
+
+def tails(loud, fall=6, seconds=2):
+    """Where nothing new sounds: the level only goes down, and it is `fall` dB or more under what sounded in the seconds before."""
+    db = 10 * np.log10(uniform_filter1d(loud, 5) + 1e-12)
+    k, near = int(seconds * RATE / HOP_WIDE), int(0.35 * RATE / HOP_WIDE)
+    before = maximum_filter1d(db, k, origin=(k - 1) // 2)
+    risen = maximum_filter1d(db - minimum_filter1d(db, near, origin=(near - 1) // 2), 2 * near + 1)
+    return (before - db > fall) & (risen < 3)
+
+
+def strokes(level, a, b, dip=4):
+    """Where the same note is played again: its level has gone down `dip` dB or more and comes back as much."""
+    db, cuts = 10 * np.log10(uniform_filter1d(level, 3)[a:b] + 1e-12), [a]
+    top = low = db[0] if b > a else 0
+    where = 0
+    for i, v in enumerate(db):
+        if v < low:
+            low, where = v, i
+        if top - low >= dip and v - low >= dip and where - (cuts[-1] - a) >= 4 and b - a - where >= 4:
+            cuts.append(a + where)
+            top = low = v
+        top = max(top, v)
+        if v == top:
+            low = v
+    return list(zip(cuts, cuts[1:] + [b]))
 
 
 def split_tune(x):
@@ -238,24 +309,53 @@ def split_tune(x):
     _, _, z = stft(x, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary="zeros")
     size = np.abs(z).astype("float32")
     line, clear = follow(size)
-    sounds = uniform_filter1d(size.sum(0), 5)
-    on = (clear > 0.35) & (sounds > np.percentile(sounds, 95) / 20)
-    pitch = 69 + 12 * np.log2(np.maximum(np.fft.rfftfreq(WIDE, 1 / RATE), 20) / 440)
+    sounds, level = uniform_filter1d(size.sum(0), 5), own(size, line)
+    share = uniform_filter1d(level / ((size[8:700] ** 2).sum(0) + 1e-12), 9)  # of what sounds, how much is the line
+    on = (clear > 0.35) & (share > 0.2) & (even(size).sum(0) > 0.05) & (sounds > np.percentile(sounds, 95) / 100) & ~tails((size ** 2).sum(0))
+    whole = [part for a, b in style.runs(on) for part in np.split(np.arange(a, b), np.flatnonzero(np.diff(line[a:b])) + 1)]
+    sure = np.zeros(len(on))
+    for part in whole:
+        sure[part] = clear[part].max() >= 0.7
+    near = maximum_filter1d(sure, 2 * int(0.3 * RATE / HOP_WIDE) + 1)
+    for part in whole:  # a doubtful note stays beside a clear one. Alone, it is what is left of a chord that dies away
+        on[part] = near[part].any() and (clear[part].max() >= 0.6 or (share[part].max() >= 0.5 and clear[part].max() >= 0.42))
     mask = np.zeros(size.shape, "float32")
     for note in np.unique(line):
-        comb = np.zeros(len(pitch))
-        for k in range(1, 25):
-            if 440 * 2 ** ((note - 69) / 12) * k < 16000:
-                comb = np.maximum(comb, np.exp(-0.5 * ((pitch - note - 12 * np.log2(k)) / 0.4) ** 2))
-        mask[:, (line == note) & on] = comb[:, None]
+        mask[:, (line == note) & on] = comb(PITCH, note)[:, None]
     _, y = istft(z * mask, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary=True)
     tune = np.pad(y, (0, max(len(x) - len(y), 0)))[: len(x)].astype("float32")
-    step, notes, top = HOP_WIDE / RATE, [], np.percentile(sounds, 98) + 1e-9
+    step, notes, top = HOP_WIDE / RATE, [], np.sqrt(np.percentile(level[on], 95)) + 1e-9 if on.any() else 1
     for a, b in style.runs(on):
         for part in np.split(np.arange(a, b), np.flatnonzero(np.diff(line[a:b])) + 1):
-            if len(part) >= 4:  # 0.09 s: less is a slide
-                notes.append({"t": round(float(part[0] * step), 3), "d": round(float(len(part) * step), 3), "note": int(line[part[0]]), "force": round(float(min(sounds[part].max() / top, 1)), 2)})
+            for i, j in strokes(level, part[0], part[-1] + 1):
+                if j - i >= 4:  # 0.09 s: less is a slide
+                    notes.append({"t": round(float(i * step), 3), "d": round(float((j - i) * step), 3), "note": int(line[i]), "force": round(float(min(np.sqrt(level[i:j].mean()) / top, 1)), 2)})
     return tune, x - tune, notes
+
+
+def split_back(rest, notes, line):
+    """The chords, the background, and what the tune still gets: together they are `rest`. What stands out of the frequencies around
+    it goes to the notes, and what is spread, to the background: air, noise, the tail of a reverb. Where only the tune plays, what
+    stands out is its shine."""
+    _, _, z = stft(rest, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary="zeros")
+    size, mask = np.abs(z).astype("float32"), np.zeros(z.shape, "float32")
+    spread = np.repeat(uniform_filter1d(median_filter(size[:, ::4], (25, 1)), 2, axis=1), 4, axis=1)[:, : size.shape[1]]
+    spread = np.minimum(2 * spread / (size + 1e-9), 1) ** 2
+    plays, alone = np.zeros(size.shape[1], "float32"), np.zeros(size.shape[1], "float32")
+    frames = lambda h: slice(int(h["t"] * RATE / HOP_WIDE), int((h["t"] + h["d"]) * RATE / HOP_WIDE) + 1)
+    for h in notes:
+        mask[:, frames(h)] = np.maximum(mask[:, frames(h)], comb(PITCH, h["note"])[:, None])
+        plays[frames(h)] = 1
+    for h in line:
+        alone[frames(h)] = 1
+    alone = uniform_filter1d(alone * (1 - plays), 3)
+    mask = np.maximum(uniform_filter1d(mask, 3, axis=1), (1 - spread) * uniform_filter1d(plays, 3))
+    parts = []
+    for m in (mask, (1 - np.maximum(mask, spread)) * alone):
+        _, y = istft(z * m, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary=True)
+        parts.append(np.pad(y, (0, max(len(rest) - len(y), 0)))[: len(rest)].astype("float32"))
+    chords, shine = parts
+    return chords, rest - chords - shine, shine
 
 
 # ---- The notes of everything that is neither drums, bass nor voice
@@ -274,13 +374,15 @@ def chord_notes(x, line, least=0.42):
             if f < 7000:
                 sounds[:, n] += np.exp(-0.5 * ((hz - f) / max(hz[1] - hz[0], 0.006 * f)) ** 2) / k / np.sqrt(1 + (f / 2500) ** 4)
         sounds[:, n] /= sounds[:, n].sum()
+    whole = size.sum(0)
+    size = even(size)
     flat = size ** 0.8  # the loud ones do not hide the soft ones
     plays = np.full((CHORD_COUNT, size.shape[1]), flat.sum(0).mean() / CHORD_COUNT, "float32")
     for _ in range(50):
         plays *= sounds.T @ (flat / (sounds @ plays + 1e-6))
     plays = median_filter(plays, (1, 5))
-    top, level = plays.max(0), size.sum(0)
-    on = (plays > least * np.maximum(top, 0.3 * np.percentile(top, 90))) & (level > np.percentile(level, 95) / 30)
+    top = plays.max(0)
+    on = (plays > least * np.maximum(top, 0.3 * np.percentile(top, 90))) & (whole > np.percentile(whole, 95) / 100) & ~tails(whole ** 2)
     on |= binary_closing(on, np.ones((1, 7)))  # a kick that ducks the chord does not end it
     step, loudest, out = HOP_WIDE / RATE, np.percentile(plays[on], 95) if on.any() else 1, []
     for n in range(CHORD_COUNT):
@@ -451,9 +553,12 @@ def take(audio, stems):
         {"name": "vocals", "group": "voice", "kind": "separated", "audio": mono["vocals"], "hits": phrases(mono["vocals"], audio.mean(0)) if share(mono["vocals"]) > EMPTY else []},
     ]
     if share(mono["other"]) > EMPTY:
-        tune, back, notes = split_tune(mono["other"])
-        rows += [{"name": "tune", "group": "other", "kind": "split", "audio": tune, "hits": notes},
-                 {"name": "back", "group": "other", "kind": "split", "audio": back, "hits": chord_notes(mono["other"], notes)}]
+        tune, rest, notes = split_tune(mono["other"])
+        played = chord_notes(mono["other"], notes)
+        back, air, shine = split_back(rest, played, notes)
+        rows += [{"name": "tune", "group": "other", "kind": "split", "audio": tune + shine, "hits": notes},
+                 {"name": "back", "group": "other", "kind": "split", "audio": back, "hits": played},
+                 {"name": "air", "group": "other", "kind": "split", "audio": air, "hits": []}]
     else:
         rows.append({"name": "other", "group": "other", "kind": "separated", "audio": mono["other"], "hits": []})
     rows = [row for row in rows if row["name"] != "low" or row["hits"]]

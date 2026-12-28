@@ -18,7 +18,8 @@ from taste import NOTES, RATE
 
 TRUTH = taste.ROOT / "out" / "apart-truth"
 TUNES = set("lead toll choked harp harpDrop reed theme solo body edge climb above hum thumb pull arp riff muffled glide bowed voice marimba answer alone roller piano octave horn double".split())  # the tracks of our songs that carry a tune
-OWN = {"tune": "tune", "back": "back", "kick": "kick", "snare": "snare", "hats": "hats", "percussion": "percussion", "bass": "bass", "other": "melody", "vocals": "voice"}
+NOISE = set("breath wind riser lift dust pressure noise".split())  # and those that are only noise
+OWN = {"tune": "tune", "back": "back", "air": "air", "kick": "kick", "snare": "snare", "hats": "hats", "percussion": "percussion", "bass": "bass", "other": "melody", "vocals": "voice"}
 
 
 def true_parts(folder):
@@ -172,9 +173,11 @@ def with_and_without(name, start, sung, model, under=4):
 def split_of_the_rest(folder, rows, found, events):
     """The tune against everything else that the model calls "other": the audio, and the note that the page writes."""
     alone = {f.stem: taste.load(f).mean(0) for f in sorted((folder / "tracks").glob("*.wav"))}
-    truth = {"tune": sum(x for k, x in alone.items() if k in TUNES), "back": sum(x for k, x in alone.items() if k not in TUNES)}
-    got = shares({k: rows[k] for k in truth}, truth)
-    half = shares({"tune": rows["tune"] + rows["back"]}, truth)["tune"]
+    truth = {"tune": sum(x for k, x in alone.items() if k in TUNES), "back": sum(x for k, x in alone.items() if k not in TUNES | NOISE)}
+    if NOISE & set(alone):
+        truth["air"] = sum(alone[k] for k in NOISE & set(alone))
+    got = shares({k: rows[k] for k in ("tune", "back", "air")}, {k: v for k, v in truth.items() if not isinstance(v, int)})
+    half = shares({k: rows["tune"] + rows["back"] + rows["air"] for k in ("tune", "back", "air")}, {k: v for k, v in truth.items() if not isinstance(v, int)})
     n = int(found["seconds"] * 100) + 1
     want, wrote = [set() for _ in range(n)], np.full(n, -1)
     for e in events:
@@ -184,7 +187,7 @@ def split_of_the_rest(folder, rows, found, events):
     for h in next(r["hits"] for r in found["rows"] if r["name"] == "tune"):
         wrote[int(h["t"] * 100): int((h["t"] + h["d"]) * 100)] = h["note"]
     both = [i for i in range(n) if want[i] and wrote[i] >= 0]
-    return {"audio": got, "before": half["right"], "sounds": sum(map(bool, want)) / n, "written": len(both) / max(sum(map(bool, want)), 1),
+    return {"audio": got, "before": {k: v["right"] for k, v in half.items()}, "sounds": sum(map(bool, want)) / n, "written": len(both) / max(sum(map(bool, want)), 1),
             "right": sum(wrote[i] % 12 in {w % 12 for w in want[i]} for i in both) / max(len(both), 1), "octave": sum(wrote[i] in want[i] for i in both) / max(len(both), 1),
             "without": sum(wrote[i] >= 0 for i in range(n) if not want[i]) / max(sum(not w for w in want), 1)}
 
@@ -211,7 +214,7 @@ def one(name):
     rows = {r["name"]: r["audio"] for r in found["rows"] if r["share_db"] > -90}
     tune = split_of_the_rest(folder, rows, found, true["events"]) if "tune" in rows and any(f.stem in TUNES for f in (folder / "tracks").glob("*.wav")) else None
     if "tune" in rows:
-        rows["other"] = rows.pop("tune") + rows.pop("back")
+        rows["other"] = rows.pop("tune") + rows.pop("back") + rows.pop("air")
     if "low" in rows:  # in the truth, any drum that is not a kick, a snare or a cymbal is percussion
         rows["percussion"] = rows["percussion"] + rows.pop("low")
     hits = {"low": []} | {r["name"]: r["hits"] for r in found["rows"]}
@@ -259,11 +262,12 @@ def show(results):
               f"{b['found']}, {b['right_note']}, {b['right_octave']} of {b['true']} +{b['extra']} | " + (f"{c['right']}, {c['right_root']} of {c['true']}" if c else "–") + f" | {h['key']}{'' if h['sure'] else '?'} |")
 
     if any(r["tune"] for r in results):
-        print("\n| Song | there is a tune | before the split | Línea principal | Acordes y fondo | a note is written | right note | right octave | written with no tune |\n|" + " --- |" * 9)
+        print("\n| Song | there is a tune | before the split: tune, chords, noise | Línea principal | Acordes | Fondo | a note is written | right note | right octave | written with no tune |\n|" + " --- |" * 10)
     for r in results:
         if t := r["tune"]:
             pair = lambda k: f"{pc(t['audio'][k]['right'])}, {pc(t['audio'][k]['caught'])}"
-            print(f"| {r['name']} | {pc(t['sounds'])} | {pc(t['before'])} | {pair('tune')} | {pair('back')} | {pc(t['written'])} | {pc(t['right'])} | {pc(t['octave'])} | {pc(t['without'])} |")
+            before = ", ".join(pc(t["before"][k]) for k in ("tune", "back", "air"))
+            print(f"| {r['name']} | {pc(t['sounds'])} | {before} | {pair('tune')} | {pair('back')} | {pair('air')} | {pc(t['written'])} | {pc(t['right'])} | {pc(t['octave'])} | {pc(t['without'])} |")
 
     print("\n| Song | written notes that are right | true notes that are written | right by chance |\n|" + " --- |" * 4)
     for r in results:

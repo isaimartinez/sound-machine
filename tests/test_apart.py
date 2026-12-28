@@ -134,6 +134,43 @@ class Tune(unittest.TestCase):
         self.assertGreater(alike(rest, back), 0.6)
 
 
+class Rest(unittest.TestCase):
+    tone = staticmethod(lambda note, seconds: sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * np.arange(int(seconds * RATE)) / RATE) / k for k in range(1, 9)))
+
+    def quick(self, times):
+        fade = np.exp(-np.arange(int(0.25 * RATE)) / RATE / 0.12)
+        return np.concatenate([self.tone(n, 0.25) * fade for n in [74, 79, 82, 79] * times])
+
+    def test_a_soft_passage_gets_the_notes_that_it_gets_when_it_is_loud(self):
+        x = np.concatenate([self.quick(8) * 0.02, self.quick(8) * 0.2]).astype("float32")
+        notes = [n["note"] for n in apart.split_tune(x)[2]]
+        self.assertGreater(sum(n in (74, 79, 82) for n in notes[:30]), 27)
+        self.assertGreater(len([n for n in apart.split_tune(x)[2] if n["t"] < 8]), 27)
+
+    def test_a_note_that_is_played_again_and_again_is_not_one_long_note(self):
+        x = self.tone(68, 8) * (0.2 + 0.15 * np.sin(2 * np.pi * np.arange(8 * RATE) / RATE))
+        notes = apart.split_tune(x.astype("float32"))[2]
+        self.assertEqual({n["note"] for n in notes}, {68})
+        self.assertGreaterEqual(len(notes), 7)
+
+    def test_the_tail_of_a_chord_is_no_tune(self):
+        t = np.arange(6 * RATE) / RATE
+        noise = np.random.default_rng(1).normal(size=len(t)) * 0.3
+        x = np.concatenate([self.quick(4) * 0.3, (sum(self.tone(n, 6) for n in (56, 59, 63)) * 0.05 + noise * 0.3) * np.exp(-t / 0.8)]).astype("float32")
+        self.assertEqual([n for n in apart.split_tune(x)[2] if n["t"] > 6], [])
+
+    def test_the_rows_of_the_rest_add_up_to_it_and_the_noise_goes_to_the_background(self):
+        chord = sum(self.tone(n, 8) for n in (57, 60, 64)) * 0.05
+        noise = np.random.default_rng(1).normal(size=len(chord)) * 0.02
+        x = (chord + noise).astype("float32")
+        tune, rest, line = apart.split_tune(x)
+        chords, air, shine = apart.split_back(rest, apart.chord_notes(x, line), line)
+        self.assertLess(np.abs(tune + chords + air + shine - x).max(), 1e-4)
+        share = lambda row, part: float(row @ part / (part @ part))
+        self.assertGreater(share(tune + chords + shine, chord), 0.9)
+        self.assertGreater(share(air, noise), 0.6)
+
+
 class ChordNotes(unittest.TestCase):
     def test_the_notes_of_a_chord_and_of_an_arpeggio_are_written_with_their_lengths(self):
         tone = lambda note, seconds: sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * np.arange(int(seconds * RATE)) / RATE) / k for k in range(1, 9))

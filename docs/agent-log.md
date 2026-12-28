@@ -149,3 +149,13 @@
 - The arpeggio was in the audio of the rest, thinner under the voice. What was missing was the drawing: "Acordes y fondo" had ticks with no pitch. It has notes now, in a taller row. Measured on 13 mixes of ours, and on five with a voice on top; see [take-apart.md](take-apart.md).
 - The drums and the bass were not touched: their table came out the same.
 - Four other ideas were measured and left out: long and short notes as two sounds, a row for the rises, the voice cleaned with a second model, and filling what the voice covers from other bars.
+
+## 2026-12-28: line, chords and background
+
+- The owner, on the notes of the chords: "me gusta que acordes y fondo trae sus notas. pero me gustaría que se separara acordes de fondo. ya casi lo tenemos". And four places where the line was wrong: the arpeggio of `ref-5` before the drop, "unas tipo trompetas con degradado" in its first light part, "un tarareo con 'voz pianezca'" in `ref-1` that was drawn as an even G#4, and an arrangement at its bars 10 and 11 that "no es linea principal si no parte del fondo".
+- Three causes. Everything was measured against the loudest part of the song, so soft passages had no notes. A pad on top of an arpeggio pulled the line. And the tail of a chord counted as a tune. See [take-apart.md](take-apart.md).
+- The hum does stay on one note. What was missing was how it swells.
+- A test with a soft passage right before a loud one failed after the first fix: the loudness was averaged over both. Now the softer side counts.
+- One measure gave zero to the line and the chords everywhere: `from scipy.ndimage import *` had replaced Python's `sum`. It was the second time that a plain zero was a mistake of the measure.
+- The page of `ref-5` went over the 20 MB that the app opens, with one row more. When it does not fit, the whole song goes at 128 kbps; the rows keep their quality.
+- "De noche" waits: "aun no hagas de noche completa. primero ajustamos".

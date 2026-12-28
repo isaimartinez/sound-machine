@@ -24,7 +24,8 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 | Bajo | **Separated** by the model | Estimated notes, with their names |
 | Voz | Separated | Where something sounds, not the words or the notes |
 | Línea principal | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
-| Acordes y fondo | What is left of the rest: chords, arpeggios, effects and leftovers of the line. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
+| Acordes | The other notes of the rest: chords and whatever else plays at once. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
+| Fondo | What no written note explains: air, noise, tails of reverb, effects, and some of the body of the chords | None |
 
 Each row says "separado", "división", or "casi nada" when it is 30 dB or more under the song. Above them, an estimated chord for each stretch, and the sections by how full they are: a computer hears that, not which one is the hook.
 With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest.
@@ -39,9 +40,10 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 4. Each drum gets one or two sounds, learnt first from the moments when it plays alone. The drums are then shared between them. The rows add up to the separated drums, sample by sample.
 5. The bass gives notes from its pitch. Tempo, bar line, key and sections come from `taste.py` ([taste.md](taste.md)), and the chords from the notes of all but the drums, half a bar at a time or longer.
 6. In what is neither drums, bass nor voice, the note that is heard most is followed, by itself and by its overtones; the line prefers to move little.
-   The row takes the sound around that note and its overtones, and the other row is what is left. The two add up to the separated part.
-7. The notes of "Acordes y fondo" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
+   Each passage counts against its own loudness. The row takes the sound around that note and its overtones.
+7. The notes of "Acordes" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
    A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. The notes that "Línea principal" already has are left out.
+8. In what the line leaves, what is around those notes or stands out of its surroundings while they sound is "Acordes", and what is spread is "Fondo". The three rows add up to the separated part.
 
 What stays on disk is the page, `apart.json`, and the four separated parts in FLAC, so that a second run does not separate again. The rows are inside the page.
 
@@ -93,51 +95,71 @@ The limits of the hits were chosen while looking at the first five songs, and th
 
 In `festival-zither-long-voice`, with two sung takes on top, the voice sounds in 37% of the time; marked in 89% of it, and in 40% of the rest.
 
-### The rest, split in two
+### The rest, split in three
 
-The owner asked for it: "veo mucho valor en que desmenuzes 'Lo demás' tambien". Measured against each synth rendered alone (`node scripts/apart_tracks.mjs scores/…`).
-"Before" is how much of the separated rest was the tune: the row has to be purer than that to be worth something. The method was chosen on the last nine songs; the first two were kept apart.
+The owner asked for it in two steps: "veo mucho valor en que desmenuzes 'Lo demás' tambien", and then, with "Acordes y fondo" as one row, "me gustaría que se separara acordes de fondo". Measured against each synth rendered alone (`node scripts/apart_tracks.mjs scores/…`).
+"Before" is how much of the separated rest was tune, chords or noise: a row has to be purer than that to be worth something. The method was chosen on these songs, and looking at `ref-1` and `ref-5`.
 
-| Song | there is a tune | before | Línea principal: right, caught | Acordes y fondo: right, caught | a note is written | right note | right octave | written with no tune |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| round-7 | 94% | 8% | 8%, 44% | 72%, 66% | 99% | 42% | 24% | 48% |
-| piano-wall-full | 89% | 31% | 24%, 43% | 50%, 70% | 98% | 86% | 82% | 79% |
-| big-room-2 | 61% | 56% | 59%, 67% | 37%, 67% | 97% | 75% | 46% | 73% |
-| drum-and-bass-2 | 64% | 66% | 75%, 80% | 31%, 77% | 100% | 94% | 86% | 71% |
-| future-bass-c-minor | 68% | 42% | 56%, 68% | 44%, 81% | 95% | 83% | 63% | 52% |
-| future-bass-b-aggressive | 41% | 30% | 44%, 66% | 50%, 76% | 92% | 88% | 85% | 54% |
-| festival-zither-long | 90% | 54% | 51%, 66% | 41%, 72% | 97% | 79% | 70% | 60% |
-| electronic-cumbia | 55% | 56% | 84%, 82% | 47%, 84% | 100% | 98% | 98% | 53% |
-| festival-edm | 65% | 37% | 57%, 76% | 50%, 69% | 100% | 84% | 56% | 69% |
-| melodic-house | 85% | 48% | 66%, 71% | 67%, 87% | 100% | 88% | 79% | 66% |
-| tribal-electronic | 28% | 65% | 50%, 45% | 9%, 70% | 94% | 60% | 52% | 75% |
+| Song | there is a tune | before: tune, chords, noise | Línea principal: right, caught | Acordes: right, caught | Fondo: right, caught | a note is written | right note | right octave | written with no tune |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| round-7 | 94% | 8%, 89%, 0% | 8%, 45% | 69%, 57% | 1%, 39% | 95% | 42% | 26% | 28% |
+| piano-wall-full | 89% | 31%, 58%, 0% | 24%, 42% | 46%, 54% | 0%, 25% | 96% | 85% | 80% | 83% |
+| big-room-2 | 61% | 56%, 30%, 0% | 58%, 64% | 34%, 59% | 0%, – | 84% | 78% | 50% | 54% |
+| drum-and-bass-2 | 64% | 66%, 14%, 0% | 75%, 81% | 33%, 62% | 0%, – | 98% | 94% | 88% | 62% |
+| future-bass-c-minor | 68% | 42%, 34%, 0% | 56%, 66% | 40%, 66% | 0%, – | 89% | 85% | 68% | 35% |
+| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 44%, 62% | 45%, 63% | 0%, – | 85% | 89% | 84% | 43% |
+| festival-zither-long | 90% | 54%, 32%, 0% | 52%, 66% | 42%, 64% | 0%, 23% | 92% | 83% | 76% | 43% |
+| electronic-cumbia | 55% | 56%, 26%, 0% | 78%, 85% | 41%, 54% | 0%, – | 100% | 98% | 98% | 42% |
+| festival-edm | 65% | 37%, 46%, 0% | 60%, 77% | 51%, 63% | 0%, – | 98% | 89% | 66% | 50% |
+| melodic-house | 85% | 48%, 45%, 0% | 68%, 72% | 68%, 77% | 1%, 46% | 98% | 91% | 82% | 38% |
+| tribal-electronic | 28% | 65%, 10%, 0% | 53%, 46% | 7%, 53% | 0%, – | 94% | 64% | 57% | 57% |
 
-- **When the tune leads, it works:** in seven of the nine songs the row is purer than what it came from, and in six of the nine the note is right 83 to 98 % of the time, without counting the octave. In `festival-zither-long` and `tribal-electronic` the row is less pure than the part it came from.
-- **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune. In `piano-wall-full` the notes are right (86 %), and the audio is less pure than before.
-- **It also writes notes where there is no tune:** in half to four fifths of that time. That is why the row is called "Línea principal" and not "Melodía".
-- **Tried and left out:** held against struck sounds (hardly better than cutting the part in half), what is in the centre against what is wide (no better than that), and what moves against what stays (a little better, and less than following the note).
+- **When the tune leads, it works:** in nine of the eleven songs the note is right 78 to 98 % of the time, without counting the octave.
+- **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune.
+- **It still writes notes where there is no tune**, in 28 to 83 % of that time. That is why the row is called "Línea principal" and not "Melodía".
+- **"Fondo" cannot be judged with these songs:** noise is less than 1 % of the rest in all of them. With a noise sweep added 9 dB under the rest of six songs, 26 % of the row was that sweep and it held 34 % of it; the remainder was the body of the chords. So it is where air, noise and tails go, and not a clean part.
+
+What changed on 2026-12-28 with the feedback on `ref-1` and `ref-5`, on the same eleven songs:
+
+| | before | now |
+| --- | --- | --- |
+| right octave of the line, average | 67% | 70% |
+| written with no tune, average | 64% | 49% |
+| a note is written while there is a tune, average | 98% | 94% |
+| notes of the line that are found, in a passage 16 dB softer | 72% | 78% |
+
+The last figure is from a trial before the last steps, with the middle half of each song made softer.
+
+- **A soft passage counts like a loud one.** Each one is measured against its own loudness. The arpeggio of `ref-5` was lost for 18 bars because the drop after it is some 15 dB louder.
+- **What comes and goes weighs a little more than what stays**, so that an arpeggio is heard through a pad.
+- **What is left of a chord that dies away is no tune.** A doubtful note stays only beside a clear one. In `ref-1`, bars 10 and 11 had a line, and it was a tail.
+- **A note that swells or is played again is cut at each stroke, and a softer note is drawn thinner.** The hum of `ref-1` is one G#4 all along, with the level going up and down 7 dB and the pitch a quarter of a tone. It looked like a flat line.
+- **It cost something:** in `electronic-cumbia` the line has 78 % of right sound and not 84 %, and in `piano-wall-full` more notes are written with no tune (83 % and not 79 %).
+
+Tried and left out: splitting by how long a sound stays, or by how much it stands out of its surroundings (chords against pads: no purer than half and half); taking away all that stays before following the line (worse in `piano-wall-full` and `round-7`); held against struck sounds, and the centre against the sides.
 
 ### The notes of the rest
 
 The owner, on `ref-2`: "siento que te falta mas resolucion en que es lo que suena en lo demas. parece que con la voz filtras el arpegio que esta detras". The row of the chords only marked when something entered. Now it has notes.
+The figures under a voice, and of long and short, were taken before the last change, which is small for these notes.
 
 Both rows of the rest against the notes of the score, every 10 ms, without the octave. The limits were chosen on these songs, all but `guardian-watch` and `festival-zither-long-voice`.
 
 | Song | written notes that are right | true notes that are written | right by chance |
 | --- | --- | --- | --- |
-| round-7 | 93% | 76% | 30% |
-| piano-wall-full | 95% | 79% | 36% |
-| big-room-2 | 58% | 83% | 20% |
-| drum-and-bass-2 | 78% | 70% | 21% |
-| future-bass-c-minor | 61% | 82% | 22% |
-| future-bass-b-aggressive | 48% | 88% | 17% |
-| festival-zither-long | 92% | 82% | 29% |
-| electronic-cumbia | 84% | 74% | 15% |
-| festival-edm | 89% | 91% | 25% |
-| melodic-house | 92% | 93% | 29% |
-| tribal-electronic | 20% | 95% | 4% |
-| festival-zither-long-voice | 91% | 81% | 29% |
-| guardian-watch | 81% | 60% | 35% |
+| round-7 | 94% | 79% | 31% |
+| piano-wall-full | 95% | 81% | 36% |
+| big-room-2 | 55% | 78% | 20% |
+| drum-and-bass-2 | 78% | 69% | 20% |
+| future-bass-c-minor | 62% | 82% | 21% |
+| future-bass-b-aggressive | 49% | 87% | 17% |
+| festival-zither-long | 91% | 82% | 29% |
+| electronic-cumbia | 80% | 66% | 15% |
+| festival-edm | 88% | 83% | 26% |
+| melodic-house | 92% | 90% | 29% |
+| tribal-electronic | 23% | 93% | 5% |
+| festival-zither-long-voice | 90% | 80% | 29% |
+| guardian-watch | 81% | 62% | 35% |
 
 - **Under a voice it holds.** With a sung take on top of five songs of ours, only while it sounds, and without the row of the line: 84 % of the written notes are right and 80 % of the true ones are written. With the octave, 80 % are right.
 - **Long or short**, which is whether it is under a third of a second, comes out right for 79 % of the right notes under a voice, and for 73 % without one.
