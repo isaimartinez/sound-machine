@@ -1,32 +1,37 @@
 // The page made by sm view: it plays, draws and copies. The arithmetic is in timeline.js, which goes before this.
-const song = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
+// It holds one song or several versions of it. `song`, `tracks` and `voices` are always those of the version that is open.
+const versions = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
 const css = getComputedStyle(document.documentElement), color = (name) => css.getPropertyValue(`--${name}`).trim();
 const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].map(color);
 const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía" };
-const SECTIONS = { intro: "Intro", build: "Subida", drop: song.type === "bed" ? "Cuerpo" : "Drop", break: "Pausa", outro: song.type === "bed" ? "Acorde final" : "Final" };
-const tracks = song.tracks.map((track) => ({ ...track, color: color(track.group) }));
-const BARS = Math.ceil(song.seconds / song.bar - 1e-4), TOP = 22, GROUP = 30, STEP = 0.02;
+const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
+const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
+const TOP = 22, GROUP = 30, STEP = 0.02;
 const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of a row: a finger needs more
-const state = switches(tracks.length);
+// A component is on or off in all the versions at once, so the switches are for every component of any of them.
+const idOf = ({ group, name }) => `${group}/${name}`, ids = [...new Set(versions.flatMap(({ tracks }) => tracks.map(idOf)))];
+for (const version of versions) version.tracks = version.tracks.map((track) => ({ ...track, id: ids.indexOf(idOf(track)), color: color(track.group) }));
+const state = switches(ids.length);
+let song = versions[0], tracks = song.tracks;
 
 // ---- Sound. Everything is started on one clock, the one of the AudioContext.
-const FADE = 0.003, AHEAD = 2.5; // seconds: the crossfade between passes, and how early the next one is sent
+const FADE = 0.003, AHEAD = 2.5, SOON = 0.06; // seconds: the crossfade between passes, how early the next one is sent, and how soon a jump sounds
 let ctx, output, voices = [], sources = [], passes = [], playing = false, resting = 0, loop = null, jumping = null;
 
 function buildSound() {
   ctx = new AudioContext();
   output = ctx.createGain();
   output.connect(ctx.destination);
-  for (const voice of voices) {
+  for (const voice of versions.flatMap((version) => version.voices)) {
     voice.gate = ctx.createGain();
     voice.gate.connect(output);
   }
   route(true);
 }
-const apart = () => state.on.includes(false);
-const heard = (track) => state.on[tracks.indexOf(track)];
+const heard = (track) => state.on[track.id];
+const apart = () => !tracks.every(heard);
 /** With everything on, the finished mix sounds and the components are closed. With any component off, the opposite. */
-const gainOf = ({ track }) => (track ? (apart() && heard(track) ? track.gain : 0) : apart() ? 0 : 1);
+const gainOf = ({ track }) => song.volume * (track ? (apart() && heard(track) ? track.gain : 0) : apart() ? 0 : 1);
 function route(now) {
   if (ctx) for (const voice of voices) now ? (voice.gate.gain.value = gainOf(voice)) : voice.gate.gain.setTargetAtTime(gainOf(voice), ctx.currentTime, 0.008);
 }
@@ -56,8 +61,7 @@ function silence(at) {
   }
 }
 /** Starts from a second of the song, or goes on from where it will be. What was already sent stops at that moment. */
-function restart(from) {
-  const when = ctx.currentTime + 0.06;
+function restart(from, when = ctx.currentTime + SOON) {
   jumping = from === undefined ? null : { when, from };
   from ??= positionAt(passes, when);
   silence(when);
@@ -126,16 +130,16 @@ function setLoop(kind) {
 
 // ---- Rows
 let chosen = 0, first = 0, row = 24, marks = [], picked = null;
-const count = () => +$("zoom").value || BARS;
+const bars = () => Math.ceil(song.seconds / song.bar - 1e-4), count = () => +$("zoom").value || bars();
 const controls = []; // a switch and a Solo button for each group and each row
-/** `key` is a number for a row and the name for a group. */
+/** `key` is the id of a component for a row and the name for a group. A group is also the components that only other versions have. */
 function controlsFor(key, label, color) {
-  const inside = typeof key === "number" ? (i) => i === key : (i) => tracks[i].group === key;
+  const inside = typeof key === "number" ? (id) => id === key : (id) => ids[id].startsWith(`${key}/`), seen = (id) => tracks.some((track) => track.id === id);
   const make = (className, title, act) => {
     const button = Object.assign(document.createElement("button"), { className, title, ariaLabel: `${title}: ${label}` });
     button.onclick = () => {
-      if (typeof key === "number") choose(key);
-      act === "flip" ? state.flip(inside) : state.solo(key, inside);
+      if (typeof key === "number") choose(tracks.findIndex(({ id }) => id === key));
+      act === "flip" ? state.flip(inside, seen) : state.solo(key, inside);
       switched();
     };
     return button;
@@ -148,48 +152,52 @@ function controlsFor(key, label, color) {
   controls.push({ key, inside, flip, solo });
   return [solo, flip];
 }
-for (const [i, track] of tracks.entries()) {
-  const nameOf = (text) => Object.assign(document.createElement("span"), { className: "name", textContent: text });
-  if (track.group !== tracks[i - 1]?.group) {
-    const head = document.createElement("div"), name = nameOf(GROUPS[track.group]);
-    head.className = "group";
-    name.style.color = track.color;
-    head.append(name, ...controlsFor(track.group, GROUPS[track.group], track.color));
-    $("names").append(head);
+function makeRows() {
+  controls.length = 0;
+  $("names").replaceChildren($("names").firstElementChild);
+  for (const [i, track] of tracks.entries()) {
+    const nameOf = (text) => Object.assign(document.createElement("span"), { className: "name", textContent: text });
+    if (track.group !== tracks[i - 1]?.group) {
+      const head = document.createElement("div"), name = nameOf(GROUPS[track.group]);
+      head.className = "group";
+      name.style.color = track.color;
+      head.append(name, ...controlsFor(track.group, GROUPS[track.group], track.color));
+      $("names").append(head);
+    }
+    const line = document.createElement("div"), meter = document.createElement("span"), name = nameOf(track.label);
+    line.className = "row";
+    meter.className = "meter";
+    meter.append(document.createElement("i"));
+    meter.firstChild.style.background = track.color;
+    if (ownName(track)) name.append(Object.assign(document.createElement("small"), { textContent: track.name }));
+    name.title = `${track.name}: ${track.sounds.join(", ")}`;
+    Object.assign(track, { line, meter: meter.firstChild });
+    track.odd = new Set(track.group === "drums" ? oddBars(track.hits, song.bar, song.sections) : []);
+    line.append(meter, name, ...controlsFor(track.id, `${track.label} (${track.name})`, track.color));
+    line.onclick = () => choose(i);
+    $("names").append(line);
   }
-  const line = document.createElement("div"), meter = document.createElement("span"), name = nameOf(track.label);
-  line.className = "row";
-  meter.className = "meter";
-  meter.append(document.createElement("i"));
-  meter.firstChild.style.background = track.color;
-  if (ownName(track)) name.append(Object.assign(document.createElement("small"), { textContent: track.name }));
-  name.title = `${track.name}: ${track.sounds.join(", ")}`;
-  Object.assign(track, { line, meter: meter.firstChild });
-  track.odd = new Set(track.group === "drums" ? oddBars(track.hits, song.bar, song.sections) : []);
-  line.append(meter, name, ...controlsFor(i, `${track.label} (${track.name})`, track.color));
-  line.onclick = () => choose(i);
-  $("names").append(line);
 }
 function choose(i) {
   chosen = Math.max(0, Math.min(tracks.length - 1, i));
   tracks.forEach((track, k) => track.line.classList.toggle("chosen", k === chosen));
 }
-/** Presses the switch ("flip") or the Solo button ("solo") of a row or a group, if the song has it. */
-const press = (key, which) => controls.find((control) => control.key === key)?.[which].click();
+/** Presses the switch ("flip") or the Solo button ("solo") of a row, by its number, or of a group, if the song has it. */
+const press = (key, which) => controls.find((control) => control.key === (tracks[key]?.id ?? key))?.[which].click();
 function hearAll() {
   state.reset();
   switched();
 }
 function switched() {
   for (const { key, inside, flip, solo } of controls) {
-    const on = state.on.filter((_, i) => inside(i));
+    const on = tracks.filter(({ id }) => inside(id)).map(heard);
     flip.ariaChecked = on.every(Boolean) ? "true" : on.some(Boolean) ? "mixed" : "false";
     solo.ariaPressed = state.alone === key;
   }
   for (const track of tracks) track.line.classList.toggle("off", !heard(track));
   route();
   $("all").disabled = !apart();
-  $("note").textContent = apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
+  $("note").textContent = !tracks.some(heard) ? "Nada suena: aquí todo lo que tiene esta versión está apagado." : apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
   layout();
 }
 
@@ -225,22 +233,26 @@ function layout() {
 }
 function drawAll() { drawMap(); drawView(); drawOver(); }
 
-function drawMap() {
-  const [g, w] = fit($("map"), 46), x = (t) => (t / song.seconds) * w;
+/** The map of the song, or one for each version: { canvas, song }. */
+let maps = [{ canvas: $("map"), song }];
+function drawMap() { for (const map of maps) drawOneMap(map); }
+function drawOneMap({ canvas, song: { level, seconds, sections }, song: drawn }) {
+  const tall = canvas.clientHeight, now = drawn === song, [g, w] = fit(canvas, tall), x = (t) => (t / seconds) * w;
   g.fillStyle = "#252b30";
-  g.fillRect(x(start()), 0, x(width()), 46);
+  if (now) g.fillRect(x(start()), 0, x(width()), tall);
   g.fillStyle = "#6d7881";
   for (let i = 0; i < w; i += 2) {
-    const h = ((song.level[Math.floor((i / w) * song.level.length)] ?? 0) / 99) * 28;
-    g.fillRect(i, 46 - h, 1.4, h);
+    const h = ((level[Math.floor((i / w) * level.length)] ?? 0) / 99) * (tall - 18);
+    g.fillRect(i, tall - h, 1.4, h);
   }
-  for (const { name, from, to } of song.sections) {
+  for (const section of sections) {
+    const { from, to } = section, name = sectionName(section);
     g.fillStyle = STRONG;
-    g.fillRect(x(from), 0, 1, 46);
+    g.fillRect(x(from), 0, 1, tall);
     g.fillStyle = TEXT;
-    if (g.measureText(SECTIONS[name] ?? name).width + 8 < x(to - from)) g.fillText(SECTIONS[name] ?? name, x(from) + 5, 12);
+    if (g.measureText(name).width + 8 < x(to - from)) g.fillText(name, x(from) + 5, 12);
   }
-  if (loop) { g.strokeStyle = TEXT; g.strokeRect(x(loop.from) + 0.5, 0.5, Math.max(3, x(loop.to - loop.from) - 1), 45); }
+  if (loop && now) { g.strokeStyle = TEXT; g.strokeRect(x(loop.from) + 0.5, 0.5, Math.max(3, x(loop.to - loop.from) - 1), tall - 1); }
 }
 
 function drawView() {
@@ -259,10 +271,10 @@ function drawView() {
     g.fillRect(x(b * song.bar), track.y, barWide, 2);
   }
   const every = Math.ceil(26 / barWide);
-  for (let i = 0; i < n; i++) if (i % every === 0 && first + i < BARS) {
+  for (let i = 0; i < n; i++) if (i % every === 0 && first + i < bars()) {
     const b = first + i, section = song.sections.find((s) => Math.abs(s.from - b * song.bar) < 0.01), label = barWide > 70 ? `Compás ${b + 1}` : `${b + 1}`;
     g.fillStyle = section ? TEXT : DIM;
-    g.fillText(section && barWide > 110 ? `${label} · ${SECTIONS[section.name] ?? section.name}` : label, i * barWide + 5, 14);
+    g.fillText(section && barWide > 110 ? `${label} · ${sectionName(section)}` : label, i * barWide + 5, 14);
   }
   for (const s of song.sections) if (s.from >= from && s.from < from + width()) { g.fillStyle = TEXT; g.fillRect(x(s.from), 0, 2, height); }
 
@@ -304,9 +316,9 @@ function drawOver() {
   if (playing) for (const { track, hit, ...m } of marks) if (heard(track) && t >= hit.t && t < hit.t + Math.max(hit.d, 0.09)) g.fillRect(m.x - 1, m.y - 1, m.w + 2, m.h + 2);
   if (picked) for (const m of marks) if (m.hit === picked) { g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(m.x - 4, m.track.y + 1, Math.max(m.w, 3) + 8, row - 3); }
   if (x >= 0 && x <= w) g.fillRect(x - 1, 0, 2, height);
-  $("map").style.background = `linear-gradient(#fff,#fff) ${(t / song.seconds) * ($("map").clientWidth - 2)}px 0/2px 100% no-repeat`;
+  for (const { canvas, song: drawn } of maps) canvas.style.background = drawn === song ? `linear-gradient(#fff,#fff) ${(t / song.seconds) * (canvas.clientWidth - 2)}px 0/2px 100% no-repeat` : "";
   for (const track of tracks) track.meter.style.transform = `scaleX(${playing && heard(track) ? (track.level[Math.floor(t / STEP)] ?? 0) / 99 : 0})`;
-  $("time").replaceChildren(Object.assign(document.createElement("b"), { textContent: clock(t) }), `${placeText(Math.floor((t / song.bar) * 16 + 1e-3) / 16 * song.bar, song.bar)} · ${SECTIONS[sectionAt(t).name] ?? sectionAt(t).name}`);
+  $("time").replaceChildren(Object.assign(document.createElement("b"), { textContent: clock(t) }), `${placeText(Math.floor((t / song.bar) * 16 + 1e-3) / 16 * song.bar, song.bar)} · ${sectionName(sectionAt(t))}`);
 }
 function frame() {
   if (!playing) return;
@@ -362,6 +374,49 @@ $("stage").onmousemove = (event) => {
   $("stage").style.cursor = mark ? "copy" : "pointer";
 };
 $("map").onclick = (event) => jump((event.offsetX / $("map").clientWidth) * song.seconds);
+
+// ---- Versions
+/** Opens another version at the same bar, sounding or not. What is off, alone or repeated stays so. */
+function change(next) {
+  if (next === song) return;
+  const when = ctx ? ctx.currentTime + SOON : 0; // read once: the clock can move on while this runs
+  const bar = (playing ? positionAt(passes, when) : resting) / song.bar, name = tracks[chosen] && idOf(tracks[chosen]);
+  show(next);
+  const t = Math.min(song.seconds - 0.05, bar * song.bar);
+  if (loop) loop = { ...boundsOf(loop.kind, t), kind: loop.kind };
+  choose(tracks.findIndex((track) => idOf(track) === name));
+  if (ctx) route(true); // before anything of this version sounds
+  if (playing) restart(t, when);
+  else resting = t;
+  first = Math.min(first, Math.floor((bars() - 1) / count()) * count());
+  follow(t);
+  switched();
+}
+function show(next) {
+  ({ tracks, voices = [] } = song = next);
+  picked = null;
+  makeRows();
+  for (const { line, song: own } of maps) if (line) {
+    line.classList.toggle("now", own === song);
+    line.firstChild.ariaPressed = own === song;
+  }
+  $("more").textContent = song.silent.length ? `No suenan en esta versión: ${song.silent.join(", ")}.` : "";
+}
+if (versions.length > 1) {
+  $("map").hidden = true;
+  $("change").hidden = false;
+  $("hint").append(" · V versión");
+  maps = versions.map((version, i) => {
+    const line = document.createElement("div"), button = Object.assign(document.createElement("button"), { textContent: `${i + 1}. ${version.label}`, title: version.label });
+    const canvas = Object.assign(document.createElement("canvas"), { role: "img", ariaLabel: `Toda la versión ${version.label}. Un clic la abre; si ya está abierta, salta a ese punto.` });
+    line.className = "version";
+    button.onclick = () => change(version);
+    canvas.onclick = (event) => (version === song ? jump((event.offsetX / canvas.clientWidth) * song.seconds) : change(version));
+    line.append(button, canvas);
+    $("versions").append(line);
+    return { canvas, song: version, line };
+  });
+}
 $("play").onclick = toggle;
 $("all").onclick = hearAll;
 $("loopBar").onclick = () => setLoop("bar");
@@ -374,6 +429,7 @@ const KEYS = {
   ArrowDown: () => choose(chosen + 1), ArrowUp: () => choose(chosen - 1),
   KeyS: () => press(chosen, "solo"), KeyM: () => press(chosen, "flip"),
   Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press("melody", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyC: copyMoment,
+  KeyV: () => change(versions[(versions.indexOf(song) + 1) % versions.length]),
 };
 addEventListener("keydown", (event) => {
   if (event.target.tagName === "SELECT" || event.metaKey || event.ctrlKey || event.altKey || !KEYS[event.code]) return;
@@ -396,17 +452,19 @@ async function decode(text) {
   return { buffer, zero: mark / 48000 + song.lead };
 }
 async function load() {
-  const files = [...document.querySelectorAll(".audio")];
+  const files = [...document.querySelectorAll(".audio")], sounds = [];
   for (const [i, file] of files.entries()) {
     $("note").textContent = `Cargando ${i + 1} de ${files.length}…`;
-    const track = tracks[i - 1]; // the first one is the mix
-    voices.push({ ...(await decode(file.textContent)), track, regions: track ? track.regions : song.regions });
+    sounds.push(await decode(file.textContent));
     file.remove();
   }
+  // The first audio of a version is its mix, and the rest are its components. Versions share the ones that are the same.
+  for (const version of versions) version.voices = version.audio.map((n, i) => ({ ...sounds[n], track: version.tracks[i - 1], regions: (version.tracks[i - 1] ?? version).regions }));
+  voices = song.voices;
   $("play").disabled = false;
   switched();
 }
-if (song.silent.length) $("more").textContent = `No suenan en esta versión: ${song.silent.join(", ")}.`;
+show(song);
 choose(0);
 layout();
 load().catch((error) => { $("note").textContent = `No se pudo cargar el audio: ${error.message}`; });

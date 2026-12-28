@@ -14,7 +14,7 @@
 | Round 9 | Three drops for that song: the chords, the bass or the drums move (`scores/practice/round-9-*.js`). "podemos mezclar acordes con bajo suena cabron!" |
 | Round 10 | The full song, version 2, with both, and the running bass coming in from before. Waiting for the owner. Its score goes to `0xisai`. |
 
-**Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner uses it to listen to every song (2026-12-28).
+**Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner uses it to listen to every song (2026-12-28). It also takes several versions of a song and changes between them while they play (2026-12-28).
 
 **Sound effects: the `sfx` type and two packs.** Built (2026-12-27). See [sfx.md](sfx.md). `sm render` and `sm check` cover them; `sm new` does not.
 

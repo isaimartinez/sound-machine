@@ -110,3 +110,4 @@
 - Its page, 22 MB, did not open in the file pane of the app ("Preview isn't available"). Served on 127.0.0.1 it does.
 - Round 9: the drop of round 8 measured the same in every sixteenth of the bar, which fits "le falta movimiento". Three drops that move in one thing each, beside the old one, on one page that changes between them at the same instant.
 - Round 10: the chords and the running bass in the full song. The owner asked for the viewer to compare versions, as the page of round 9 does.
+- `sm view` with several scores, as the owner asked. The first build lost 5 ms in some changes: the audio clock was read twice, and it moves on while the page works.

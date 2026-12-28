@@ -1,7 +1,7 @@
 // The page of sm view: what it draws, against beats.json and against the sound.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, describe as group, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ import { buildBeats } from "../src/beats.mjs";
 import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
-import { dataOf, misplaced, pack, songData, viewScore } from "../src/view.mjs";
+import { dataOf, misplaced, pack, songData, versionOf, viewScore } from "../src/view.mjs";
 import { clock, describe, oddBars, placeOf, positionAt, switches } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -30,7 +30,7 @@ group("against beats.json", { concurrency: true }, () => {
   test("a finished page has the kicks and snares of the exported beats.json, and moving or losing one is noticed", async () => {
     const score = at("fixtures/alternating-hats.js"), target = join(folder, "hats.html"), out = join(folder, "hats");
     await Promise.all([viewScore(score, target), exportScore(score, out)]);
-    const song = dataOf(await readFile(target, "utf8")), beats = JSON.parse(await readFile(join(out, "beats.json"), "utf8"));
+    const [song] = dataOf(await readFile(target, "utf8")), beats = JSON.parse(await readFile(join(out, "beats.json"), "utf8"));
     assert.ok(beats.hits.kick.length > 10 && beats.hits.snare.length > 10);
     assert.deepEqual(misplaced(song, beats), []);
 
@@ -67,6 +67,39 @@ group("against beats.json", { concurrency: true }, () => {
     assert.deepEqual(song.silent, ["bowed"]);
     assert.equal(song.tracks.find(({ name }) => name === "reply").label, "Marimba"); // not "Rims", which its name contains
   });
+});
+
+test("several versions go in one page: each with its data, as loud as the quietest, and with the audio they share only once", async () => {
+  const first = at("fixtures/alternating-hats.js"), other = join(folder, "louder.js"), target = join(folder, "versions.html");
+  const source = await readFile(first, "utf8"), changed = source.replace(".lpf(1800).gain(0.25)", ".lpf(1800).gain(0.6)");
+  assert.notEqual(changed, source);
+  await writeFile(other, changed);
+  const made = await viewScore([{ file: first, label: "Before" }, { file: other, label: "After" }], target);
+  assert.deepEqual(made.versions, ["Before", "After"]);
+
+  const html = await readFile(target, "utf8"), [before, after] = dataOf(html);
+  assert.match(html, /<title>Before \/ After<\/title>/);
+  assert.deepEqual([before.label, after.label, before.name, after.name], ["Before", "After", "alternating-hats", "louder"]);
+  assert.equal(before.volume, 1);
+  assert.ok(after.volume < 0.95, `${after.volume}`);
+  // Only the mix and the pad are new in the second one.
+  const shared = before.audio.filter((n) => after.audio.includes(n)).length, pad = 1 + after.tracks.findIndex(({ name }) => name === "pad");
+  assert.equal(shared, before.tracks.length - 1);
+  assert.notEqual(before.audio[pad], after.audio[pad]);
+  assert.equal(html.match(/class="audio"/g).length, before.tracks.length + 1 + 2);
+
+  await assert.rejects(viewScore([{ file: first, label: "Same" }, { file: first, label: "Same" }], target), /Two versions are called "Same"/);
+  assert.deepEqual([versionOf("New bass=/x/a.js"), versionOf("/x/a.js")], [{ label: "New bass", file: "/x/a.js" }, { file: "/x/a.js" }]);
+});
+
+test("a group switch looks only at the components of the version that is open, and turns off those of the others too", () => {
+  const state = switches(3), bass = () => true, seen = (i) => i < 2;
+  state.solo(0, (i) => i === 0);
+  state.flip(bass, seen);
+  assert.deepEqual(state.on, [true, true, true]);
+  state.flip((i) => i === 2);
+  state.flip(bass, seen); // all that is seen is on, so it goes off
+  assert.deepEqual(state.on, [false, false, false]);
 });
 
 test("a pattern that changes every other bar is marked in its own rows and in no other", async () => {
