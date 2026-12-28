@@ -31,7 +31,7 @@ In a worktree, both are in the main checkout. Everything here runs on the CPU.
    bold (past them). Write new notes. Register new sounds with `scripts/register-sounds.mjs`, then `sm render` and `sm check`.
 6. **Compare before showing.** `scripts/study.py check out/practice/round-N-a/audio.wav --group NAME`, with `--quick` while you change things
    and whole at the end. Look at its spectrogram too: the numbers missed a filter that opened in steps. If a pushed trait is MISSING or a line is TOO CLOSE, fix it
-   and check again. Listen to who leads: compare the level of the lead with that of the chords, since a sketch can be near the reference with nobody in front. Keep the number of the FIRST attempt: it is the one that says whether we improve.
+   and check again. Listen to who leads: compare the level of the lead with that of the chords, since a sketch can be near the reference with nobody in front. Then every other part, in the drop too: play it alone in `sm view` and find it again in the mix. One that cannot be heard is raised or taken out. Keep the number of the FIRST attempt: it is the one that says whether we improve.
 7. **Show both in the viewer**, with the MP3 as well: `sm view scores/practice/round-N-a.js --out PAGE.html`, at the same loudness, never more than two, under names that do not say which
    is which, drawn at random. The page shows the title of the score, so replace the title and the name of the file inside it with the blind name before sending. A page over 30 MB does not reach the phone.
    Tell them that it is blind, and keep the key out of git and out of the conversation until they choose. Then stop and wait.

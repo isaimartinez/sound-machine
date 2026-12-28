@@ -96,3 +96,5 @@
 - The two sketches of round 1 went to the owner as pages of the live view. The title of the page said which one was which, so it is replaced by the blind name.
 - Wrote down the four rounds of `ref-5`, made in another session. Checked if the brief would have pointed at what worked: no. What decided was who leads, and that is not measured.
 - Added `study.py family`. It sees six of eight pairs made on purpose, and does not see two approved songs of ours that go in one direction.
+- The owner asked if the harp of "uno" was missing on purpose. It was not: it played, 17 to 24 dB under the rest. The parts were never measured one against another before sending. Now that is in the skill.
+- Round 6 joins the intro of one sketch with the bass and drums of the other. The bass has the same wave as in the one that they liked.
