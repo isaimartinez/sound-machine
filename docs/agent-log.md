@@ -73,3 +73,7 @@
 - The owner listened to the 8: they do not sound like what they are called. No check here measures whether a sound can be recognised.
 - Second version, still only code: three drafts of wood and three of fibre, modelled from their movement. The owner approved the six, and they are the variants of those two effects, byte for byte.
 - Remade the other six in the same way. The owner approved them all.
+
+## 2026-12-27: music for the piñata video
+
+- Wrote two options for one video, `scores/video/pinata-marimba.js` and `pinata-strings.js`: 38.267 s under a voice, with the hit on a beat at 35.267 s. They are of type `track`, because a `bed` fades its final chord and cannot place a hit and a celebration. The voice limits of beds were measured apart, up to the hit. The owner has not heard them.
