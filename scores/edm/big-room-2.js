@@ -5,6 +5,9 @@
 // kick answers in bars 5 and 7, and bar 7 ends in a beat of nothing. 8-10: the bell almost alone,
 // then toms that teach the triplet. 10-14: second drop, galloping. 14: one last toll.
 // 30 seconds with the tail.
+// @sections intro 0-4, drop 4-8, break 8-10, drop 10-14, outro 14-15
+// @changes 7.75
+// @stems drums kick hands clap hats ticks toms pressure crash, bass answer growl sub, melody toll choked lead wall drone last
 import { degree, rand, song, sound, stack } from "walzerjs";
 
 const at = (steps, octave) => degree(steps).scale(`F${octave}:minor`); // 0 is the F of that octave

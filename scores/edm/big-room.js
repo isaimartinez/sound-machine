@@ -3,6 +3,9 @@
 // double twice and everything climbs, then half a bar with only a tom call. 6-10: drop, a bare
 // hook over a kick tuned to the bass. 10-14: the theme returns in the hook's rhythm.
 // 14: last hit. 30 seconds with the tail.
+// @sections intro 0-4, build 4-6, drop 6-14, outro 14-15
+// @changes 5.5, 10
+// @stems drums kick pulseKick clapBuild clap hats ticks call fill roll noise crash, bass growl low, melody pad voice lead wall stab siren last
 import { curve, note, rand, saw, song, sound, stack } from "walzerjs";
 
 const build = "0-5.5";

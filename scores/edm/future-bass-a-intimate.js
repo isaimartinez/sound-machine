@@ -4,6 +4,9 @@
 // Bars 0-6: the piano and its room; instead of building up, things leave. 6-9.5: drop.
 // 9.5-10: nothing but a note played backwards. 10-14: drop, a little fuller. 14: the last chord
 // does not resolve. 30 seconds with the tail.
+// @sections intro 0-6, drop 6-14, outro 14-16
+// @changes 5.5, 9.5, 10
+// @stems drums kick snare inhale wood hats shaker air, bass sub floor, melody thumb pull wall haze
 import { note, rand, song, sound, stack } from "walzerjs";
 
 const drop = "6-9.5 10-13.75";

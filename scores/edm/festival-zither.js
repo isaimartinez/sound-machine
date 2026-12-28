@@ -5,6 +5,9 @@
 // doubling, then the zither's climb alone. 6-10: drop, the same tune hammered, and the bass answers in
 // the half bar the tune leaves free. 10-14: the tune once more in a 3-3-2 rhythm over new chords, with
 // a second voice on top. 14: last hit. 30 seconds with the tail.
+// @sections intro 0-4, build 4-6, drop 6-14, outro 14-15
+// @changes 5.75, 10
+// @stems drums kick clap open ticks ride pulse roll fill wind crash boom, bass sub drive answer under, melody solo body edge climb lead above pad wall haze rise last
 import { degree, rand, song, sound, stack } from "walzerjs";
 
 const at = (steps, octave) => degree(steps).scale(`C#${octave}:minor`); // 0 is the C sharp of that octave

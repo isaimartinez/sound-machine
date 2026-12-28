@@ -1,6 +1,9 @@
 // Electronic cumbia sketch. 100 bpm, A minor.
 // Bars 0-3: scraper, congas and a filtered organ, then the band stops. 3-11: drop,
 // the tune answers higher in its second half. 11: last hit. 30 seconds with the tail.
+// @sections intro 0-1, build 1-3, drop 3-11, outro 11-12
+// @changes 2.75, 7
+// @stems drums guiro congas cowbell kick snare hats roll riser fill crash, bass bass, melody organBuild organDrop reed wobble last
 import { note, rand, saw, song, sound, stack } from "walzerjs";
 
 const build = "0-2.75";

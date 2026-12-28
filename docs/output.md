@@ -35,11 +35,12 @@ kick are linear and do add up: each stem has its own reverb, and it ducks even w
   which is rounding. `tests/sm.test.mjs` checks this on another score.
 - Against `audio.wav`: what is left after taking the stems away is 12 dB under the mix in
   `festival-zither-long`, and about 22 dB under in the small test scores, which are pressed less.
-  `report.json` has the number for each export, as `stems.differenceDb`.
+  In the other scores it goes from 4.5 to 17.6 dB under. `report.json` has the number for each export, as `stems.differenceDb`.
 
 Before the master chain the audio can be louder than a file can hold. All stems get one same gain,
 `stems.gainDb`, which keeps their balance: the one that brings their sum closest to the mix, unless a stem
-would go over -1 dB.
+would go over -1 dB. A loud kick reaches that limit first, and then all the stems are quieter than the mix.
+That is why `future-bass-a-intimate` is the furthest away: its stems come down 10.4 dB.
 
 ## Engines
 

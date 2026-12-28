@@ -1,6 +1,9 @@
 // Festival EDM sketch. 128 bpm, G minor.
 // Bars 0-4: the theme on a filtered synth, claps and a snare roll that doubles twice, one beat
 // of silence. 4-8: drop, the theme as wide chords over an off-beat bass. 8: last hit.
+// @sections intro 0-1, build 1-4, drop 4-8, outro 8-9
+// @changes 3.75
+// @stems drums kick clapBuild clap hats ticks fill roll noise crash, bass sub growl, melody theme pad wall lead siren last
 import { note, rand, saw, song, sound, stack } from "walzerjs";
 
 const build = "0-3.75";

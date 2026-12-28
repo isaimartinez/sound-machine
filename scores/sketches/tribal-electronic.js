@@ -1,6 +1,9 @@
 // Tribal electronic sketch. 124 bpm, D minor pentatonic.
 // Bars 0-4: hand drums gather over a low drone, tom roll, half a bar of air. 4-12: drop,
 // the call moves up in its second half. 12: drums alone. 13: last hit. 30 seconds with the tail.
+// @sections intro 0-2, build 2-4, drop 4-12, outro 12-14
+// @changes 3.5, 8, 13
+// @stems drums kick heart congas darbuka toms claves clap hats shaker roll riser pickup last crash, bass drone bass, melody marimba answer stab
 import { note, rand, saw, song, sound, stack } from "walzerjs";
 
 const build = "0-3.5";
