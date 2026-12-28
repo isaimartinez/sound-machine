@@ -12,7 +12,7 @@
 | Round 7 | `scores/practice/round-7.js`, the long version of that sketch, 97 s. The owner: "Va por ahí". |
 | Round 8 | The full song, 2:47. "Me gusta, pero siento que le falta algo", maybe more movement or more drop. Its score goes to the repository `0xisai` and not here. |
 | Round 9 | Three drops for that song: the chords, the bass or the drums move (`scores/practice/round-9-*.js`). "podemos mezclar acordes con bajo suena cabron!" |
-| Round 10 | The full song, version 2, with both, and the running bass coming in from before. Waiting for the owner. Its score goes to `0xisai`. |
+| Round 10 | The full song, version 2, with both, and the running bass coming in from before. Approved: "Ya quedó" (2026-12-28). It waits for a title. Its score goes to `0xisai`. |
 
 **Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner uses it to listen to every song (2026-12-28). It also takes several versions of a song and changes between them while they play (2026-12-28).
 

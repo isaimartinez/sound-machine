@@ -112,3 +112,4 @@
 - Round 10: the chords and the running bass in the full song. The owner asked for the viewer to compare versions, as the page of round 9 does.
 - `sm view` with several scores, as the owner asked. The first build lost 5 ms in some changes: the audio clock was read twice, and it moves on while the page works.
 - The page of round 10, 24.7 MB, did not open in the file pane: the second time that the owner met it. `sm view` now writes smaller audio when that is enough to pass under 20 MB: 18.8 MB, every component 0.99 or more alike and with no sample of delay.
+- Round 10: "Ya quedó". The full song of the chosen sketch is approved after one round of three drops: showing three ways to move told more than asking what was missing.
