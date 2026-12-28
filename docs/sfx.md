@@ -133,7 +133,7 @@ Here a variant is not the same sound with other numbers: it is another way for t
 | `short-gust` | through a gap, howling; through dry leaves; over open ground | 917, 925, 826 ms | loudest, 401, 360, 194 ms |
 | `air-out` | a valve that opens and shuts; a tyre that empties, fluttering; a sealed lid that pops | 595, 1098, 900 ms | attack, 2, 13, 1 ms |
 
-The owner chose the three woods and the three fibres by ear: do not retune them. The other six are made the same way and have not been approved.
+The owner chose all of them by ear: do not retune them.
 
 A first version was rejected because the sounds could not be recognised. What changed is that each one now follows a movement:
 

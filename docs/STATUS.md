@@ -5,7 +5,7 @@
 | Pack | State |
 | --- | --- |
 | `general` | 12 effects, 3 variants each. The owner listened to them and keeps them all. |
-| `guardian` | 8 materials, 3 variants each, second version. The owner approved `wood-creak` and `fibre-rub`. **The other six are not approved yet:** do not deliver them. |
+| `guardian` | 8 materials, 3 variants each, second version. The owner listened to them and approved them all. |
 
 **Phase 3: ready for content-machine.** Done here (2026-12-27). Nothing was changed in content-machine.
 
