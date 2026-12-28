@@ -135,7 +135,7 @@ function controlsFor(key, label, color) {
     const button = Object.assign(document.createElement("button"), { className, title, ariaLabel: `${title}: ${label}` });
     button.onclick = () => {
       if (typeof key === "number") choose(key);
-      state[act](key, inside);
+      act === "flip" ? state.flip(inside) : state.solo(key, inside);
       switched();
     };
     return button;

@@ -93,13 +93,13 @@ test("the playhead follows the passes that were sent, repeats included", () => {
 test("a switch or a Solo, of a row or of a group, says what sounds and gives back what there was", () => {
   const state = switches(4), drums = (i) => i < 2, melody = (i) => i > 1, row = (n) => (i) => i === n, now = () => state.on.map(Number).join("");
   const steps = [
-    ["flip", 1, row(1), "1011"], ["flip", "drums", drums, "0011"], ["flip", "drums", drums, "1011"], // the row that was off stays off
-    ["solo", "drums", drums, "1000"], ["solo", "melody", melody, "0011"], ["solo", 1, row(1), "0100"], ["solo", 1, row(1), "1011"],
+    ["flip", 1, row(1), "1011"], ["flip", "drums", drums, "1111"], ["flip", "drums", drums, "0011"], ["flip", "drums", drums, "1111"], // with some on, all go on
+    ["flip", 1, row(1), "1011"], ["solo", "drums", drums, "1000"], ["solo", "melody", melody, "0011"], ["solo", 1, row(1), "0100"], ["solo", 1, row(1), "1011"],
     ["solo", 0, row(0), "1000"], ["flip", 3, row(3), "1001"], ["solo", 2, row(2), "0010"], ["solo", 2, row(2), "1001"],
     ["flip", 0, row(0), "0001"], ["flip", 3, row(3), "0000"], ["flip", 3, row(3), "0001"], ["solo", "drums", drums, "1100"],
   ];
   for (const [act, key, inside, wanted] of steps) {
-    state[act](key, inside);
+    act === "flip" ? state.flip(inside) : state.solo(key, inside);
     assert.equal(now(), wanted, `${act} ${key}`);
   }
   state.reset();

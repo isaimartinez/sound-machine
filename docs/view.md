@@ -20,7 +20,7 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Play and pause | Play | space |
 | Jump | an empty place, or the drawing of the whole song | ← → one bar |
 | Repeat | Repetir compás, Repetir sección | R, the bar |
-| Silence one, or a whole group | its switch | ↑ ↓ to choose the row, then M; 1 drums, 2 bass, 3 melody |
+| Silence one, or a whole group | its switch; a group with some on goes to all on first | ↑ ↓ to choose the row, then M; 1 drums, 2 bass, 3 melody |
 | Hear only one, or only a group | Solo; again to go back to what there was | ↑ ↓, then S |
 | Hear everything again | Oír todo | 0 |
 | Copy a hit | the hit | |
