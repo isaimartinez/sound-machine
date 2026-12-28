@@ -11,7 +11,7 @@
 | No competing melody | Only the speed of a line is checked. The rest is a rule for whoever writes the score. |
 | `scores/beds/starter.js` | Only proves the type. It is not one of the six beds, and nobody has judged it. |
 
-**Phase 2, step 2: six beds.** Written (2026-12-27); waiting for the owner to say which ones stay.
+**Phase 2, step 2: six beds.** Done (2026-12-27). The owner listened to the six and keeps them all.
 `calm`, `curious`, `tense`, `playful`, `kitchen` and `technology` pass `sm check`. See [the six beds](beds.md#the-six-beds).
 
 On hold: the mix with the owner's real voice, so the voice limit is provisional. Phase 3 has not started.

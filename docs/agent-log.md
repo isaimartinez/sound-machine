@@ -44,3 +44,4 @@
 - `playful` failed at 23.77 s, for two reasons. Its final bass stopped a bar early, so a long final ring ended in silence: fixed in the
   score, and the longest ring was then tried on all seven beds. And the `loop` check called a gap what was only a bass going up and
   down: it compared a single 10 ms. It now takes the quietest of three, and a test covers both sides.
+- The owner listened to the six, 30 seconds each from 0.2 to 1, and keeps them all. Not heard under a real voice yet.
