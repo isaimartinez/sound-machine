@@ -243,11 +243,11 @@ def chords(tones, bass, edges):
 
 
 def settled(harmony, found):
-    """A key and its relative have the same notes (C minor, Eb major). When the chord of the other home lasts longer, it is not sure."""
+    """A key and its relative have the same notes (C minor, Eb major). It is sure only when the chord of its home lasts half as long again as that of the other."""
     note, mode = harmony["key"].split()
     other = NOTES[(NOTES.index(note) + (3 if mode == "minor" else 9)) % 12]
     lasts = lambda name: sum(c["to"] - c["from"] for c in found if c["name"] == name)
-    if lasts(other + ("m" if mode == "major" else "")) <= lasts(note + ("m" if mode == "minor" else "")):
+    if 1.5 * lasts(other + ("m" if mode == "major" else "")) <= lasts(note + ("m" if mode == "minor" else "")):
         return harmony
     return harmony | {"sure": False, "runner_up": f"{other} {'major' if mode == 'minor' else 'minor'}"}
 

@@ -103,9 +103,10 @@ class Chords(unittest.TestCase):
             bass[k * 200: (k + 1) * 200, notes[0]] = 1
         self.assertEqual(apart.chords(tones, bass, np.arange(0, 801, 100)), ["Cm", "Cm", "Ab", "Ab", "Eb", "Eb", "Bb", "Bb"])
 
-    def test_a_key_is_not_sure_when_the_chord_of_its_relative_lasts_longer(self):
+    def test_a_key_is_not_sure_when_the_chord_of_its_relative_lasts_as_long(self):
         key, long, short = {"key": "E major", "sure": True, "runner_up": "B major"}, {"from": 0, "to": 5}, {"from": 5, "to": 6}
         self.assertEqual(apart.settled(key, [long | {"name": "C#m"}, short | {"name": "E"}]), {"key": "E major", "sure": False, "runner_up": "C# minor"})
+        self.assertFalse(apart.settled(key, [long | {"name": "E"}, {"name": "C#m", "from": 5, "to": 9}])["sure"])
         self.assertTrue(apart.settled(key, [long | {"name": "E"}, short | {"name": "C#m"}])["sure"])
 
 

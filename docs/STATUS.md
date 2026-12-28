@@ -16,6 +16,8 @@
 
 **Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner uses it to listen to every song (2026-12-28). It also takes several versions of a song and changes between them while they play (2026-12-28).
 
+**Taking a song apart: `sm apart`.** Built (2026-12-28), and not judged by the owner yet. See [take-apart.md](take-apart.md). Kick, bass and the drums as a whole separate well; snare and hats roughly; a lead synth can pass for a voice.
+
 **Sound effects: the `sfx` type and two packs.** Built (2026-12-27). See [sfx.md](sfx.md). `sm render` and `sm check` cover them; `sm new` does not.
 
 | Pack | State |

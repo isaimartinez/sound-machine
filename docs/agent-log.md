@@ -117,3 +117,12 @@
 ## 2026-12-28: lessons of an approved song
 
 - Wrote [song-lessons.md](song-lessons.md) from the notes of the session that made No Words. Checked against its score and its report: key, speed, length, loudness, range of the bass, the cut of the lead and the silences. The levels of the layers and of the drums come from that session and were not measured again.
+
+## 2026-12-28: taking a finished song apart
+
+- The owner asked to hear any song with its instruments apart: "inclusive me gustaría que le hicieras ing inversa a cualquier rola que te pase, y que pueda verla en el viewer con todos los instrumentos desacoplados". Built `sm apart`, on the page of `sm view`. See [take-apart.md](take-apart.md).
+- Measured on 13 mixes of ours, where the truth is known. The drums, the kick, the bass, the tempo and the bar lines hold; the snare and the hats are rough.
+- The key came out as sure and wrong once: E major for C# minor. The first fix did not catch it, and the final table showed that. Now a near tie between the chords of both homes makes it unsure.
+- In `ref-5` the kick row held two drums, one at 38 Hz and one at 110 Hz. The numbers of our songs did not show it: only looking at the marks, almost two in each beat, did. The higher one has its own row now. The same rule takes the hand drums of `tribal-electronic` out of its kicks.
+- The page of a song changed by a few bytes from one run to the next, because its parts were added as they finished. They are added in order now.
+- Tried `htdemucs_6s` for guitar and piano, with the permission of the owner. It put none of our piano in the piano row, so those rows are not on the page.
