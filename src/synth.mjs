@@ -85,6 +85,67 @@ export function struck(seconds, modes) {
   return out;
 }
 
+/** A curve through points [[second, value], …], straight in pitch between them. */
+export const curve = (points) => (t) => {
+  const i = Math.max(1, points.findIndex(([at]) => at > t)); const j = t >= points.at(-1)[0] ? points.length - 1 : i;
+  const [a, b] = [points[j - 1], points[j]], x = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+  return a[1] * (b[1] / a[1]) ** x;
+};
+
+/** What a body makes of a force that moves it: a bank of resonators [hertz, seconds until it is 60 dB down, gain]. */
+export function body(force, modes) {
+  const out = new Float64Array(force.length);
+  for (const [hertz, decay, gain] of modes) {
+    const r = 10 ** (-3 / (decay * RATE)), a = 2 * r * Math.cos((TAU * hertz) / RATE), b = r * r, g = gain * Math.sin((TAU * hertz) / RATE);
+    let y1 = 0, y2 = 0;
+    for (let i = 0; i < force.length; i++) { const y = g * force[i] + a * y1 - b * y2; y2 = y1; y1 = y; out[i] += y; }
+  }
+  return out;
+}
+
+/** The modes of a dull body such as a plank: many, spread out and always the same ones, so none is heard as a note. */
+export function plank(random, { low, high, count, ring, peak }) {
+  return Array.from({ length: count }, (_, i) => {
+    const hertz = low * (high / low) ** ((i + random.between(0.1, 0.9)) / count);
+    const near = Math.exp(-((Math.log2(hertz / peak) / 1.5) ** 2));
+    return [hertz, ring * (300 / hertz) ** 0.55 * random.between(0.7, 1.3), (0.15 + near) * random.between(0.35, 1.2) * (random() < 0.5 ? -1 : 1)];
+  });
+}
+
+/** Stick and slip, as a force: the longer it sticks, the harder it lets go. `rate` slips a second, `loose` how uneven they are. */
+export function slips(seconds, random, { rate, loose, weight, end = 0.02, grit = 0.25 }) {
+  const out = silence(seconds);
+  for (let t = 0.001; t < seconds - end;) {
+    const gap = Math.max(0.0015, (1 + loose(t) * (random() + random() - 1) * 1.6) / rate(t));
+    t += t === 0.001 ? 1e-9 : gap;
+    const strength = weight(t) * (gap * 100) ** 0.55 * random.between(0.75, 1.2), from = Math.round(t * RATE), size = Math.round(random.between(10, 26));
+    for (let i = 0; i < size * 4 && from + i < out.length; i++) {
+      const push = i < size ? Math.sin((Math.PI * i) / size) : 0;
+      out[from + i] += strength * (push + grit * (random() * 2 - 1) * Math.exp(-i / size));
+    }
+  }
+  return out;
+}
+
+/** Tiny breaks, `density(t)` a second: most of them faint and a few strong. */
+export function crackle(seconds, random, { density, low, high, gain, decays = [0.0004, 0.0022] }) {
+  const out = silence(seconds);
+  for (let t = 0.001; t < seconds - 0.012;) {
+    const d = density(t);
+    if (d < 5) { t += 0.002; continue; }
+    t += -Math.log(1 - random()) / d;
+    const hertz = low * (high / low) ** random(), decay = random.between(...decays), size = Math.min(1.1, 0.12 * (1 - random()) ** -0.62), from = Math.round(t * RATE), start = random() * TAU;
+    for (let i = 0; i < decay * 7 * RATE && from + i < out.length; i++) out[from + i] += gain(t) * size * Math.exp(-i / (decay * RATE)) * Math.sin(start + (TAU * hertz * i) / RATE);
+  }
+  return out;
+}
+
+/** The speed of a hand over some strokes [[from, to, strength], …]: each one starts from rest and ends at rest. */
+export const strokes = (list) => (t) => list.reduce((v, [from, to, strength]) => { const x = (t - from) / (to - from); return x <= 0 || x >= 1 ? v : v + strength * Math.sin(Math.PI * x ** 0.8) ** 1.4; }, 0);
+
+/** Something that rubs: air that gets louder and brighter with the speed. */
+export const rubbing = (seconds, random, speed, low, high) => shape(filter(noise(random, seconds), "band", (t) => low + high * speed(t), { q: 0.6 }), (t) => speed(t) ** 1.5);
+
 /** Mono to stereo. `pan` goes from -1 (left) to 1, and may be a function of time. */
 export function place(sound, pan = 0) {
   const angle = (at) => (at + 1) * (Math.PI / 4);
