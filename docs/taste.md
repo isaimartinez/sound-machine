@@ -187,7 +187,27 @@ For `ref-4` the owner had said "how it opens". The two traits that came first we
 `scripts/similar.py` compares the bass and the top line with every reference, in any key, against what the same notes give in random order. Five copies of our
 own songs were caught by their top line (damaged, or cut to 20 s). Of seven pairs of different songs, six passed and one was too simple to decide, and it says so. Chords are not compared.
 
+## Two songs that feel like one
+
+    .engines/demucs/venv/bin/python scripts/study.py family --group close a.mp3 b.mp3
+
+Each trait of two or three songs is **signature** when they agree and at most a quarter of the songs outside do the same, **genre** when at least half do, and **free** when they differ.
+The songs outside are our seven. The count of signature traits is compared with that of every pair of songs outside, because two songs with nothing in common also agree in something.
+The limits were chosen before the test and not touched after it.
+
+- **Eight pairs made on purpose** (`style_truth.mjs sisters`): same bass, chords held or struck, opening, room, spread and dirt; other speed, key, chords and form. Outside, the 24 random songs.
+  Six pairs of eight have more signature traits than 95 % of the pairs outside. Speed, share at full force and bars without lows came out as free in the eight. The two pairs that were missed had 3 traits.
+- **Two approved songs of ours with the same direction** (`big-room-2` and `festival-zither-long`): **not seen**. They share six signature traits, but among 21 pairs of our songs two that nobody called a family share seven and eight.
+
+**Not proven:** that it works with real songs. Seven songs outside are few, and all are ours: two songs of another producer may look like a family only because neither is ours. The voice is not read. The random songs and the pairs come from one generator.
+No sister song has been written.
+
 ## The rounds
 
 `docs/practice-log.jsonl` has one line for each round: the reference, the sentence, how far the FIRST attempt was from the reference, the verdict in the words of the owner and the lesson.
-The distance is in steps that can be heard as different, over the traits that 20 s do not spoil. It says whether we reach what we aimed at, not whether it is good. One round proves nothing yet.
+The distance is in steps that can be heard as different, over the traits that 20 s do not spoil. It says whether we reach what we aimed at, not whether it is good. Few rounds prove nothing yet.
+What a session measured or thinks is kept apart from the lesson, as `judged`. Rounds 2 to 5 were made by another session without this tool, so they have no distance.
+
+**Would the brief have found what worked for `ref-5`?** No. It was checked afterwards. The brief puts first long bass notes, a closed top and wide highs. What decided was a hummed lead, and then half a bar
+of silence with a closed return. The voice of `ref-5` is almost missing from the numbers (0.4 % of its energy is called voice, although it can be heard in a third of the song), and no silence before the drop was measured.
+"It uncovers itself little by little" was fifth. So who leads is a question for the ear, and the first one of the brief.

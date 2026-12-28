@@ -4,6 +4,7 @@
   study_test.py separate FILE...    separates songs once and keeps the parts (CPU, about 5 s of audio a second)
   study_test.py table NAME...       reads clean and spoiled versions, and writes scripts/spoils.json
   study_test.py truth NAME...       compares the style that was heard with the score
+  study_test.py family              pairs that share how they are built, against pairs of songs that share nothing on purpose
 
 Songs and scores come from scripts/style_truth.mjs. Results: docs/taste.md.
 """
@@ -110,7 +111,8 @@ def table(names):
     plain = [found[files_of(n)[0]] for n in names if n != "piano-wall-full"]
     values = {path: [v for v in (taste.pick(p, path) for p in plain) if v is not None and not np.isnan(v)] for path, _, _ in traits}
     usual = {path: round(float(np.median(v)), 3) for path, v in values.items() if len(v) >= 3}
-    grade.SPOILS.write_text(json.dumps({"songs": len(names), "traits": out, "usual": usual}, indent=1) + "\n")
+    ours = {path: [None if v is None or np.isnan(v) else round(float(v), 3) for v in (taste.pick(p, path) for p in plain)] for path in usual}
+    grade.SPOILS.write_text(json.dumps({"songs": len(names), "traits": out, "usual": usual, "ours": ours}, indent=1) + "\n")
     print("| Trait | " + " | ".join(KINDS) + " |\n| --- |" + " --- |" * len(KINDS))
     for text, row in out.items():
         print(f"| {text} | " + " | ".join("–" if k not in row["kept"] else f"{row['kept'][k]:.0%}" for k in KINDS) + " |")
@@ -164,6 +166,35 @@ def truth(names):
     return found
 
 
+def families():
+    """The sisters of style_truth.mjs against the 24 random songs. The limits of sort_family were set before this was run."""
+    import study
+    names = sorted(p.name[:-4] for p in PARTS.glob("*.npz") if p.name.startswith(("sister-", "seed-")))
+    with ProcessPoolExecutor(4) as pool:
+        found = dict(zip(names, pool.map(heard, names)))
+    found = {n: p for n, p in found.items() if p.get("style")}
+    seeds, trusted = [p for n, p in found.items() if n.startswith("seed-")], {"do_not_trust": []}
+    outside = {path: [taste.pick(p, path) for p in seeds] for path, _, _ in study.TRAITS}
+    outside = {path: [None if x is None or np.isnan(x) else x for x in v] for path, v in outside.items()}
+    chance = study.by_chance(outside)
+    print(f"{len(seeds)} songs outside. Signature traits of their {len(chance)} pairs: median {np.median(chance):.0f}, 95 of 100 have {np.percentile(chance, 95):.0f} or fewer, most {max(chance)}")
+    kinds, seen, total = {}, 0, 0
+    for n in sorted({n.rsplit("-", 1)[0] for n in found if n.startswith("sister-")}):
+        pair = [found.get(f"{n}-{i}.wav") for i in (1, 2)]
+        if None in pair:
+            print(f"{n}: one of the two was refused")
+            continue
+        rows = study.sort_family(pair, [trusted, trusted], outside)
+        mine = [r["trait"] for r in rows if r["kind"] == "signature"]
+        total, seen = total + 1, seen + (len(mine) > np.percentile(chance, 95))
+        print(f"{n}: {len(mine)} signature, above {np.mean(np.array(chance) < len(mine)):.0%} of the pairs outside: {'; '.join(mine)}")
+        for r in rows:
+            kinds.setdefault(r["trait"], []).append(r["kind"])
+    print(f"Families seen: {seen} of {total}\n\n| Trait | signature | between | genre | free |\n| --- | --- | --- | --- | --- |")
+    for text, got in kinds.items():
+        print(f"| {text} | " + " | ".join(str(got.count(k)) for k in ("signature", "between", "genre", "free")) + " |")
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     if what == "spoil":
@@ -176,5 +207,7 @@ if __name__ == "__main__":
         table(rest)
     elif what == "truth":
         truth(rest)
+    elif what == "family":
+        families()
     else:
         sys.exit(__doc__)

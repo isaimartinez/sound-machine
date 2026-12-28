@@ -6,6 +6,7 @@
 | --- | --- |
 | Grade of the input | Works. The five references are MP3 at about 128 kbps, and that spoils nothing that we measure. |
 | Style, committed brief, check of tunes | Work, with the limits written in taste.md. |
+| `study.py family` | Sees six of eight pairs made on purpose. With real songs it is not proven. |
 | Round 1 | Two blind sketches from `ref-4`, in `scores/practice/`. The owner likes the bass of the one called "dos". They have not chosen one, and do not know which is safe and which is bold. |
 
 **Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner has not tried it yet.

@@ -13,6 +13,10 @@
       writes one round in docs/practice-log.jsonl. --steps is the distance of the FIRST attempt, as `check` gave it
   study.py round --number 1 --group dark --verdict "..." --lesson "..."
       adds what the owner said to that round, and nothing that they did not say
+      --judged "..." keeps apart what a session measured or thinks; it is never a lesson
+  study.py family --group close a.mp3 b.mp3
+      two or three songs that feel like one: what they share and other songs do not (the signature), what they share with
+      everything (the genre), and what they leave free. It writes no melody and no chords: those have to be new
   study.py log
       every round, to see whether the first attempt gets closer with time
 
@@ -21,6 +25,7 @@ the references again each time. Run it with .engines/demucs/venv/bin/python afte
 """
 import argparse, hashlib, json, sys
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -115,6 +120,74 @@ def one_group(songs):
     """Bright and dark references in one group cancel each other out."""
     steps = [abs(s["texture"]["bands_db"]["high"] - usual()["texture.bands_db.high"]) / 3 for s in songs]
     return not (max(steps) >= 1.5 and min(steps) < 0.75)
+
+
+def ours():
+    """The numbers of our own songs, one by one: what a trait does outside a family."""
+    return json.loads(grade.SPOILS.read_text())["ours"]
+
+
+def sort_family(profiles, grades, outside):
+    """Each trait is signature (they agree, and few songs outside do the same), genre (they agree, and so does at least half),
+    between, or free (they differ). `outside` gives, for each trait, the value of every other song."""
+    out = []
+    for path, text, close in TRAITS:
+        values = [None if text in g["do_not_trust"] else pick(p, path) for p, g in zip(profiles, grades)]
+        others = [v for v in outside.get(path, []) if v is not None]
+        if any(v is None or np.isnan(v) for v in values) or len(others) < 4:
+            continue
+        near = float(np.mean([abs(v - np.mean(values)) <= close / 2 for v in others]))
+        kind = "free" if max(values) - min(values) > close / 2 else "signature" if near <= 0.25 else "genre" if near >= 0.5 else "between"
+        out.append({"path": path, "trait": text, "values": values, "outside": round(near, 2), "kind": kind})
+    return sorted(out, key=lambda r: r["outside"])
+
+
+def by_chance(outside):
+    """How many signature traits two songs get that have nothing to do with each other: every pair of the ones outside."""
+    size = max(map(len, outside.values()))
+    trusted = {"do_not_trust": []}
+    nest = lambda i: {path: v[i] for path, v in outside.items()}
+    found = []
+    for a, b in combinations(range(size), 2):
+        rest = {path: [x for k, x in enumerate(v) if k not in (a, b)] for path, v in outside.items()}
+        found.append(sum(r["kind"] == "signature" for r in sort_family([unfold(nest(a)), unfold(nest(b))], [trusted, trusted], rest)))
+    return found
+
+
+def unfold(flat):
+    """{"a.b": 1} as {"a": {"b": 1}}, the shape that `pick` reads."""
+    out = {}
+    for path, v in flat.items():
+        *folders, last = path.split(".")
+        at = out
+        for f in folders:
+            at = at.setdefault(f, {})
+        at[last] = v
+    return out
+
+
+def family(args):
+    if len(args.files) < 2:
+        sys.exit("A family needs two songs or more.")
+    model, songs = brain(), []
+    for file in args.files:
+        song, _ = hear(file, model)
+        if song["problems"]:
+            sys.exit(f"The bars of {Path(file).name} could not be found: " + "; ".join(song["problems"]))
+        songs.append(song | {"input": grade.grade(file, "", song)})
+    rows = sort_family(songs, [s["input"] for s in songs], ours())
+    chance = by_chance({r["path"]: ours()[r["path"]] for r in rows})  # over the same traits: a weak file leaves fewer
+    mine = sum(r["kind"] == "signature" for r in rows)
+    out = [f"# Family: {args.group}", ""] + [grade.told(f"S{i + 1}", s["input"]) for i, s in enumerate(songs)]
+    out += ["", f"{mine} signature traits. Pairs of our songs that nobody called a family have {np.median(chance):.0f} (between {min(chance)} and {max(chance)}).",
+            "So the numbers see a family here, among the few songs that they know." if mine > np.percentile(chance, 95) else "So the numbers do NOT tell this family from any other two songs. The list below is a guess: find by ear what ties them.", ""]
+    for kind, title in (("signature", "Signature: keep it in a sister song"), ("between", "Shared, and not rare: not decided"), ("genre", "Genre: any song does it, so it ties nothing"), ("free", "Free: change it")):
+        out += [f"## {title}", ""] + ([f"- {r['trait']}: {', '.join(number(v) for v in r['values'])} ({r['outside']:.0%} of the songs outside)" for r in rows if r["kind"] == kind] or ["- nothing"]) + [""]
+    out += ["The melody, the chords and the words of a sister song are always new. What the owner calls the signature wins over this list.", ""]
+    folder = ROOT / "out" / "taste" / args.group
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "family.md").write_text("\n".join(out))
+    print("\n".join(out))
 
 
 def commit(group, songs, ranking, pushed, on=None):
@@ -213,12 +286,12 @@ def note_round(args):
     if args.number:
         if not 1 <= args.number <= len(rounds):
             sys.exit(f"There is no round {args.number}.")
-        said = {k: getattr(args, k) for k in ("chosen", "verdict", "lesson") if getattr(args, k)}
+        said = {k: getattr(args, k) for k in ("chosen", "verdict", "lesson", "judged") if getattr(args, k)}
         rounds[args.number - 1].update(said)
     else:
         by = [b.split("=", 1) for b in args.by]
         rounds.append({"round": len(rounds) + 1, "date": args.date or date.today().isoformat(), "group": args.group, "references": args.references or [], "likes": args.likes or [], "input": args.input,
-                       "sketches": [{"kind": k, "score": v} for k, v in by], "steps": args.steps or [], "chosen": args.chosen, "verdict": args.verdict, "lesson": args.lesson})
+                       "sketches": [{"kind": k, "score": v} for k, v in by], "steps": args.steps or [], "chosen": args.chosen, "verdict": args.verdict, "lesson": args.lesson} | ({"judged": args.judged} if args.judged else {}))
     LOG.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rounds))
     show_log()
 
@@ -234,7 +307,7 @@ def show_log():
 
 def main():
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument("action", choices=["read", "check", "round", "log"])
+    args.add_argument("action", choices=["read", "check", "family", "round", "log"])
     args.add_argument("files", nargs="*")
     args.add_argument("--group")
     args.add_argument("--likes", action="append")
@@ -245,12 +318,12 @@ def main():
     args.add_argument("--by", action="append", default=[])
     args.add_argument("--steps", type=float, nargs="+")
     args.add_argument("--references", nargs="+")
-    for name in ("--verdict", "--lesson", "--chosen", "--date", "--input"):
+    for name in ("--verdict", "--lesson", "--chosen", "--judged", "--date", "--input"):
         args.add_argument(name)
     args = args.parse_args()
     if args.action != "log" and not args.group:
         sys.exit("Say --group: references of different kinds are never mixed.")
-    {"read": read, "check": check, "round": note_round, "log": lambda _: show_log()}[args.action](args)
+    {"read": read, "check": check, "family": family, "round": note_round, "log": lambda _: show_log()}[args.action](args)
 
 
 if __name__ == "__main__":

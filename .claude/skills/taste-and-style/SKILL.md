@@ -24,17 +24,31 @@ In a worktree, both are in the main checkout. Everything here runs on the CPU.
    Read what the brief says about the file. If it is weak, tell the owner in one line what is wrong and which file would fix it, and go on.
 3. **Look closely**, because the numbers are not enough. Make a spectrogram
    (`ffmpeg -i X -lavfi showspectrumpic=s=1500x420:fscale=log:start=30:stop=16000 X.png`), open it, and answer the questions at the end of the brief.
-   Write the answers as judgement, not as facts.
+   Write the answers as judgement, not as facts. The first one, which part carries the tune, is never measured: in ref-5 it was a voice, no number said so, and it was what decided.
 4. **Commit.** The brief pushes the three traits that are furthest from what we usually write. With `--on 2`, those of the second song of the group. If the owner's sentence points to others, choose them with
    `--push 2 5 6`: their sentence wins over the ranking. Two or three traits, never more, and the list of what must not appear.
 5. **Write** two sketches of 15 to 30 s in `scores/practice/round-N-a.js` and `-b.js`, with the same idea: one safe (the values of the references) and one
    bold (past them). Write new notes. Register new sounds with `scripts/register-sounds.mjs`, then `sm render` and `sm check`.
 6. **Compare before showing.** `scripts/study.py check out/practice/round-N-a/audio.wav --group NAME`, with `--quick` while you change things
    and whole at the end. Look at its spectrogram too: the numbers missed a filter that opened in steps. If a pushed trait is MISSING or a line is TOO CLOSE, fix it
-   and check again. Keep the number of the FIRST attempt: it is the one that says whether we improve.
-7. **Send both** as MP3 at the same loudness, never more than two, under names that do not say which is which, drawn at random. Tell them that it is blind, and
-   keep the key out of git and out of the conversation until they choose. Then stop and wait.
+   and check again. Listen to who leads: compare the level of the lead with that of the chords, since a sketch can be near the reference with nobody in front. Keep the number of the FIRST attempt: it is the one that says whether we improve.
+7. **Show both in the viewer**, with the MP3 as well: `sm view scores/practice/round-N-a.js --out PAGE.html`, at the same loudness, never more than two, under names that do not say which
+   is which, drawn at random. The page shows the title of the score, so replace the title and the name of the file inside it with the blind name before sending. A page over 30 MB does not reach the phone.
+   Tell them that it is blind, and keep the key out of git and out of the conversation until they choose. Then stop and wait.
+   They can click a hit and paste it: `name · component · time · bar, beat`. That is the best form of a verdict, so keep it as it comes.
 8. **Write down the round** with `scripts/study.py round`, before sending, and with `--number N` when they answer: their verdict in their own words, and one lesson that comes only from what they said.
    If they gave no reason, there is no lesson: leave it empty, or ask one short question.
+   What you measured or think goes in `--judged`, never in the lesson.
+
+## After the verdict
+
+- **Rejected with no reason:** two versions of one idea were not enough to say why. Send three ideas that are far apart, 30 s each, once. This is the only time with more than two.
+- **Chosen:** 30 s, then about 95 s, then the whole song, with a verdict at each step.
+- **They name a moment:** build the rest around it.
+
+## Two songs that feel like one
+
+`scripts/study.py family --group NAME a.mp3 b.mp3` sorts the traits into signature (they share it and other songs do not), genre (any song does it) and free (they differ).
+A sister song keeps the signature and gets a new melody, new chords and new words. Write one only if the owner asks. It is a hint and not proof: with real songs it is not proven, and it does not read a voice. Find by ear what ties them, and start from the words of the owner.
 
 Read the lessons before starting: `scripts/study.py log`. Method, tests and what is not proven: `docs/taste.md`.

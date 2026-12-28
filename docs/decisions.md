@@ -160,3 +160,5 @@ credit is not needed. The other types do not use any of this.
 - **`taste.py` keeps its own rule for tempo.** The study accepts a small slide of the kicks (`lenient`), because a muffled kick that takes turns with a clear one was called a drift.
 - **Nothing of a reference is kept.** The check of tunes separates them again each time. It takes minutes, and `--quick` leaves it out.
 - **The rounds are blind**, and the key stays out of git.
+- **A family is compared with pairs that are not one.** Without that, "they share six rare traits" sounds like a finding: pairs of our songs with nothing in common share up to eight.
+- **The lesson is only what the owner said.** What a session measured goes in `judged`.

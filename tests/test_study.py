@@ -140,5 +140,24 @@ class Commit(unittest.TestCase):
         self.assertIn("bright", found[0]["never"])
 
 
+class Family(unittest.TestCase):
+    """Two songs that share a dark top, which is rare outside, and a speed that everybody has; their width differs."""
+    outside = {"texture.bands_db.high": [-10, -11, -9, -12, -10], "tempo.bpm": [120, 120, 121, 90, 120], "texture.width_db": [-8, -9, -20, -8, -7]}
+    pair = [{"texture": {"bands_db": {"high": h}, "width_db": w}, "tempo": {"bpm": 120}} for h, w in ((-24, -20), (-24.5, -8))]
+
+    def kinds(self, distrust={}):
+        return {r["path"]: r["kind"] for r in study.sort_family(self.pair, [{"do_not_trust": distrust}] * 2, self.outside)}
+
+    def test_signature_genre_and_free(self):
+        self.assertEqual(self.kinds(), {"texture.bands_db.high": "signature", "tempo.bpm": "genre", "texture.width_db": "free"})
+
+    def test_a_spoiled_trait_is_no_signature(self):
+        self.assertNotIn("texture.bands_db.high", self.kinds({"Highs, 3-8 kHz": "phone"}))
+
+    def test_every_pair_outside_is_counted_and_a_missing_value_does_not_break_it(self):
+        outside = {k: v + [None] for k, v in self.outside.items()}
+        self.assertEqual(len(study.by_chance(outside)), 15)
+
+
 if __name__ == "__main__":
     unittest.main()

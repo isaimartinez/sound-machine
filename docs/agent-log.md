@@ -90,3 +90,9 @@
 - The numbers of the first sketches were fine, and their spectrogram showed a filter that opened in one step per bar. Each chord now opens by itself.
 - Round 1: safe 0.85 and bold 1.21 at the first attempt, 0.70 and 0.98 when sent. What we usually write is at 1.17.
 - The owner, on the blind pair: "me gusta mucho el bajo de la dos".
+
+## 2026-12-28: more rounds, the viewer and families
+
+- The two sketches of round 1 went to the owner as pages of the live view. The title of the page said which one was which, so it is replaced by the blind name.
+- Wrote down the four rounds of `ref-5`, made in another session. Checked if the brief would have pointed at what worked: no. What decided was who leads, and that is not measured.
+- Added `study.py family`. It sees six of eight pairs made on purpose, and does not see two approved songs of ours that go in one direction.

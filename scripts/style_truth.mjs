@@ -1,5 +1,6 @@
 // Songs whose style is known, to test scripts/style.py. Writes out/style-truth/NAME.wav and NAME.json.
 //   node scripts/style_truth.mjs seed 1 2 3        random songs: what is held or struck, how far the filter opens, room, what leaves and when
+//   node scripts/style_truth.mjs sisters 101 102    pairs that share how they are built and nothing else: other speed, key, chords and form
 //   node scripts/style_truth.mjs score FILE...     pieces of ours, rendered from their scores
 // The JSON has every note with the name of its track. Method and results: docs/taste.md.
 import { mkdir, writeFile } from "node:fs/promises";
@@ -11,10 +12,10 @@ import { wav24 } from "../src/wav.mjs";
 const OUT = fileURLToPath(new URL("../out/style-truth/", import.meta.url));
 await mkdir(OUT, { recursive: true });
 const [kind, ...wanted] = process.argv.slice(2);
-if (!["seed", "score"].includes(kind)) throw new Error("Say seed or score, and which ones.");
+if (!["seed", "sisters", "score"].includes(kind)) throw new Error("Say seed, sisters or score, and which ones.");
 
 /** 24 bars: opening 0-8, drop 8-14, break 14-16, drop 16-24. In the second drop one part leaves for four bars. */
-function song(seed) {
+function song(seed, sister) {
   let x = seed; // mulberry32: seeds that follow each other give songs that do not look alike
   const next = () => {
     x = (x + 0x6d2b79f5) | 0;
@@ -28,7 +29,14 @@ function song(seed) {
     bass: pick(["sung", "sung", "stabs", "eighths"]), chords: pick(["held", "struck"]), openFrom: pick([250, 500, 1000, 4000]), openTo: 4000,
     room: pick([0, 0.25, 0.6]), leaves: pick(["bass", "kick", "chords", "none"]), bassIn: pick([4, 8]), riser: pick([true, false]), spread: pick([0, 0.4, 0.9]), dirt: pick([0, 1, 2.5]),
   };
-  const four = pick([[0, 5, 2, 6], [0, 3, 4, 4], [5, 3, 0, 4]]);
+  if (sister) {
+    // What is not the signature is drawn again, so two sisters never have the same speed or key
+    for (let i = 0; i < 7; i++) next();
+    p.bpm = [[112, 118, 123], [128, 134, 140]][sister - 1][Math.floor(next() * 3)];
+    p.root = [["C", "D", "E"], ["F", "G", "A"]][sister - 1][Math.floor(next() * 3)];
+    [p.mode, p.leaves, p.bassIn, p.riser] = [["major", "minor"][sister - 1], ["bass", "kick"][sister - 1], [4, 8][sister - 1], sister === 2];
+  }
+  const four = sister ? [[0, 5, 2, 6], [5, 3, 0, 4]][sister - 1] : pick([[0, 5, 2, 6], [0, 3, 4, 4], [5, 3, 0, 4]]);
   const line = {
     sung: four.map((r) => `[${r}@10 ${r + 2}@2 ${r + 1}@4]`),
     stabs: four.map((r) => `[${r} ~ ~ ${r} ~ ~ ${r} ~ ~ ~ ${r} ~ ~ ~ ${r} ~]`),
@@ -53,11 +61,11 @@ export default song({ title: "style ${seed}", bpm: ${p.bpm}, bars: 24, seed: ${s
   return { p, text };
 }
 
-for (const one of wanted) {
+for (const one of kind === "sisters" ? wanted.flatMap((n) => [`${n}-1`, `${n}-2`]) : wanted) {
   let file = resolve(one), name = basename(one, ".js"), p = null;
-  if (kind === "seed") {
-    const made = song(Number(one));
-    [name, p] = [`seed-${one}`, made.p];
+  if (kind !== "score") {
+    const [seed, sister] = one.split("-").map(Number), made = song(seed, sister);
+    [name, p] = [`${kind === "seed" ? "seed" : "sister"}-${one}`, made.p];
     file = `${OUT}${name}.js`;
     await writeFile(file, made.text);
   }
