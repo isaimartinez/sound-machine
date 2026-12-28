@@ -57,6 +57,8 @@ Passing the checks means there are no technical faults. It does not mean that it
 
 ## Scores
 
+For a whole song, read [piano-wall-full.js](scores/edm/piano-wall-full.js): it is No Wall, published by 0xisai, and it renders with one command.
+
 A score is a JavaScript file for [Walzer](https://github.com/DominikScholz/walzer). It is code, so
 only files inside this repo are run. It says a few things in comments:
 
@@ -78,6 +80,9 @@ To use an audio of your own, write a JSON score instead:
 It needs demucs, in `.engines/demucs`, and it must be in `assets.json` first.
 
 ## Licences
+
+The code is [MIT](LICENSE). The music is not: the scores in `scores/` are examples to read, render and learn from, and [their rights are reserved](scores/LICENSE.md).
+What you write with the tool is yours.
 
 Every recording must be in `assets.json` with its source, author, licence and link, as `"use": "final"`.
 `sm render` refuses anything else and gives the SHA-256 to register. For the recordings of Walzer:

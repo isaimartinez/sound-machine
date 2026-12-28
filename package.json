@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Turn a score into finished audio, with exact beat timings. Runs locally.",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "sm": "bin/sm.mjs"

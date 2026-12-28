@@ -184,3 +184,12 @@ The first spec said "Nada de imitar. Ni artistas, ni canciones, ni voces reales"
 - **`similar.py` runs against every song that they gave**, before anything is shown.
 - **A remix is another thing.** It does use the separated voice of the song, because the owner asks for it: "te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". It is for private use. Before one is published, tell them that it needs permission for the recording and for the song, unless it is ours.
 - **The title is the owner's.** "[Artist] type beat" uses the name of a real person. No session writes such a title by itself, and nothing may suggest that the artist took part.
+
+## 17. The repository opens as it is, and the music keeps its rights (2026-12-28)
+
+The owner: "siento que ya es momento de hacer publico el repo". A copy without history was offered; they chose to open this one: "no tengo problema, que se usen como sample".
+
+- **The history stays**, with the scores of No Wall and No Words (the second in the closed pull request 17), and with what remaking three songs of others taught. The remakes themselves are not in git.
+- **Checked before:** no keys, no email addresses, no audio in any commit, and no title or artist of the references in the history or in the pull requests.
+- **MIT for the code, rights reserved for `scores/`.** A licence cannot be taken back from who already has it, so the music starts closed. It can be opened later.
+- **Songs that are not published stay out**, on branches too: a branch of a public repository is public.

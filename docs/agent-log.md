@@ -195,3 +195,8 @@
 - In `ref-2` the voice of some bars is syllables and effects with no clear note. The synth is silent there and nothing was invented.
 - The owner, after hearing the three: "la que salió mejor fue ref-5", and of the other two "no le llegaste al sonido original. como que los assets faltan. no sé". What the numbers say about it is in the same document.
 - The picture of the viewer in the README is of a song of ours, taken with Chrome without a window. The page needs its audio decoded before the picture: with a virtual clock it was taken too soon.
+
+## 2026-12-28: ready to be public
+
+- Read the whole history, every branch and the text of every pull request before opening the repository. What was looked for and what stays visible is in [decisions.md](decisions.md), section 17.
+- Ran the tests in a new clone, with no recordings and no demucs: two failed that never fail here. One needed demucs, and now it is skipped without it. The other was a fault of ours: two renders at once downloaded the same recording twice, and the second found its file gone. Now the second waits for the first.
