@@ -53,7 +53,7 @@ It is back in 0.2 to 0.24 s. The chords go down with the kick too, by 9 dB in tw
 ## What remaking them taught
 
 On the same day each song was made again with our own synths and drums, as a private study: "esto es mas que nada no para copiar, sino para entender como hacer algo de esa calidad de nuestro lado". The remakes copy melodies and chords, so they stay in `out/` and are never published.
-Each one was measured against the original by section, by part and by frequency band. Nobody has compared them by ear yet, except the owner's first words on `ref-5`.
+Each one was measured against the original by section, by part and by frequency band. The owner's verdict: `ref-5` came out best; of the other two, "no le llegaste al sonido original. como que los assets faltan. no sé".
 
 What had to change before the numbers came close:
 
@@ -78,3 +78,12 @@ Alike goes from -1 to 1; the same notes moved to another key give 0.1 to 0.36.
 **What is still missing in ours:** 1.5 to 3 dB of loudness, width, and air above 8 kHz in the calm parts of `ref-2`, which in the original is in the voice. The rows cannot say if the sounds are good. Only the ear can.
 
 **Check the notes too, not only the level.** Twice every level was right and the notes were not: a loop that starts again at bar 79, and chords two bars late.
+
+**Why two of them fall short, as far as it can be measured.** The notes and the levels are as close in `ref-1` and `ref-2` as in `ref-5`, so that is not it. One bar range of a drop was compared per song.
+
+- The drop of `ref-5` is dark and lives on its notes. The other two are bright, and live on the sound itself: from 4 to 14 kHz they have about 10 dB more, against the whole, than `ref-5`.
+- That bright part is where ours are poor. In the drums of `ref-2`, the space between the tones is 14 dB emptier in ours, and 4 to 14 kHz is 7 dB lower. In the chords and lines of `ref-1`, 4 dB lower.
+- The chords and lines of the drops are 3 to 6 dB narrower in ours.
+- Our drums are too narrow above 6 kHz in all three songs, `ref-5` too, so that alone does not explain the verdict.
+
+So it is partly the recordings, mostly in the drums: ours is one small kit, one sample per hit. The rest looks like layers and processing that our synths do not have yet. This is a reading of the numbers; the ear has to confirm it.
