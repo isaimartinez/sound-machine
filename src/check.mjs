@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { format, loudness, readPcm, saturation, silences, stepAt } from "./audio.mjs";
 import { validateBeats } from "./beats.mjs";
+import { checkBed } from "./check-bed.mjs";
 import { clicksInFile, compareClicks } from "./clicks.mjs";
 import { open } from "./engines/index.mjs";
 import { exportScore, hashOf, ROOT } from "./export.mjs";
@@ -15,12 +16,12 @@ import { checkFinal, loadAssets } from "./licenses.mjs";
 const SM = fileURLToPath(new URL("../bin/sm.mjs", import.meta.url));
 
 export const LIMITS = {
-  lufs: { track: [-16, -8] }, // a cue is too short for loudness: its peak is checked instead
+  lufs: { track: [-16, -8], bed: [-26, -14] }, // a cue is too short for loudness: its peak is checked instead
   cuePeakDb: -12,
   truePeakDb: -1,
   flat: 3, // equal samples in a row at the very top
   pressed: 0.02, // share of samples within 1 dB of the peak
-  silence: { start: { track: 300, cue: 20 }, end: 1500 }, // ms
+  silence: { start: { track: 300, cue: 20, bed: 100 }, end: { track: 1500, cue: 1500, bed: 800 } }, // ms
   silentBeats: 2, // inside the music
   seam: { step: 0.003, ratio: 4 },
 };
@@ -58,7 +59,7 @@ export async function checkFolder(folder, { registry } = {}) {
       const text = await readFile(at(name), "utf8").catch(() => { throw new Error(`${name} is missing`); });
       try { return JSON.parse(text); } catch { throw new Error(`${name} is not JSON`); }
     }));
-    const wanted = ["audio.wav", "audio.mp3", ...(report.stems?.names ?? []).map((name) => `stems/${name}.wav`)];
+    const wanted = ["audio.wav", "audio.mp3", ...(report.bed ? ["loop.wav"] : []), ...(report.stems?.names ?? []).map((name) => `stems/${name}.wav`)];
     for (const name of [...wanted, "beats.json", "credits.json"]) {
       const sha256 = await hashOf(at(name)).catch(() => { throw new Error(`${name} is missing`); });
       if (sha256 !== report.files?.[name]) throw new Error(`${name} changed after it was exported`);
@@ -99,7 +100,7 @@ export async function checkFolder(folder, { registry } = {}) {
   const odd = silences(audio, 0.01).filter(({ start, end, channel }) => {
     if (channel !== "both") return true;
     if (start === 0) return end > LIMITS.silence.start[type] || end >= length - 1;
-    return end - start > (end >= length - 1 ? LIMITS.silence.end : longest + 10);
+    return end - start > (end >= length - 1 ? LIMITS.silence.end[type] : longest + 10);
   }).map(({ start, end, channel }) => `${channel === "both" ? "" : `${channel} channel, `}${seconds(start)} to ${seconds(end)}`);
   add("silences", odd.length && `silent where it should not be: ${odd.slice(0, 5).join("; ")}`, "none out of place");
 
@@ -116,9 +117,10 @@ export async function checkFolder(folder, { registry } = {}) {
 
   const score = join(ROOT, report.score.file);
   const now = await hashOf(score).catch(() => undefined);
-  const job = cleared && now === report.score.sha256 ? await open(score) : undefined;
+  const job = cleared && now === report.score.sha256 ? await open(score, report.bed && { seconds: report.bed.seconds, intensity: report.bed.intensity }) : undefined;
 
-  if (!loop) skip("loop", "it does not loop");
+  if (type === "bed") await checkBed({ add, skip, report, audio, loop: await readPcm(at("loop.wav")), job });
+  else if (!loop) skip("loop", "it does not loop");
   else {
     const end = await job?.loopEnd?.();
     const steps = [stepAt(audio, 0), ...(end ? [stepAt(end.audio, end.at)] : [])];
@@ -153,8 +155,9 @@ export async function checkFolder(folder, { registry } = {}) {
 /** Exports the score again in another process. Says which files are different, or nothing. */
 async function exportAgain(score, report, registry) {
   const parent = await scratch();
+  const asked = report.bed ? ["--seconds", String(report.bed.seconds), "--intensity", report.bed.intensity.map((point) => point.join(":")).join()] : [];
   try {
-    await promisify(execFile)(process.execPath, [SM, "render", score, "--out", join(parent, "export"), ...(registry ? ["--registry", registry] : [])]);
+    await promisify(execFile)(process.execPath, [SM, "render", score, "--out", join(parent, "export"), ...(registry ? ["--registry", registry] : []), ...asked]);
     const { files } = JSON.parse(await readFile(join(parent, "export", "report.json"), "utf8"));
     const names = new Set([...Object.keys(files), ...Object.keys(report.files)]);
     const different = [...names].filter((name) => files[name] !== report.files[name]);

@@ -19,3 +19,11 @@
 - The long song found one more: fast snare rolls confused the click test. It also showed that muffled
   kicks are heard up to 10 ms after their time, so that limit is now one frame of video.
 - Rendered `festival-zither-long` with `sm render`: same audio, byte for byte, as the version approved.
+
+## 2026-12-27: phase 2, step 1
+
+- Built the `bed` type: exact length, `loop.wav`, intensity and the checks for them. Ten beds broken on purpose.
+- Measured Walzer's `intensity` before using it, and left it out.
+- Wrote a crossfade for the loop, believing that the engine changed from pass to pass. The first measurement was wrong: it
+  compared copies of the notes, not a loop. Passes are the same, so the crossfade was removed.
+- The checks found two faults: a layer of the starter that could barely be heard, and silent stems at low intensity.

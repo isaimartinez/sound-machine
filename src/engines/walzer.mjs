@@ -140,8 +140,12 @@ export async function provenance({ name, link }) {
 /**
  * Renders a compiled score to stereo Float32 at 48 kHz. A score that loops gives one pass, taken once
  * the sounds that ring over the end of the pass before are already there, so it repeats without a gap.
+ * `frames` asks for that many samples.
+ *
+ * `intensity` is the engine's own: it turns each layer of the score up or down, halfway at its number and full
+ * 0.1 later. The notes stay the same, and kicks nobody hears still duck. Beds do not use it: see src/bed.mjs.
  */
-export async function render({ score, sources }, { intensity = 1 } = {}) {
+export async function render({ score, sources, frames: length }, { intensity = 1 } = {}) {
   const samples = await loadSamples(sources);
   const assets = Object.fromEntries(Object.entries(score.assets ?? {}).map(([id, asset]) => {
     const s = samples[id];
@@ -183,7 +187,7 @@ export async function render({ score, sources }, { intensity = 1 } = {}) {
   x.music_intensity(handle, intensity);
   const tail = score.loop ? 0 : score.tail ?? 0;
   const pass = Math.round(score.seconds * SAMPLE_RATE);
-  const frames = pass + Math.floor(tail * SAMPLE_RATE);
+  const frames = length ?? pass + Math.floor(tail * SAMPLE_RATE);
   const skip = score.loop ? Math.round(Math.ceil(WARM_UP / score.seconds) * score.seconds * SAMPLE_RATE) : 0;
   if (!score.loop) x.music_finish_after(handle, 1, tail);
   const left = new Float32Array(frames), right = new Float32Array(frames);
@@ -206,12 +210,12 @@ const only = (score, keep) => ({ ...score, events: score.events.map((e, i) => (k
 const unmastered = (score) => ({ ...score, master: { gain: score.master?.gain ?? 1, dc: 0, limiter: "none", ceiling: 0 } });
 
 /** The finished mix and, apart, each group of tracks before the master chain. `groups`: name to track names. */
-export async function renderParts({ score, sources }, groups) {
+export async function renderParts({ score, sources, frames }, groups) {
   const flat = unmastered(score);
   const [mix, ...parts] = await Promise.all([
-    renderApart({ score, sources }),
+    renderApart({ score, sources, frames }),
     ...Object.values(groups).map((names) =>
-      renderApart({ sources, score: only(flat, (e) => names.includes(score.tracks[e.track].name)) })),
+      renderApart({ sources, frames, score: only(flat, (e) => names.includes(score.tracks[e.track].name)) })),
   ]);
   return { mix, parts: Object.fromEntries(Object.keys(groups).map((name, i) => [name, parts[i]])) };
 }

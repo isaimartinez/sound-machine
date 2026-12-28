@@ -3,9 +3,13 @@
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-const HELP = `sm new <name> --type track|cue    write a starter score in scores/tracks or scores/cues
-sm render <score> [--out folder]  write the finished folder: audio, beats, stems, credits, report
-sm check <score or folder>        say what passes and what fails; exits with 1 if anything fails
+const HELP = `sm new <name> --type track|cue|bed   write a starter score in scores/tracks, cues or beds
+sm render <score> [--out folder]     write the finished folder: audio, beats, stems, credits, report
+sm check <score or folder>           say what passes and what fails; exits with 1 if anything fails
+
+Only for beds, in render and in check of a score:
+  --seconds <n>       how long it lasts, decimals included; 30 if left out
+  --intensity <i>     from 0 to 1: 0.6 throughout, or 0:0.2,45:0.2,55:1 to change at those seconds; 0.5 if left out
 
   --registry <file>   use another assets.json`;
 
@@ -14,12 +18,21 @@ const shown = (path) => relative(process.cwd(), path) || ".";
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, help: { type: "boolean", short: "h" } },
+    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
   if (!["new", "render", "check"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || rest.length) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
   const registry = values.registry && resolve(values.registry);
+
+  const options = { registry };
+  if ((values.seconds ?? values.intensity) !== undefined) {
+    if (command === "new") throw new Error("--seconds and --intensity go with render, not with new: one score gives any length.");
+    const { parseIntensity } = await import("../src/bed.mjs");
+    if (values.seconds !== undefined) options.seconds = Number(values.seconds.trim() || NaN);
+    if (Number.isNaN(options.seconds)) throw new Error(`--seconds: "${values.seconds}" is not a number`);
+    if (values.intensity !== undefined) options.intensity = parseIntensity(values.intensity);
+  }
 
   if (command === "new") {
     const { newScore } = await import("../src/new.mjs");
@@ -28,12 +41,14 @@ async function main() {
   } else if (command === "render") {
     const { exportScore, folderFor } = await import("../src/export.mjs");
     const file = resolve(target), out = values.out ? resolve(values.out) : folderFor(file);
-    const report = await exportScore(file, out, { registry });
+    const report = await exportScore(file, out, options);
     console.log(`${shown(out)}: ${(report.duration / 1000).toFixed(1)} s, ${report.loudnessLufs ?? "too short for"} LUFS, true peak ${report.truePeakDb} dB`);
   } else {
     const { checkFolder, checkScore, isFolder } = await import("../src/check.mjs");
     const path = resolve(target);
-    const results = await ((await isFolder(path)) ? checkFolder : checkScore)(path, { registry });
+    const folder = await isFolder(path);
+    if (folder && (options.seconds ?? options.intensity) !== undefined) throw new Error("A finished folder already says its seconds and its intensity; leave them out.");
+    const results = await (folder ? checkFolder : checkScore)(path, options);
     for (const { name, status, detail } of results) console.log(`${{ ok: "ok  ", fail: "FAIL", skip: "skip" }[status]}  ${name.padEnd(10)}${detail}`);
     if (results.some((result) => result.status === "fail")) process.exitCode = 1;
   }

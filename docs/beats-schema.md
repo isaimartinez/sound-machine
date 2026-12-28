@@ -65,6 +65,9 @@ All are required.
 Section names: `intro`, `build` (tension rises), `drop` (full energy, in any genre), `break`
 (energy falls between two drops), `outro`. A name can appear more than once.
 
+A bed has two: `drop` is its body, whatever its intensity, and `outro` its final chord. Its `changes` are the bars where
+a layer enters or leaves. Beats go on until one bar after the final chord starts, or the end.
+
 Sounds of the same kind less than 20 ms apart are layers of one hit and are listed once, at the
 earliest. A kick and a snare together appear in both lists. An empty list means there are none.
 

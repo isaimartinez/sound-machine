@@ -43,6 +43,16 @@ export function buildBeats({ program, score }) {
   });
 }
 
+/** Builds beats.json for a bed, whose parts are already placed in time. Everything comes in seconds. */
+export function timedBeats({ bpm, duration, bars, beats, sections, changes, hits }) {
+  const drum = (name) => hits[name].map((hit) => hit.time);
+  return checked({
+    version: VERSION, source: "score", unit: "ms", duration: ms(duration), bpm, bars: bars.map(ms), beats: beats.map(ms),
+    sections: sections.map(({ name, start, end }) => ({ name, start: ms(start), end: ms(end) })),
+    changes: sorted(changes.map(ms)), hits: { kick: drum("kick"), snare: drum("snare") },
+  });
+}
+
 /**
  * Builds beats.json from hits detected in audio, in seconds. `grid` is the steady tempo found in it, as
  * { bpm, firstBar }, when there is one. What was not measured is null.
@@ -76,7 +86,8 @@ export function declaration(source = "", name) {
   return found[0]?.[1].trim();
 }
 
-function declaredSections(source, bars) {
+/** The sections a score declares, in bars: { name, from, to }. */
+export function declaredSections(source, bars) {
   const text = declaration(source, "sections");
   if (text === undefined)
     throw new Error('The score does not say its sections. Add a comment such as "// @sections intro 0-4, drop 4-12".');
