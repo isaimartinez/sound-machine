@@ -218,14 +218,14 @@ export async function renderParts({ score, sources }, groups) {
 
 /**
  * When each hit is heard, in ms: the first sample above 1 % of its own peak. Hits of a render are at
- * least APART seconds from each other and have no reverb, so the end of one does not hide the next.
+ * least `apart` seconds from each other and have no reverb, so the end of one does not hide the next.
  * `hits` is a list of { t, events }: seconds, and the indexes of its events. A silent hit gives NaN.
  */
-export async function hitStarts({ score, sources }, hits) {
-  const APART = 0.6, flat = unmastered({ ...score, loop: false });
+export async function hitStarts({ score, sources }, hits, apart = 0.6) {
+  const flat = unmastered({ ...score, loop: false });
   const groups = [];
   for (const [i, { t }] of hits.entries()) {
-    const free = groups.find((group) => t - hits[group.at(-1)].t >= APART);
+    const free = groups.find((group) => t - hits[group.at(-1)].t >= apart);
     if (free) free.push(i);
     else groups.push([i]);
   }
@@ -244,6 +244,12 @@ export async function hitStarts({ score, sources }, hits) {
       starts[i] = peak > 0.001 ? ((from + level.findIndex((v) => v > peak * 0.01)) / SAMPLE_RATE) * 1000 : NaN;
     }
   }));
+  // The tail of the hit before can only make a hit seem early. Those are measured again, each one alone.
+  const early = hits.map((_, i) => i).filter((i) => starts[i] < hits[i].t * 1000 - 1);
+  if (early.length && apart !== Infinity) {
+    const alone = await hitStarts({ score, sources }, early.map((i) => hits[i]), Infinity);
+    early.forEach((i, k) => (starts[i] = alone[k]));
+  }
   return starts;
 }
 

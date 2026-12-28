@@ -2,6 +2,9 @@
 // Bars 0-4: a broken arp over a dark pad, low toms from bar 2. 4-7.5: the snares double, then
 // half a bar of drums alone. 8-16: drop, a two-step beat with a moving bass and a short call.
 // 16-20: the chords change every bar and the call climbs. 20: last hit. 30 seconds with the tail.
+// @sections intro 0-4, build 4-8, drop 8-20, outro 20-21
+// @changes 7.5, 16
+// @stems drums kick snare ghosts hats ride open fill heart roll noise breakIn crash, bass sub reese, melody arp pad lead stabs wall siren last
 import { curve, note, rand, song, sound, stack } from "walzerjs";
 
 const build = "0-7.5";

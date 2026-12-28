@@ -4,6 +4,9 @@
 // Bars 0-4: the chords stutter faster and dirtier. 4-8: first drop, half-time: the tune calls,
 // the bass answers. 8-9: the tune alone and dry, then a beat of nothing. 9-17: second drop, five
 // kicks a bar. 17: the last chord falls like a tape stopping. 30 seconds with the tail.
+// @sections build 0-4, drop 4-8, break 8-9, drop 9-17, outro 17-18
+// @changes 3.75, 8.75
+// @stems drums kick snare clap hats open tin crash lastKick, bass growl sub whoop, melody wall stutter lead alone last
 import { note, rand, song, sound, stack } from "walzerjs";
 
 const one = "4-8";

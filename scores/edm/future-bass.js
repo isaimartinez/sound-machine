@@ -2,6 +2,9 @@
 // Bars 0-4: soft keys and a plucked tune. 4-7.5: snares double, everything opens, half a bar of
 // air. 8-16: drop, wide chords that swell and wobble over a half-time beat; the tune climbs in
 // its second half. 16: last hit. 30 seconds with the tail.
+// @sections intro 0-4, build 4-8, drop 8-16, outro 16-17
+// @changes 7.5, 12
+// @stems drums kick snare hats open snaps shaker roll riser crash, bass sub rootSoft, melody wall keys pad pluck lead bells siren pickup last
 import { curve, note, rand, saw, song, sound, stack } from "walzerjs";
 
 const build = "0-7.5";

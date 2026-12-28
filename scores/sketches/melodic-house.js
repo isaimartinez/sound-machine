@@ -1,6 +1,9 @@
 // Melodic house sketch. 120 bpm, F# minor.
 // Bars 0-4: arp and pad open up, snare lift, one beat of silence. 4-12: drop, the tune climbs in
 // its second half. 12: drums and arp alone. 13: last hit. 30 seconds with the tail.
+// @sections intro 0-2, build 2-4, drop 4-12, outro 12-14
+// @changes 3.75, 8, 13
+// @stems drums kick softKick clap hats shaker roll riser crash, bass bass, melody pad stabs arp lead last
 import { note, rand, saw, song, sound, stack } from "walzerjs";
 
 const build = "0-3.75";

@@ -5,6 +5,9 @@
 // bars, the bass answers in odd ones. 12-13: one harp roll in the open. 13-17: half-time.
 // 17-21: full speed, harp and bass together. 21: the harp's last note runs down.
 // 31 seconds with the tail.
+// @sections intro 0-4, drop 4-12, break 12-13, drop 13-21, outro 21-22
+// @changes 17
+// @stems drums kick snare ghosts hats slowHats ride outside rattle crash, bass sub reese, melody harp harpDrop lead pad jabs wall last
 import { degree, rand, song, sound, stack } from "walzerjs";
 
 const at = (steps, octave) => degree(steps).scale(`E${octave}:minor`); // 0 is the E of that octave

@@ -47,6 +47,16 @@ test("a click at every hit lands on the hit", async (t) => {
   assert.ok(Math.abs(worst) <= LIMIT_MS, `a click is ${worst.toFixed(2)} ms away from its hit`);
 });
 
+test("the tail of one hit is not taken for the start of the next", async () => {
+  const compiled = await compile(at("fixtures/long-tail.js"));
+  const { kick } = scoreHits(compiled.score);
+  assert.equal(kick.length, 4);
+  for (const [i, start] of (await hitStarts(compiled, kick)).entries()) {
+    const late = start - kick[i].t * 1000;
+    assert.ok(late > -1 && late < 5, `kick ${i + 1} is measured ${late.toFixed(1)} ms after its time`);
+  }
+});
+
 /** When each hit of these tracks starts in the finished mix, in ms. */
 async function hitsInMix(compiled, full, tracks) {
   const { score } = compiled, rate = full.sampleRate;

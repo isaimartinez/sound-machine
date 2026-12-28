@@ -13,9 +13,9 @@
 
 Pending:
 
-- `festival-zither-long.js` is on the branch `claude/festival-zither-long`, not merged here.
-- The other scores in `scores/edm/` and `scores/sketches/` have no `@sections` or `@stems`, so `sm render`
-  refuses them. `scripts/render-edm.mjs` and `scripts/render-sketches.mjs` still render them.
+- Every score in `scores/` renders with `sm render`, with the same audio as before. Three of the first
+  sketches do not pass `sm check`, and fixing them would change their audio: `electronic-cumbia` and
+  `festival-edm` peak over -1 dB, and `tribal-electronic` does too and ends in 1.8 s of silence.
 
 **Phase 0: does it sound good?** The owner approved four EDM pieces made with Walzer and asked to start
 phase 1 with it. The blind comparison is still open:
