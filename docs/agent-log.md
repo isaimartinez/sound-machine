@@ -159,3 +159,12 @@
 - One measure gave zero to the line and the chords everywhere: `from scipy.ndimage import *` had replaced Python's `sum`. It was the second time that a plain zero was a mistake of the measure.
 - The page of `ref-5` went over the 20 MB that the app opens, with one row more. When it does not fit, the whole song goes at 128 kbps; the rows keep their quality.
 - "De noche" waits: "aun no hagas de noche completa. primero ajustamos".
+
+## 2026-12-28: two tunes at once, and a synth that is no voice
+
+- The owner, on `ref-1`: "en subiendo 2 sigues mesclando la linea principal y los acordes. como que hay dos lineas principales, no? [...] te pasa lo mismo en el Con todo. en solo ritmo 2 no hay voces. y tu tienes en el comp 101 y 102 voces, igual 98 y 99".
+- They were right about the two lines. The line is one note at a time, so it leapt between a high tune and a low one. The leaps are the sign that is used now to look for two. How loud both are was no good as a sign.
+- First version: a single G#4 changed rows all the time, because the second path had nothing to follow and took it. Now there are two rows only where both sound for a while.
+- Bars 98 and 99 were leftovers, 28 dB under the song. Bars 101 and 102 are the same recording as the hum of bars 1 and 9 (alike 0.87 to 0.89, where 1 is identical), so all of them went to the tune, by hand, with `--not-voice`.
+- The group is called "Melodía y acordes" now: "cambiale el nombre a 'lo demas'".
+- A new test class with the name of an old one hid it again. The number of tests that ran gave it away.

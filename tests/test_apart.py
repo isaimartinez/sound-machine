@@ -125,7 +125,7 @@ class Tune(unittest.TestCase):
         want = [72, 76, 79, 77, 74, 71, 72, 79]
         tune = np.concatenate([0.3 * tone(n, 0.5) for n in want]).astype("float32")
         back = sum(0.05 * tone(n, 4) for n in (55, 60, 64)).astype("float32")
-        found, rest, notes = apart.split_tune(tune + back)
+        found, _, rest, notes, _ = apart.split_tune(tune + back)
         self.assertLess(np.abs(found + rest - tune - back).max(), 1e-5)
         long = [n["note"] % 12 for n in notes if n["d"] > 0.2]
         self.assertEqual(long, [n % 12 for n in want])
@@ -143,13 +143,13 @@ class Rest(unittest.TestCase):
 
     def test_a_soft_passage_gets_the_notes_that_it_gets_when_it_is_loud(self):
         x = np.concatenate([self.quick(8) * 0.02, self.quick(8) * 0.2]).astype("float32")
-        notes = [n["note"] for n in apart.split_tune(x)[2]]
+        notes = [n["note"] for n in apart.split_tune(x)[3]]
         self.assertGreater(sum(n in (74, 79, 82) for n in notes[:30]), 27)
-        self.assertGreater(len([n for n in apart.split_tune(x)[2] if n["t"] < 8]), 27)
+        self.assertGreater(len([n for n in apart.split_tune(x)[3] if n["t"] < 8]), 27)
 
     def test_a_note_that_is_played_again_and_again_is_not_one_long_note(self):
         x = self.tone(68, 8) * (0.2 + 0.15 * np.sin(2 * np.pi * np.arange(8 * RATE) / RATE))
-        notes = apart.split_tune(x.astype("float32"))[2]
+        notes = apart.split_tune(x.astype("float32"))[3]
         self.assertEqual({n["note"] for n in notes}, {68})
         self.assertGreaterEqual(len(notes), 7)
 
@@ -157,18 +157,58 @@ class Rest(unittest.TestCase):
         t = np.arange(6 * RATE) / RATE
         noise = np.random.default_rng(1).normal(size=len(t)) * 0.3
         x = np.concatenate([self.quick(4) * 0.3, (sum(self.tone(n, 6) for n in (56, 59, 63)) * 0.05 + noise * 0.3) * np.exp(-t / 0.8)]).astype("float32")
-        self.assertEqual([n for n in apart.split_tune(x)[2] if n["t"] > 6], [])
+        self.assertEqual([n for n in apart.split_tune(x)[3] if n["t"] > 6], [])
 
     def test_the_rows_of_the_rest_add_up_to_it_and_the_noise_goes_to_the_background(self):
         chord = sum(self.tone(n, 8) for n in (57, 60, 64)) * 0.05
         noise = np.random.default_rng(1).normal(size=len(chord)) * 0.02
         x = (chord + noise).astype("float32")
-        tune, rest, line = apart.split_tune(x)
+        tune, _, rest, line, _ = apart.split_tune(x)
         chords, air, shine = apart.split_back(rest, apart.chord_notes(x, line), line)
         self.assertLess(np.abs(tune + chords + air + shine - x).max(), 1e-4)
         share = lambda row, part: float(row @ part / (part @ part))
         self.assertGreater(share(tune + chords + shine, chord), 0.9)
         self.assertGreater(share(air, noise), 0.6)
+
+
+class TwoTunes(unittest.TestCase):
+    tone = staticmethod(Rest.tone)
+
+    def played(self, notes, seconds):
+        fade = np.minimum(1, np.arange(int(seconds * RATE))[::-1] / RATE / 0.05)
+        return np.concatenate([self.tone(n, seconds) * fade for n in notes])
+
+    def test_two_tunes_at_once_get_a_row_each_and_do_not_change_places(self):
+        high, low = [83, 82, 80, 78] * 6, [54, 56, 58, 56] * 6
+        swell = 0.6 + 0.4 * np.sin(2 * np.pi * np.arange(int(12 * RATE)) / RATE / 0.5)  # now one is louder, now the other
+        x = (0.1 * self.played(high, 0.5) * swell + 0.1 * self.played(low, 0.5) * (1.2 - swell)).astype("float32")
+        tune, second, rest, notes, others = apart.split_tune(x)
+        self.assertLess(np.abs(tune + second + rest - x).max(), 1e-5)
+        self.assertGreater(len(others), 10)
+        middle = lambda found: [n["note"] for n in found if 2 < n["t"] < 10]
+        self.assertGreater(np.mean([n >= 78 for n in middle(notes)]), 0.9)
+        self.assertGreater(np.mean([n <= 58 for n in middle(others)]), 0.9)
+
+    def test_one_tune_has_no_second(self):
+        self.assertEqual(apart.split_tune((0.1 * self.played([72, 76, 79, 77, 74, 71] * 4, 0.5)).astype("float32"))[4], [])
+
+
+class NobodySings(unittest.TestCase):
+    def test_what_the_model_leaves_under_everything_else_is_no_voice(self):
+        song = np.sin(np.arange(12 * RATE) / 20)
+        voice = np.zeros(len(song))
+        voice[2 * RATE: 4 * RATE], voice[8 * RATE: 10 * RATE] = 0.3 * song[: 2 * RATE], 0.03 * song[: 2 * RATE]
+        found = apart.phrases(voice.astype("float32"), song.astype("float32"))
+        self.assertEqual([round(p["t"]) for p in found], [2])
+
+    def test_the_voice_of_the_bars_where_nobody_sings_goes_to_the_rest(self):
+        stems = {k: np.ones((2, 12 * RATE), "float32") * v for k, v in {"vocals": 1, "other": 2, "bass": 3}.items()}
+        out = apart.no_voice(stems, 0, 120, apart.bars_of("2-3,5"))
+        self.assertEqual([round(float(out["vocals"][0, int(s * RATE)]), 3) for s in (1, 3, 5, 7, 9)], [1, 0, 0, 1, 0])
+        self.assertLess(np.abs(out["vocals"] + out["other"] - 3).max(), 1e-5)
+        self.assertEqual(apart.bars_of("none"), [])
+        with self.assertRaises(SystemExit):
+            apart.bars_of("two")
 
 
 class ChordNotes(unittest.TestCase):

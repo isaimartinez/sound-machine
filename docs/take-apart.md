@@ -22,8 +22,9 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 | Otro golpe grave | A split, only when there is one | Hits of a low drum that is higher than the kick. Which drum it is, nobody knows |
 | Lo que sobra | What no hit explains: toms, noise, hand drums, leftovers | None |
 | Bajo | **Separated** by the model | Estimated notes, with their names |
-| Voz | Separated | Where something sounds, not the words or the notes |
+| Voz | Separated | Where something sounds, not the words or the notes. A phrase 24 dB or more under the song is a leftover and is not marked |
 | Línea principal | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
+| Segunda línea | A split, only when two tunes sound at once: the lower of the two | Its notes |
 | Acordes | The other notes of the rest: chords and whatever else plays at once. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
 | Fondo | What no written note explains: air, noise, tails of reverb, effects, and some of the body of the chords | None |
 
@@ -41,9 +42,13 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 5. The bass gives notes from its pitch. Tempo, bar line, key and sections come from `taste.py` ([taste.md](taste.md)), and the chords from the notes of all but the drums, half a bar at a time or longer.
 6. In what is neither drums, bass nor voice, the note that is heard most is followed, by itself and by its overtones; the line prefers to move little.
    Each passage counts against its own loudness. The row takes the sound around that note and its overtones.
+   Where that line leaps ten semitones or more all the time, two tunes are playing: then two are followed at once, and the upper one is the main one. Where only one of them really sounds, it is the main one.
 7. The notes of "Acordes" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
    A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. The notes that "Línea principal" already has are left out.
-8. In what the line leaves, what is around those notes or stands out of its surroundings while they sound is "Acordes", and what is spread is "Fondo". The three rows add up to the separated part.
+8. In what the line leaves, what is around those notes or stands out of its surroundings while they sound is "Acordes", and what is spread is "Fondo". The rows add up to the separated part.
+
+**When the model takes a synth for a voice**, say so: `sm apart song.mp3 --not-voice 1-10,94-103`. What it had put in "Voz" in those bars goes to the rest and is split like it. The folder of the song remembers it, `--not-voice none` forgets it, and the page says that it was corrected by hand.
+Nothing in the sound tells them apart for sure: in `ref-1` a hum that the owner hears as a synth is separated as a voice every time that it plays.
 
 What stays on disk is the page, `apart.json`, and the four separated parts in FLAC, so that a second run does not separate again. The rows are inside the page.
 
@@ -105,27 +110,27 @@ The owner asked for it in two steps: "veo mucho valor en que desmenuzes 'Lo dem�
 | round-7 | 94% | 8%, 89%, 0% | 8%, 45% | 69%, 57% | 1%, 39% | 95% | 42% | 26% | 28% |
 | piano-wall-full | 89% | 31%, 58%, 0% | 24%, 42% | 46%, 54% | 0%, 25% | 96% | 85% | 80% | 83% |
 | big-room-2 | 61% | 56%, 30%, 0% | 58%, 64% | 34%, 59% | 0%, – | 84% | 78% | 50% | 54% |
-| drum-and-bass-2 | 64% | 66%, 14%, 0% | 75%, 81% | 33%, 62% | 0%, – | 98% | 94% | 88% | 62% |
-| future-bass-c-minor | 68% | 42%, 34%, 0% | 56%, 66% | 40%, 66% | 0%, – | 89% | 85% | 68% | 35% |
-| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 44%, 62% | 45%, 63% | 0%, – | 85% | 89% | 84% | 43% |
-| festival-zither-long | 90% | 54%, 32%, 0% | 52%, 66% | 42%, 64% | 0%, 23% | 92% | 83% | 76% | 43% |
+| drum-and-bass-2 | 64% | 66%, 14%, 0% | 75%, 81% | 31%, 62% | 0%, – | 94% | 94% | 89% | 62% |
+| future-bass-c-minor | 68% | 42%, 34%, 0% | 54%, 64% | 38%, 68% | 0%, – | 83% | 84% | 68% | 30% |
+| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 44%, 61% | 42%, 63% | 0%, – | 74% | 92% | 83% | 39% |
+| festival-zither-long | 90% | 54%, 32%, 0% | 52%, 67% | 40%, 63% | 0%, 23% | 92% | 83% | 77% | 43% |
 | electronic-cumbia | 55% | 56%, 26%, 0% | 78%, 85% | 41%, 54% | 0%, – | 100% | 98% | 98% | 42% |
 | festival-edm | 65% | 37%, 46%, 0% | 60%, 77% | 51%, 63% | 0%, – | 98% | 89% | 66% | 50% |
-| melodic-house | 85% | 48%, 45%, 0% | 68%, 72% | 68%, 77% | 1%, 46% | 98% | 91% | 82% | 38% |
+| melodic-house | 85% | 48%, 45%, 0% | 64%, 72% | 64%, 76% | 1%, 46% | 97% | 84% | 71% | 38% |
 | tribal-electronic | 28% | 65%, 10%, 0% | 53%, 46% | 7%, 53% | 0%, – | 94% | 64% | 57% | 57% |
 
 - **When the tune leads, it works:** in nine of the eleven songs the note is right 78 to 98 % of the time, without counting the octave.
 - **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune.
 - **It still writes notes where there is no tune**, in 28 to 83 % of that time. That is why the row is called "Línea principal" and not "Melodía".
-- **"Fondo" cannot be judged with these songs:** noise is less than 1 % of the rest in all of them. With a noise sweep added 9 dB under the rest of six songs, 26 % of the row was that sweep and it held 34 % of it; the remainder was the body of the chords. So it is where air, noise and tails go, and not a clean part.
+- **"Fondo" cannot be judged with these songs:** noise is less than 1 % of the rest in all of them. With a noise sweep added 9 dB under the rest of six songs, 26 % of the row was that sweep and it held 34 % of it; the remainder was the body of the chords. So it is where air, noise and tails go, and not a clean part. Its column is from before the second line.
 
 What changed on 2026-12-28 with the feedback on `ref-1` and `ref-5`, on the same eleven songs:
 
 | | before | now |
 | --- | --- | --- |
 | right octave of the line, average | 67% | 70% |
-| written with no tune, average | 64% | 49% |
-| a note is written while there is a tune, average | 98% | 94% |
+| written with no tune, average | 64% | 48% |
+| a note is written while there is a tune, average | 98% | 92% |
 | notes of the line that are found, in a passage 16 dB softer | 72% | 78% |
 
 The last figure is from a trial before the last steps, with the middle half of each song made softer.
@@ -137,6 +142,14 @@ The last figure is from a trial before the last steps, with the middle half of e
 - **It cost something:** in `electronic-cumbia` the line has 78 % of right sound and not 84 %, and in `piano-wall-full` more notes are written with no tune (83 % and not 79 %).
 
 Tried and left out: splitting by how long a sound stays, or by how much it stands out of its surroundings (chords against pads: no purer than half and half); taking away all that stays before following the line (worse in `piano-wall-full` and `round-7`); held against struck sounds, and the centre against the sides.
+
+**Two tunes at once.** The owner, on `ref-1`: "sigues mesclando la linea principal y los acordes. como que hay dos lineas principales, no?". There were two, one high and one low, and the only line leapt between them.
+
+- **Where two tunes sound, following two finds more:** in the four songs of ours with two different tunes for more than a tenth of the time, one line finds 28 to 48 % of their notes and two find 52 to 76 %.
+- **Where one tune sounds, following two is worse** (in `festival-edm`, 88 % of right notes went down to 46 %), so it is only done where the line leaps. That did not happen in six of the eleven songs.
+- **It can be wrong:** a tune with very wide leaps is cut in two. It happens for 4 to 16 seconds in `drum-and-bass-2`, `future-bass-c-minor`, `future-bass-b-aggressive`, `festival-zither-long` and `melodic-house`. In the last one the right notes of the line went from 91 to 84 %.
+- Tried and left out as a sign of two tunes: that both are heard clearly. It fired where there were chords, and not in `ref-1`.
+- The rule that looks for two lines in the whole song, once a quarter of it has them, was made for `ref-1`. Only that song uses it.
 
 ### The notes of the rest
 
@@ -153,13 +166,13 @@ Both rows of the rest against the notes of the score, every 10 ms, without the o
 | drum-and-bass-2 | 78% | 69% | 20% |
 | future-bass-c-minor | 62% | 82% | 21% |
 | future-bass-b-aggressive | 49% | 87% | 17% |
-| festival-zither-long | 91% | 82% | 29% |
+| festival-zither-long | 91% | 81% | 29% |
 | electronic-cumbia | 80% | 66% | 15% |
 | festival-edm | 88% | 83% | 26% |
-| melodic-house | 92% | 90% | 29% |
+| melodic-house | 92% | 88% | 29% |
 | tribal-electronic | 23% | 93% | 5% |
-| festival-zither-long-voice | 90% | 80% | 29% |
-| guardian-watch | 81% | 62% | 35% |
+| festival-zither-long-voice | 90% | 78% | 29% |
+| guardian-watch | 78% | 62% | 35% |
 
 - **Under a voice it holds.** With a sung take on top of five songs of ours, only while it sounds, and without the row of the line: 84 % of the written notes are right and 80 % of the true ones are written. With the octave, 80 % are right.
 - **Long or short**, which is whether it is under a third of a second, comes out right for 79 % of the right notes under a voice, and for 73 % without one.

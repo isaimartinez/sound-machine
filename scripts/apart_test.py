@@ -173,11 +173,12 @@ def with_and_without(name, start, sung, model, under=4):
 def split_of_the_rest(folder, rows, found, events):
     """The tune against everything else that the model calls "other": the audio, and the note that the page writes."""
     alone = {f.stem: taste.load(f).mean(0) for f in sorted((folder / "tracks").glob("*.wav"))}
+    rows = {"second": 0} | rows
     truth = {"tune": sum(x for k, x in alone.items() if k in TUNES), "back": sum(x for k, x in alone.items() if k not in TUNES | NOISE)}
     if NOISE & set(alone):
         truth["air"] = sum(alone[k] for k in NOISE & set(alone))
     got = shares({k: rows[k] for k in ("tune", "back", "air")}, {k: v for k, v in truth.items() if not isinstance(v, int)})
-    half = shares({k: rows["tune"] + rows["back"] + rows["air"] for k in ("tune", "back", "air")}, {k: v for k, v in truth.items() if not isinstance(v, int)})
+    half = shares({k: rows["tune"] + rows["second"] + rows["back"] + rows["air"] for k in ("tune", "back", "air")}, {k: v for k, v in truth.items() if not isinstance(v, int)})
     n = int(found["seconds"] * 100) + 1
     want, wrote = [set() for _ in range(n)], np.full(n, -1)
     for e in events:
@@ -201,7 +202,7 @@ def notes_of_the_rest(found, events):
         if e["part"] == "melody" and e["note"] is not None and e["force"] > 0:
             want[round(e["note"]) % 12, int(e["t"] * 100): int((e["t"] + e["d"]) * 100)] = True
     for row in found["rows"]:
-        for h in row["hits"] if row["name"] in ("tune", "back") else []:
+        for h in row["hits"] if row["name"] in ("tune", "second", "back") else []:
             wrote[h["note"] % 12, int(h["t"] * 100): int((h["t"] + h["d"]) * 100)] = True
     both, busy = (want & wrote).sum(), wrote.any(0)
     return {"right": both / max(wrote.sum(), 1), "caught": both / max(want.sum(), 1), "chance": want[:, busy].mean() if busy.any() else 0}
@@ -214,7 +215,7 @@ def one(name):
     rows = {r["name"]: r["audio"] for r in found["rows"] if r["share_db"] > -90}
     tune = split_of_the_rest(folder, rows, found, true["events"]) if "tune" in rows and any(f.stem in TUNES for f in (folder / "tracks").glob("*.wav")) else None
     if "tune" in rows:
-        rows["other"] = rows.pop("tune") + rows.pop("back") + rows.pop("air")
+        rows["other"] = rows.pop("tune") + rows.pop("back") + rows.pop("air") + rows.pop("second", 0)
     if "low" in rows:  # in the truth, any drum that is not a kick, a snare or a cymbal is percussion
         rows["percussion"] = rows["percussion"] + rows.pop("low")
     hits = {"low": []} | {r["name"]: r["hits"] for r in found["rows"]}

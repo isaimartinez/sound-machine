@@ -3,6 +3,7 @@ chords, bars and sections that can be estimated. `sm apart` runs this and makes 
 
   apart.py song.mp3 --out out/apart/ref-1     writes a WAV for each row, and apart.json
       --voice also writes two files to use in another program: the voice alone, and the song without it
+      --not-voice 1-10,94-103 moves the voice of those bars to the rest, because nobody sings there; the folder remembers it
 
 Two kinds of row, and the page says which is which: `separated` is what the model gives; `split` is our own division and is less
 certain: of the drums, by hits and by bands, and of the rest, by following the note of the tune. The rows of each add up to the
@@ -10,13 +11,13 @@ separated part, sample by sample.
 Everything is an estimate. It runs on the CPU and never downloads the model. The folder is private study: it stays in out/.
 Run it with .engines/demucs/venv/bin/python after `. .engines/env.sh`.
 """
-import argparse, hashlib, json, os, subprocess, sys
+import argparse, hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # the weights are on disk, or it stops: nothing is downloaded without asking
 
 import numpy as np
-from scipy.ndimage import binary_closing, maximum_filter1d, median_filter, minimum_filter1d, percentile_filter, uniform_filter1d
+from scipy.ndimage import binary_closing, binary_opening, maximum_filter1d, median_filter, minimum_filter1d, percentile_filter, uniform_filter1d
 from scipy.signal import butter, find_peaks, istft, resample_poly, sosfiltfilt, stft
 
 import grade, style, taste
@@ -203,7 +204,20 @@ def phrases(voice, whole):
             out[-1][1] = b
         else:
             out.append([a, b])
-    return [{"t": round(a / 100, 3), "d": round((b - a) / 100, 3), "force": 1} for a, b in out if b - a >= 15]
+    # 24 dB or more under everything that sounds with it, it is what the model left there of the others
+    power = lambda x, a, b: float((x[a * HOP: b * HOP].astype("float64") ** 2).mean()) + 1e-12
+    return [{"t": round(a / 100, 3), "d": round((b - a) / 100, 3), "force": 1} for a, b in out
+            if b - a >= 15 and db(power(voice, a, b)) - db(power(whole, a, b)) > -24]
+
+
+def no_voice(stems, first, bpm, bars):
+    """The voice part of these bars goes to the rest: the owner says that nobody sings there. A model takes some synths for a voice."""
+    fade, keep = int(0.02 * RATE), np.ones(stems["vocals"].shape[1], "float32")
+    at = lambda b: int(max(first + (b - 1) * 240 / bpm, 0) * RATE)
+    for a, b in bars:
+        keep[at(a): at(b + 1)] = 0
+    keep = uniform_filter1d(keep, fade)
+    return stems | {"vocals": stems["vocals"] * keep, "other": stems["other"] + stems["vocals"] * (1 - keep)}
 
 
 # ---- The tune
@@ -238,10 +252,13 @@ def heard(size):
     return out
 
 
-def follow(size):
-    """The note of the tune in each frame, as a MIDI number, and how clear it is. The line prefers to stay or to move little."""
+def clearness(size):
     size = even(size)
-    clear = heard(size) + 0.25 * heard(moving(size))
+    return heard(size) + 0.25 * heard(moving(size))
+
+
+def follow(clear):
+    """The note of the tune in each frame, as a MIDI number, and how clear it is. The line prefers to stay or to move little."""
     notes = np.arange(NOTE_COUNT)
     cost = np.minimum(np.abs(notes[:, None] - notes), 6) * 0.1 * clear.max(0).mean()
     score, back = clear[:, 0].copy(), np.zeros(clear.shape, int)
@@ -255,6 +272,52 @@ def follow(size):
         line[i - 1] = back[line[i], i]
     clear = clear[line, np.arange(len(line))]
     return line + LOWEST, clear / (np.percentile(clear, 80) + 1e-9)
+
+
+def follow_two(clear):
+    """Two lines at once, the upper and the lower, each preferring to stay or to move little, and how clear each one is. They are never
+    the same note, nor one an overtone of the other: that would be one sound counted twice."""
+    seen = clear[:, : clear.shape[1] // 2 * 2].reshape(NOTE_COUNT, -1, 2).mean(2)  # every other frame, which is enough
+    notes, count = np.arange(NOTE_COUNT), seen.shape[1]
+    cost = (np.minimum(np.abs(notes[:, None] - notes), 12) * 0.1 * seen.max(0).mean()).astype("float32")
+    apart = notes[:, None] - notes
+    never = (apart <= 2) | np.isin(apart, (12, 19, 24, 28, 31))
+    score = np.where(never, -1e9, seen[:, None, 0] + seen[None, :, 0]).astype("float32")
+    ups, lows = np.zeros((2, count, NOTE_COUNT, NOTE_COUNT), "uint8")
+    for i in range(1, count):
+        ways = score[:, None, :] - cost[:, :, None]
+        ups[i] = ways.argmax(0)
+        ways = ways.max(0)[:, None, :] - cost[None]
+        lows[i] = ways.argmax(2)
+        score = np.where(never, -1e9, ways.max(2) + seen[:, None, i] + seen[None, :, i])
+    up, low = np.unravel_index(score.argmax(), score.shape)
+    path = [(up, low)]
+    for i in range(count - 1, 0, -1):
+        low = lows[i, up, low]
+        up = ups[i, up, low]
+        path.append((up, low))
+    both = np.pad(np.repeat(np.array(path[::-1], int).T, 2, axis=1), ((0, 0), (0, clear.shape[1] - 2 * count)), mode="edge")
+    usual = np.percentile(clear.max(0), 80) + 1e-9
+    return [(line + LOWEST, clear[line, np.arange(len(line))] / usual) for line in both]
+
+
+def where_two(line, clear, pair):
+    """Where two tunes sound at once. Followed as one, they show as a line that leaps ten semitones or more all the time: once in
+    0.6 s, and near there once in 1.2 s. When that is a quarter of the song, and 20 s, two lines are looked for in all of it."""
+    second = RATE / HOP_WIDE
+    cuts = np.flatnonzero(np.diff(line)) + 1
+    held = [(a, b) for a, b in zip([0, *cuts], [*cuts, len(line)]) if b - a >= 4 and clear[a:b].max() > 0.5]
+    leaps = np.zeros(len(line))
+    for (a, b), (c, _) in zip(held, held[1:]):
+        leaps[c] = abs(int(line[c]) - int(line[a])) >= 10 and c - b < 0.5 * second
+    often = uniform_filter1d(leaps, int(4 * second) | 1) * second
+    two = np.zeros(len(line), bool)
+    for a, b in style.runs(binary_closing(often > 0.8, np.ones(int(2 * second)))):
+        two[a:b] = b - a >= 3 * second and often[a:b].max() > 1.7
+    if two.sum() >= max(20 * second, len(line) / 4):
+        also = uniform_filter1d(np.minimum(pair[0][1], pair[1][1]), int(2 * second) | 1) > 0.4
+        two = binary_opening(binary_closing(two | also, np.ones(int(2 * second))), np.ones(int(3 * second)))
+    return two
 
 
 def own(size, line, overtones=8):
@@ -305,13 +368,29 @@ def strokes(level, a, b, dip=4):
 
 
 def split_tune(x):
-    """The tune, the rest, and the notes of the tune. In each frame the tune gets the bins around its note and its overtones."""
+    """The tune, a second one where two sound at once, the rest, and the notes of both. In each frame a tune gets the bins around its
+    note and its overtones. Of two, the first is the upper one, so that they do not change places."""
     _, _, z = stft(x, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary="zeros")
     size = np.abs(z).astype("float32")
-    line, clear = follow(size)
+    seen = clearness(size)
+    line, clear = follow(seen)
+    pair = follow_two(seen)
+    two = where_two(line, clear, pair)
+    second = int(2 * RATE / HOP_WIDE)
+    up, low = (two & binary_opening(uniform_filter1d(gate(size, *of, two, least)[0].astype("float32"), second) > 0.3, np.ones(second // 2)) if two.any() else two
+               for of, least in ((pair[0], 0.2), (pair[1], 0.08)))
+    two = up & low  # where only one of them really sounds, up or down, that one is the tune
+    pick = lambda k: np.select([up, low], [pair[0][k], pair[1][k]], (line, clear)[k])
+    tune, notes, mask = tune_of(z, size, pick(0), pick(1), np.ones(len(two), bool), 0.2, len(x))
+    second, others, _ = tune_of(z * (1 - mask), size, *pair[1], two, 0.08, len(x)) if two.any() else (np.zeros_like(tune), [], None)
+    return tune, second, x - tune - second, notes, others
+
+
+def gate(size, line, clear, where, least):
+    """Where a line that has been followed is really heard, and its level. `least` is its share of what sounds."""
     sounds, level = uniform_filter1d(size.sum(0), 5), own(size, line)
     share = uniform_filter1d(level / ((size[8:700] ** 2).sum(0) + 1e-12), 9)  # of what sounds, how much is the line
-    on = (clear > 0.35) & (share > 0.2) & (even(size).sum(0) > 0.05) & (sounds > np.percentile(sounds, 95) / 100) & ~tails((size ** 2).sum(0))
+    on = where & (clear > 0.35) & (share > least) & (even(size).sum(0) > 0.05) & (sounds > np.percentile(sounds, 95) / 100) & ~tails((size ** 2).sum(0))
     whole = [part for a, b in style.runs(on) for part in np.split(np.arange(a, b), np.flatnonzero(np.diff(line[a:b])) + 1)]
     sure = np.zeros(len(on))
     for part in whole:
@@ -319,18 +398,24 @@ def split_tune(x):
     near = maximum_filter1d(sure, 2 * int(0.3 * RATE / HOP_WIDE) + 1)
     for part in whole:  # a doubtful note stays beside a clear one. Alone, it is what is left of a chord that dies away
         on[part] = near[part].any() and (clear[part].max() >= 0.6 or (share[part].max() >= 0.5 and clear[part].max() >= 0.42))
+    return on, level
+
+
+def tune_of(z, size, line, clear, where, least, length):
+    """The audio and the notes of a line that has been followed, and what it takes of the spectrum."""
+    on, level = gate(size, line, clear, where, least)
     mask = np.zeros(size.shape, "float32")
     for note in np.unique(line):
         mask[:, (line == note) & on] = comb(PITCH, note)[:, None]
     _, y = istft(z * mask, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary=True)
-    tune = np.pad(y, (0, max(len(x) - len(y), 0)))[: len(x)].astype("float32")
+    tune = np.pad(y, (0, max(length - len(y), 0)))[:length].astype("float32")
     step, notes, top = HOP_WIDE / RATE, [], np.sqrt(np.percentile(level[on], 95)) + 1e-9 if on.any() else 1
     for a, b in style.runs(on):
         for part in np.split(np.arange(a, b), np.flatnonzero(np.diff(line[a:b])) + 1):
             for i, j in strokes(level, part[0], part[-1] + 1):
                 if j - i >= 4:  # 0.09 s: less is a slide
                     notes.append({"t": round(float(i * step), 3), "d": round(float((j - i) * step), 3), "note": int(line[i]), "force": round(float(min(np.sqrt(level[i:j].mean()) / top, 1)), 2)})
-    return tune, x - tune, notes
+    return tune, notes, mask
 
 
 def split_back(rest, notes, line):
@@ -534,10 +619,14 @@ def find_hits(drums):
     return {"kick": own, "low": low, "snare": claps, "hats": ticks(drums, kicks, claps)}
 
 
-def take(audio, stems):
-    """Everything the page draws, and the audio of each row."""
-    mono = {k: v.mean(0) for k, v in stems.items()}
+def take(audio, stems, silent=()):
+    """Everything the page draws, and the audio of each row. In the bars of `silent` nobody sings, whatever the model says."""
     song, problems = grid(audio, stems)
+    if silent and problems:
+        sys.exit("--not-voice needs the bars of the song, and they could not be found.")
+    if silent:
+        stems = no_voice(stems, song["first_bar_at"], song["tempo"]["bpm"], silent)
+    mono = {k: v.mean(0) for k, v in stems.items()}
     whole = db((audio.mean(0) ** 2).mean())
     share = lambda x: round(float(db((x ** 2).mean()) - whole), 1)
     hits = find_hits(mono["drums"]) if share(mono["drums"]) > EMPTY else {k: [] for k in DRUMS}
@@ -553,10 +642,11 @@ def take(audio, stems):
         {"name": "vocals", "group": "voice", "kind": "separated", "audio": mono["vocals"], "hits": phrases(mono["vocals"], audio.mean(0)) if share(mono["vocals"]) > EMPTY else []},
     ]
     if share(mono["other"]) > EMPTY:
-        tune, rest, notes = split_tune(mono["other"])
-        played = chord_notes(mono["other"], notes)
-        back, air, shine = split_back(rest, played, notes)
+        tune, second, rest, notes, others = split_tune(mono["other"])
+        played = chord_notes(mono["other"], notes + others)
+        back, air, shine = split_back(rest, played, notes + others)
         rows += [{"name": "tune", "group": "other", "kind": "split", "audio": tune + shine, "hits": notes},
+                 *([{"name": "second", "group": "other", "kind": "split", "audio": second, "hits": others}] if others else []),
                  {"name": "back", "group": "other", "kind": "split", "audio": back, "hits": played},
                  {"name": "air", "group": "other", "kind": "split", "audio": air, "hits": []}]
     else:
@@ -567,7 +657,7 @@ def take(audio, stems):
         row["faint"] = row["share_db"] <= EMPTY
     seconds = audio.shape[1] / RATE
     tones, low = taste.chroma(tonal), taste.chroma(mono["bass"])
-    out = {"seconds": round(seconds, 3), "problems": problems, "rows": rows}
+    out = {"seconds": round(seconds, 3), "problems": problems, "rows": rows, "not_voice": [list(b) for b in silent]}
     if problems:
         return out | {"bpm": None, "bar": None, "first": 0, "harmony": (song or {}).get("harmony") or taste.key_of(tones, low), "sections": [], "chords": []}
     bar, first = 240 / song["tempo"]["bpm"], song["first_bar_at"]
@@ -585,21 +675,37 @@ def take(audio, stems):
                   "sections": [{"name": p["kind"], "from": edge(p["from_bar"]), "to": edge(p["to_bar"])} for p in song["form"]["parts"]]}
 
 
+def bars_of(text):
+    """"1-10,94" is [[1, 10], [94, 94]], and "none" is []."""
+    if text == "none":
+        return []
+    if not re.fullmatch(r"\d+(-\d+)?(,\d+(-\d+)?)*", text):
+        sys.exit("--not-voice takes bars, as 1-10,94-103, or none.")
+    pairs = [[int(n) for n in part.split("-")] for part in text.split(",")]
+    return [[p[0], p[-1]] for p in pairs]
+
+
 def main():
     import soundfile as sf
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("file")
     args.add_argument("--out", required=True)
     args.add_argument("--voice", action="store_true")
+    args.add_argument("--not-voice", help="bars where nobody sings, as 1-10,94-103; kept for the next time, and none forgets them")
     args = args.parse_args()
     folder = Path(args.out)
     audio, stems, sha = separated(args.file, folder)
-    found = take(audio, stems)
+    kept = json.loads((folder / "separated.json").read_text())
+    if args.not_voice:
+        kept["not_voice"] = bars_of(args.not_voice)
+        (folder / "separated.json").write_text(json.dumps(kept) + "\n")
+    found = take(audio, stems, kept.get("not_voice", ()))
     for row in found["rows"]:
         x = row.pop("audio")
         row["file"] = f"row-{row['name']}.wav"
         sf.write(folder / row["file"], np.stack([x, x], 1), RATE, subtype="FLOAT")
     if args.voice:
+        stems = no_voice(stems, found["first"], found["bpm"], found["not_voice"]) if found["not_voice"] else stems
         found["voice"] = voice_files(args.file, folder, audio, stems, found)
     checked = grade.grade(args.file)
     quality = {"codec": checked["file"]["codec"], "kbps": checked["file"]["kbps"], "faults": [f"{grade.FAULTS[k][0]} ({why})" for k, why in checked["faults"].items()]}
