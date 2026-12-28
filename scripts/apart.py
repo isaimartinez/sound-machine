@@ -3,8 +3,9 @@ chords, bars and sections that can be estimated. `sm apart` runs this and makes 
 
   apart.py song.mp3 --out out/apart/ref-1     writes a WAV for each row, and apart.json
 
-Two kinds of row, and the page says which is which: `separated` is what the model gives; `split` is our own division of the
-drums, by hits and by bands, and is less certain. The rows of the drums add up to the separated drums, sample by sample.
+Two kinds of row, and the page says which is which: `separated` is what the model gives; `split` is our own division and is less
+certain: of the drums, by hits and by bands, and of the rest, by following the note of the tune. The rows of each add up to the
+separated part, sample by sample.
 Everything is an estimate. It runs on the CPU and never downloads the model. The folder is private study: it stays in out/.
 Run it with .engines/demucs/venv/bin/python after `. .engines/env.sh`.
 """
@@ -22,6 +23,8 @@ from detect_hits import find, level, place_kick, snares
 from taste import HOP, NOTES, RATE, db
 
 SIZE, STEP = 2048, 512  # of the spectra that split the drums
+WIDE, HOP_WIDE = 4096, 1024  # of those that take the tune out of the chords
+LOWEST, NOTE_COUNT = 52, 48  # the notes that a tune may have, as MIDI numbers
 TAIL = 24  # frames (0.28 s) that the sound of one hit may last
 DRUMS = ("kick", "low", "snare", "hats")  # low: another low drum, only when there is one
 EMPTY = -30  # dB under the whole song: a part this quiet may be only what leaks from the others. Measured, see the docs
@@ -215,6 +218,58 @@ def phrases(voice, whole):
     return [{"t": round(a / 100, 3), "d": round((b - a) / 100, 3), "force": 1} for a, b in out if b - a >= 15]
 
 
+# ---- The tune
+
+def follow(size):
+    """The note of the tune in each frame, as a MIDI number, and how clear it is. A note is heard by itself and by its overtones,
+    and the line prefers to stay or to move little."""
+    log = np.log1p(50 * size / (np.percentile(size.max(0), 90) + 1e-9))
+    log = np.maximum(log - uniform_filter1d(log, 31, axis=0), 0)
+    heard = np.zeros((NOTE_COUNT, size.shape[1]), "float32")
+    for n in range(NOTE_COUNT):
+        for k in range(1, 7):
+            i = 440 * 2 ** ((n + LOWEST - 69) / 12) * k * WIDE / RATE
+            heard[n] += 0.8 ** (k - 1) * log[int(i - 0.5): int(i + 1.5) + 1].max(0)
+    notes = np.arange(NOTE_COUNT)
+    cost = np.minimum(np.abs(notes[:, None] - notes), 6) * 0.1 * heard.max(0).mean()
+    score, back = heard[:, 0].copy(), np.zeros(heard.shape, int)
+    for i in range(1, heard.shape[1]):
+        ways = score - cost
+        back[:, i] = ways.argmax(1)
+        score = ways.max(1) + heard[:, i]
+    line = np.zeros(heard.shape[1], int)
+    line[-1] = score.argmax()
+    for i in range(len(line) - 1, 0, -1):
+        line[i - 1] = back[line[i], i]
+    clear = heard[line, np.arange(len(line))]
+    return line + LOWEST, clear / (np.percentile(clear, 80) + 1e-9)
+
+
+def split_tune(x):
+    """The tune, the rest, and the notes of the tune. In each frame the tune gets the bins around its note and its overtones."""
+    _, _, z = stft(x, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary="zeros")
+    size = np.abs(z).astype("float32")
+    line, clear = follow(size)
+    sounds = uniform_filter1d(size.sum(0), 5)
+    on = (clear > 0.35) & (sounds > np.percentile(sounds, 95) / 20)
+    pitch = 69 + 12 * np.log2(np.maximum(np.fft.rfftfreq(WIDE, 1 / RATE), 20) / 440)
+    mask = np.zeros(size.shape, "float32")
+    for note in np.unique(line):
+        comb = np.zeros(len(pitch))
+        for k in range(1, 25):
+            if 440 * 2 ** ((note - 69) / 12) * k < 16000:
+                comb = np.maximum(comb, np.exp(-0.5 * ((pitch - note - 12 * np.log2(k)) / 0.4) ** 2))
+        mask[:, (line == note) & on] = comb[:, None]
+    _, y = istft(z * mask, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary=True)
+    tune = np.pad(y, (0, max(len(x) - len(y), 0)))[: len(x)].astype("float32")
+    step, notes, top = HOP_WIDE / RATE, [], np.percentile(sounds, 98) + 1e-9
+    for a, b in style.runs(on):
+        for part in np.split(np.arange(a, b), np.flatnonzero(np.diff(line[a:b])) + 1):
+            if len(part) >= 4:  # 0.09 s: less is a slide
+                notes.append({"t": round(float(part[0] * step), 3), "d": round(float(len(part) * step), 3), "note": int(line[part[0]]), "force": round(float(min(sounds[part].max() / top, 1)), 2)})
+    return tune, x - tune, notes
+
+
 # ---- Chords
 
 def chords(tones, bass, edges):
@@ -314,8 +369,13 @@ def take(audio, stems):
         {"name": "percussion", "group": "drums", "kind": "split", "audio": drums["percussion"], "hits": []},
         {"name": "bass", "group": "bass", "kind": "separated", "audio": mono["bass"], "hits": bass_notes(mono["bass"]) if share(mono["bass"]) > EMPTY else []},
         {"name": "vocals", "group": "voice", "kind": "separated", "audio": mono["vocals"], "hits": phrases(mono["vocals"], audio.mean(0)) if share(mono["vocals"]) > EMPTY else []},
-        {"name": "other", "group": "other", "kind": "separated", "audio": mono["other"], "hits": attacks(mono["other"]) if share(mono["other"]) > EMPTY else []},
     ]
+    if share(mono["other"]) > EMPTY:
+        tune, back, notes = split_tune(mono["other"])
+        rows += [{"name": "tune", "group": "other", "kind": "split", "audio": tune, "hits": notes},
+                 {"name": "back", "group": "other", "kind": "split", "audio": back, "hits": attacks(mono["other"])}]
+    else:
+        rows.append({"name": "other", "group": "other", "kind": "separated", "audio": mono["other"], "hits": []})
     rows = [row for row in rows if row["name"] != "low" or row["hits"]]
     for row in rows:
         row["share_db"] = share(row["audio"])

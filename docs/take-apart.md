@@ -4,7 +4,7 @@
 It is for hearing what a song is made of. Everything on the page is an estimate from the audio, and the page says so.
 
 **In short:** the kick, the bass and the drums as a whole come out well, and tempo, bar lines and most chords are right. The snare and the hats are only a rough split.
-A lead synth can land in the voice row when nobody sings. Two synths that play together cannot be told apart.
+A lead synth can land in the voice row when nobody sings. The line in front of the rest can be followed when it leads, and not when it is buried. Two synths that play the same chords cannot be told apart.
 
 It runs on this machine, on the processor, and sends nothing. It needs demucs, with weights that are already on disk.
 
@@ -22,7 +22,8 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 | Lo que sobra | What no hit explains: toms, noise, hand drums, leftovers | None |
 | Bajo | **Separated** by the model | Estimated notes, with their names |
 | Voz | Separated | Where something sounds, not the words or the notes |
-| Lo demás | Separated: every chord, lead and effect together | Where something enters, not which note |
+| Línea principal | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
+| Acordes y fondo | What is left of the rest: chords, effects and leftovers of the line | Where something enters, not which note |
 
 Each row says "separado", "división", or "casi nada" when it is 30 dB or more under the song. Above them, an estimated chord for each stretch, and the sections by how full they are: a computer hears that, not which one is the hook.
 With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest.
@@ -36,6 +37,8 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 3. Kicks that sound 1.3 times or more above the usual pitch of the kicks, when there are at least 8, are another drum.
 4. Each drum gets one or two sounds, learnt first from the moments when it plays alone. The drums are then shared between them. The rows add up to the separated drums, sample by sample.
 5. The bass gives notes from its pitch. Tempo, bar line, key and sections come from `taste.py` ([taste.md](taste.md)), and the chords from the notes of all but the drums, half a bar at a time or longer.
+6. In what is neither drums, bass nor voice, the note that is heard most is followed, by itself and by its overtones; the line prefers to move little.
+   The row takes the sound around that note and its overtones, and the other row is what is left. The two add up to the separated part.
 
 No language model and no chance: the same file gives the same page. Made twice, the page of `ref-5` was the same byte by byte.
 
@@ -65,7 +68,7 @@ The limits of the hits were chosen while looking at the first five songs, and th
 
 `guardian-watch` has no kick, snare or hats, and no beat.
 
-**The marks.** Found of true, and `+` those that are not there. A hit counts within 50 ms. "Attacks" are the moments when something enters in "Lo demás". `?` is a key that the page gives as unsure.
+**The marks.** Found of true, and `+` those that are not there. A hit counts within 50 ms. "Attacks" are the moments when something enters in the rest: the marks of "Acordes y fondo". `?` is a key that the page gives as unsure.
 
 | Song | bpm | line, in beats | kicks | another low drum | snares | hats | bass notes: found, right, octave | attacks | chords, roots | key |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -84,6 +87,30 @@ The limits of the hits were chosen while looking at the first five songs, and th
 | round-7 | 117.00 of 117 | 0.0 | 108/108 +0 | none | 52/56 +0 | 254/282 +1 | 40, 20, 20 of 58 +41 | 111/267 +96 | 40, 40 of 48 | E major? |
 
 In `festival-zither-long-voice`, with two sung takes on top, the voice sounds in 37% of the time; marked in 89% of it, and in 40% of the rest.
+
+### The rest, split in two
+
+The owner asked for it: "veo mucho valor en que desmenuzes 'Lo demás' tambien". Measured against each synth rendered alone (`node scripts/apart_tracks.mjs scores/…`).
+"Before" is how much of the separated rest was the tune: the row has to be purer than that to be worth something. The method was chosen on the last nine songs; the first two were kept apart.
+
+| Song | there is a tune | before | Línea principal: right, caught | Acordes y fondo: right, caught | a note is written | right note | right octave | written with no tune |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| round-7 | 94% | 8% | 8%, 44% | 72%, 66% | 99% | 42% | 24% | 48% |
+| piano-wall-full | 89% | 31% | 24%, 43% | 50%, 70% | 98% | 86% | 82% | 79% |
+| big-room-2 | 61% | 56% | 59%, 67% | 37%, 67% | 97% | 75% | 46% | 73% |
+| drum-and-bass-2 | 64% | 66% | 75%, 80% | 31%, 77% | 100% | 94% | 86% | 71% |
+| future-bass-c-minor | 68% | 42% | 56%, 68% | 44%, 81% | 95% | 83% | 63% | 52% |
+| future-bass-b-aggressive | 41% | 30% | 44%, 66% | 50%, 76% | 92% | 88% | 85% | 54% |
+| festival-zither-long | 90% | 54% | 51%, 66% | 41%, 72% | 97% | 79% | 70% | 60% |
+| electronic-cumbia | 55% | 56% | 84%, 82% | 47%, 84% | 100% | 98% | 98% | 53% |
+| festival-edm | 65% | 37% | 57%, 76% | 50%, 69% | 100% | 84% | 56% | 69% |
+| melodic-house | 85% | 48% | 66%, 71% | 67%, 87% | 100% | 88% | 79% | 66% |
+| tribal-electronic | 28% | 65% | 50%, 45% | 9%, 70% | 94% | 60% | 52% | 75% |
+
+- **When the tune leads, it works:** in seven of the nine songs the row is purer than what it came from, and in six of the nine the note is right 83 to 98 % of the time, without counting the octave. In `festival-zither-long` and `tribal-electronic` the row is less pure than the part it came from.
+- **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune. In `piano-wall-full` the notes are right (86 %), and the audio is less pure than before.
+- **It also writes notes where there is no tune:** in half to four fifths of that time. That is why the row is called "Línea principal" and not "Melodía".
+- **Tried and left out:** held against struck sounds (hardly better than cutting the part in half), what is in the centre against what is wide (no better than that), and what moves against what stays (a little better, and less than following the note).
 
 ### What failed
 

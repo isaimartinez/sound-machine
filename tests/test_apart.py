@@ -95,6 +95,21 @@ class Notes(unittest.TestCase):
         self.assertEqual(apart.bass_notes(np.zeros(RATE * 2)), [])
 
 
+class Tune(unittest.TestCase):
+    def test_the_tune_leaves_the_chords_and_its_notes_are_written(self):
+        tone = lambda note, seconds: sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * np.arange(int(seconds * RATE)) / RATE) / k for k in range(1, 9))
+        want = [72, 76, 79, 77, 74, 71, 72, 79]
+        tune = np.concatenate([0.3 * tone(n, 0.5) for n in want]).astype("float32")
+        back = sum(0.05 * tone(n, 4) for n in (55, 60, 64)).astype("float32")
+        found, rest, notes = apart.split_tune(tune + back)
+        self.assertLess(np.abs(found + rest - tune - back).max(), 1e-5)
+        long = [n["note"] % 12 for n in notes if n["d"] > 0.2]
+        self.assertEqual(long, [n % 12 for n in want])
+        alike = lambda a, b: float(a @ b / np.sqrt((a @ a) * (b @ b)))
+        self.assertGreater(alike(found, tune), 0.97)
+        self.assertGreater(alike(rest, back), 0.6)
+
+
 class Chords(unittest.TestCase):
     def test_the_chords_of_a_clean_part(self):
         tones, bass = np.zeros((800, 12)), np.zeros((800, 12))
