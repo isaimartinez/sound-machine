@@ -168,3 +168,11 @@
 - Bars 98 and 99 were leftovers, 28 dB under the song. Bars 101 and 102 are the same recording as the hum of bars 1 and 9 (alike 0.87 to 0.89, where 1 is identical), so all of them went to the tune, by hand, with `--not-voice`.
 - The group is called "Melodía y acordes" now: "cambiale el nombre a 'lo demas'".
 - A new test class with the name of an old one hid it again. The number of tests that ran gave it away.
+
+## 2026-12-28: dots in the chords, and horns over an arpeggio
+
+- The owner, on `ref-5`: "separaste perfecto la linea principal de los acordes. solo en los acordes qudaron unos puntos pequeños como los del compas 1 y 2 que no van". They were the attack of a sound, read as five notes at once.
+- And: "al inicio es como el arpegio, pero luego son unas trompetas alargadas sonando sonan. justo en el compas 51 se fusionan las dos". What stays and what moves are followed apart there.
+- The first sign for it went off in half of `ref-2`. A horn is one note and a held chord is several: that told them apart.
+- A click of ours went to the page that the owner was playing, because they had changed tabs. Now each click names its tab.
+- A loop that waited for a job read its own output and wrote 5 GB before it was stopped. Name the file to wait for, never "the latest one".

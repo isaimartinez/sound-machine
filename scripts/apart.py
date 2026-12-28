@@ -240,26 +240,26 @@ def moving(size, seconds=1):
     return np.maximum(size - stays, 0)
 
 
-def heard(size):
+def heard(size, lowest=LOWEST, count=NOTE_COUNT):
     """How clearly each note is heard in each frame, by itself and by its overtones."""
     log = np.log1p(50 * size / (np.percentile(size.max(0), 90) + 1e-9))
     log = np.maximum(log - uniform_filter1d(log, 31, axis=0), 0)
-    out = np.zeros((NOTE_COUNT, size.shape[1]), "float32")
-    for n in range(NOTE_COUNT):
+    out = np.zeros((count, size.shape[1]), "float32")
+    for n in range(count):
         for k in range(1, 7):
-            i = 440 * 2 ** ((n + LOWEST - 69) / 12) * k * WIDE / RATE
+            i = 440 * 2 ** ((n + lowest - 69) / 12) * k * WIDE / RATE
             out[n] += 0.8 ** (k - 1) * log[int(i - 0.5): int(i + 1.5) + 1].max(0)
     return out
 
 
-def clearness(size):
+def clearness(size, *notes):
     size = even(size)
-    return heard(size) + 0.25 * heard(moving(size))
+    return heard(size, *notes) + 0.25 * heard(moving(size), *notes)
 
 
-def follow(clear):
+def follow(clear, lowest=LOWEST):
     """The note of the tune in each frame, as a MIDI number, and how clear it is. The line prefers to stay or to move little."""
-    notes = np.arange(NOTE_COUNT)
+    notes = np.arange(len(clear))
     cost = np.minimum(np.abs(notes[:, None] - notes), 6) * 0.1 * clear.max(0).mean()
     score, back = clear[:, 0].copy(), np.zeros(clear.shape, int)
     for i in range(1, clear.shape[1]):
@@ -271,7 +271,7 @@ def follow(clear):
     for i in range(len(line) - 1, 0, -1):
         line[i - 1] = back[line[i], i]
     clear = clear[line, np.arange(len(line))]
-    return line + LOWEST, clear / (np.percentile(clear, 80) + 1e-9)
+    return line + lowest, clear / (np.percentile(clear, 80) + 1e-9)
 
 
 def follow_two(clear):
@@ -301,12 +301,17 @@ def follow_two(clear):
     return [(line + LOWEST, clear[line, np.arange(len(line))] / usual) for line in both]
 
 
+def same_note(line):
+    """From where to where a line stays on each note."""
+    cuts = np.flatnonzero(np.diff(line)) + 1
+    return list(zip([0, *cuts], [*cuts, len(line)]))
+
+
 def where_two(line, clear, pair):
     """Where two tunes sound at once. Followed as one, they show as a line that leaps ten semitones or more all the time: once in
     0.6 s, and near there once in 1.2 s. When that is a quarter of the song, and 20 s, two lines are looked for in all of it."""
     second = RATE / HOP_WIDE
-    cuts = np.flatnonzero(np.diff(line)) + 1
-    held = [(a, b) for a, b in zip([0, *cuts], [*cuts, len(line)]) if b - a >= 4 and clear[a:b].max() > 0.5]
+    held = [(a, b) for a, b in same_note(line) if b - a >= 4 and clear[a:b].max() > 0.5]
     leaps = np.zeros(len(line))
     for (a, b), (c, _) in zip(held, held[1:]):
         leaps[c] = abs(int(line[c]) - int(line[a])) >= 10 and c - b < 0.5 * second
@@ -318,6 +323,47 @@ def where_two(line, clear, pair):
         also = uniform_filter1d(np.minimum(pair[0][1], pair[1][1]), int(2 * second) | 1) > 0.4
         two = binary_opening(binary_closing(two | also, np.ones(int(2 * second))), np.ones(int(3 * second)))
     return two
+
+
+def lowest_tone(x, a, b):
+    """The pitch that is loudest from 45 to 53.5 between two frames, read finely. Down there the overtones of a long note confuse."""
+    from_, long = max(a * HOP_WIDE, 0), max((b - a) * HOP_WIDE, int(0.2 * RATE))
+    piece = x[from_: from_ + long]
+    size, pitch = np.abs(np.fft.rfft(piece * np.hanning(len(piece)), 1 << 17)), 69 + 12 * np.log2(np.maximum(np.fft.rfftfreq(1 << 17, 1 / RATE), 1) / 440)
+    use = (pitch > 45) & (pitch < 53.5)
+    return int(round(pitch[use][size[use].argmax()]))
+
+
+def where_held(x, size):
+    """Where one long note sounds over an arpeggio, as horns do: two tunes that a leap does not give away, because they are close. What
+    stays for half a second is followed apart from what comes and goes. Gives where, both lines, and the level of the long one.
+    One note has to be most of what stays, or it is a chord; and the notes that move, a good part of what moves, or it is a leftover."""
+    second, notes = RATE / HOP_WIDE, (CHORD_LOWEST, LOWEST + NOTE_COUNT - CHORD_LOWEST)
+    around = lambda x, s: uniform_filter1d(np.asarray(x, "float64"), int(s * second) | 1)
+    moves = moving(size, 0.5)
+    stays = size - moves
+    long, sure = follow(clearness(stays, *notes), CHORD_LOWEST)
+    spans = same_note(long)
+    for (_, b), (c, d), (e, _) in zip(spans, spans[1:], spans[2:]):  # a note of the arpeggio does not break the long one
+        if long[b - 1] == long[e] and d - c < 0.5 * second:
+            long[c:d] = long[e]
+    lasts = np.zeros(len(long), bool)
+    for a, b in same_note(long):
+        lasts[a:b] = b - a >= 0.8 * second and sure[a:b].mean() > 0.7
+    clear = clearness(moves, *notes)
+    same = np.isin(np.abs(np.arange(len(clear))[:, None] + CHORD_LOWEST - long), (0, 1, 12, 19, 24))
+    quick, seen = follow(clear * np.where(lasts & same, 0.3, 1), CHORD_LOWEST)  # the pulse of the long note is not another one
+    starts = np.zeros(len(quick))
+    for a, b in same_note(quick):
+        starts[a] = 4 <= b - a < 0.45 * second and seen[a:b].max() > 0.6
+        if b - a >= 4 and quick[a] <= 52:
+            quick[a:b] = lowest_tone(x, a, b)
+    power, held, played = lambda x: around((x[8:700] ** 2).sum(0), 2) + 1e-9, own(stays, long), own(moves, quick)
+    on = (around(lasts, 2) > 0.5) & (around(held, 1) > around(played, 1)) & (around(starts, 2) * second > 2.5)
+    two = np.zeros(len(on), bool)
+    for a, b in style.runs(binary_opening(binary_closing(on, np.ones(int(1.5 * second))), np.ones(int(1.5 * second)))):
+        two[a:b] = np.median((around(held, 2) / power(stays))[a:b]) > 0.75 and np.median((around(played, 2) / power(moves))[a:b]) > 0.4
+    return two, [(long, sure), (quick, 0.8 * seen)], held  # less sure of what is under another
 
 
 def own(size, line, overtones=8):
@@ -376,12 +422,15 @@ def split_tune(x):
     line, clear = follow(seen)
     pair = follow_two(seen)
     two = where_two(line, clear, pair)
+    held, apart, calm = where_held(x, size)  # the long note is the main one there, and the arpeggio the second
+    pair = [tuple(np.where(held, a, b) for a, b in zip(*both)) for both in zip(apart, pair)]
+    two |= held
     second = int(2 * RATE / HOP_WIDE)
     up, low = (two & binary_opening(uniform_filter1d(gate(size, *of, two, least)[0].astype("float32"), second) > 0.3, np.ones(second // 2)) if two.any() else two
                for of, least in ((pair[0], 0.2), (pair[1], 0.08)))
     two = up & low  # where only one of them really sounds, up or down, that one is the tune
     pick = lambda k: np.select([up, low], [pair[0][k], pair[1][k]], (line, clear)[k])
-    tune, notes, mask = tune_of(z, size, pick(0), pick(1), np.ones(len(two), bool), 0.2, len(x))
+    tune, notes, mask = tune_of(z, size, pick(0), pick(1), np.ones(len(two), bool), 0.2, len(x), np.where(held & up, calm, 0))
     second, others, _ = tune_of(z * (1 - mask), size, *pair[1], two, 0.08, len(x)) if two.any() else (np.zeros_like(tune), [], None)
     return tune, second, x - tune - second, notes, others
 
@@ -401,9 +450,11 @@ def gate(size, line, clear, where, least):
     return on, level
 
 
-def tune_of(z, size, line, clear, where, least, length):
-    """The audio and the notes of a line that has been followed, and what it takes of the spectrum."""
+def tune_of(z, size, line, clear, where, least, length, calm=0):
+    """The audio and the notes of a line that has been followed, and what it takes of the spectrum. `calm` is its level where another
+    one plays over it, which would cut it in pieces."""
     on, level = gate(size, line, clear, where, least)
+    level = np.where(calm, calm, level)
     mask = np.zeros(size.shape, "float32")
     for note in np.unique(line):
         mask[:, (line == note) & on] = comb(PITCH, note)[:, None]

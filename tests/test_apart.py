@@ -193,6 +193,27 @@ class TwoTunes(unittest.TestCase):
         self.assertEqual(apart.split_tune((0.1 * self.played([72, 76, 79, 77, 74, 71] * 4, 0.5)).astype("float32"))[4], [])
 
 
+class HeldAndQuick(unittest.TestCase):
+    def sound(self, long, quick):
+        t = np.arange(int(2 * RATE)) / RATE
+        fade = np.exp(-np.arange(int(0.25 * RATE)) / RATE / 0.1)
+        horns = np.concatenate([sum(Rest.tone(n, 2) for n in notes) * np.minimum(1, np.minimum(t / 0.2, (2 - t) / 0.2)) for notes in long])
+        return (0.1 * horns + 0.09 * np.tile(np.concatenate([Rest.tone(n, 0.25) * fade for n in quick]), 2 * len(long))[: len(horns)]).astype("float32")
+
+    def test_a_long_note_over_an_arpeggio_gets_the_row_of_the_tune_and_the_arpeggio_the_second(self):
+        x = self.sound([[57], [60], [53], [57]], [50, 55, 58, 62])
+        tune, second, rest, notes, others = apart.split_tune(x)
+        self.assertLess(np.abs(tune + second + rest - x).max(), 1e-5)
+        self.assertEqual([n["note"] for n in notes if n["d"] > 1], [57, 60, 53, 57])
+        self.assertGreater(np.mean([n["note"] in (50, 55, 58, 62) for n in others]), 0.9)
+        self.assertGreater(len(others), 15)
+
+    def test_a_chord_under_an_arpeggio_is_no_tune(self):
+        x = self.sound([[57, 60, 64], [53, 57, 60]] * 2, [69, 72, 76, 81])
+        size = np.abs(apart.stft(x, RATE, nperseg=apart.WIDE, noverlap=apart.WIDE - apart.HOP_WIDE)[2]).astype("float32")
+        self.assertFalse(apart.where_held(x, size)[0].any())
+
+
 class NobodySings(unittest.TestCase):
     def test_what_the_model_leaves_under_everything_else_is_no_voice(self):
         song = np.sin(np.arange(12 * RATE) / 20)

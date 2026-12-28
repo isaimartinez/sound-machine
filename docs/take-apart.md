@@ -24,7 +24,7 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 | Bajo | **Separated** by the model | Estimated notes, with their names |
 | Voz | Separated | Where something sounds, not the words or the notes. A phrase 24 dB or more under the song is a leftover and is not marked |
 | Línea principal | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
-| Segunda línea | A split, only when two tunes sound at once: the lower of the two | Its notes |
+| Segunda línea | A split, only when two tunes sound at once: the lower of the two, or the arpeggio under a long note | Its notes |
 | Acordes | The other notes of the rest: chords and whatever else plays at once. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
 | Fondo | What no written note explains: air, noise, tails of reverb, effects, and some of the body of the chords | None |
 
@@ -43,8 +43,9 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 6. In what is neither drums, bass nor voice, the note that is heard most is followed, by itself and by its overtones; the line prefers to move little.
    Each passage counts against its own loudness. The row takes the sound around that note and its overtones.
    Where that line leaps ten semitones or more all the time, two tunes are playing: then two are followed at once, and the upper one is the main one. Where only one of them really sounds, it is the main one.
+   A long note over an arpeggio is found in another way: what stays for half a second is followed apart from what comes and goes. The long one is the main one.
 7. The notes of "Acordes" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
-   A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. The notes that "Línea principal" already has are left out.
+   A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. Those under 130 ms are left out when they are soft or come two or more at once: they are the attack of a sound. The notes that "Línea principal" already has are left out.
 8. In what the line leaves, what is around those notes or stands out of its surroundings while they sound is "Acordes", and what is spread is "Fondo". The rows add up to the separated part.
 
 **When the model takes a synth for a voice**, say so: `sm apart song.mp3 --not-voice 1-10,94-103`. What it had put in "Voz" in those bars goes to the rest and is split like it. The folder of the song remembers it, `--not-voice none` forgets it, and the page says that it was corrected by hand.
@@ -112,9 +113,9 @@ The owner asked for it in two steps: "veo mucho valor en que desmenuzes 'Lo dem�
 | big-room-2 | 61% | 56%, 30%, 0% | 58%, 64% | 34%, 59% | 0%, – | 84% | 78% | 50% | 54% |
 | drum-and-bass-2 | 64% | 66%, 14%, 0% | 75%, 81% | 31%, 62% | 0%, – | 94% | 94% | 89% | 62% |
 | future-bass-c-minor | 68% | 42%, 34%, 0% | 54%, 64% | 38%, 68% | 0%, – | 83% | 84% | 68% | 30% |
-| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 44%, 61% | 42%, 63% | 0%, – | 74% | 92% | 83% | 39% |
+| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 43%, 61% | 43%, 63% | 0%, – | 74% | 92% | 83% | 39% |
 | festival-zither-long | 90% | 54%, 32%, 0% | 52%, 67% | 40%, 63% | 0%, 23% | 92% | 83% | 77% | 43% |
-| electronic-cumbia | 55% | 56%, 26%, 0% | 78%, 85% | 41%, 54% | 0%, – | 100% | 98% | 98% | 42% |
+| electronic-cumbia | 55% | 56%, 26%, 0% | 78%, 85% | 41%, 53% | 0%, – | 100% | 98% | 98% | 42% |
 | festival-edm | 65% | 37%, 46%, 0% | 60%, 77% | 51%, 63% | 0%, – | 98% | 89% | 66% | 50% |
 | melodic-house | 85% | 48%, 45%, 0% | 64%, 72% | 64%, 76% | 1%, 46% | 97% | 84% | 71% | 38% |
 | tribal-electronic | 28% | 65%, 10%, 0% | 53%, 46% | 7%, 53% | 0%, – | 94% | 64% | 57% | 57% |
@@ -151,6 +152,13 @@ Tried and left out: splitting by how long a sound stays, or by how much it stand
 - Tried and left out as a sign of two tunes: that both are heard clearly. It fired where there were chords, and not in `ref-1`.
 - The rule that looks for two lines in the whole song, once a quarter of it has them, was made for `ref-1`. Only that song uses it.
 
+**A long note over an arpeggio.** The owner, on `ref-5`: "al inicio es como el arpegio, pero luego son unas trompetas alargadas [...] justo en el compas 51 se fusionan las dos". They are too close in pitch to leap.
+
+- Now the long notes are in one row (A#3, A3, C4, F3 from bar 51) and the arpeggio in the other (D3, G3), up to about bar 53, where it is 10 dB softer and gets lost.
+- **When it is done:** one note has to be 75 % or more of what stays, or it is a chord, and the notes that move, 40 % or more of what moves. Without that, it went off in half of `ref-2`, where chords are held.
+- **The limits were set by looking at the three songs of the owner.** Only `ref-5` uses it, in bars 51 to 58, 115 and 117. None of our eleven songs does, so there is no truth to measure it with, only a test with invented sounds.
+- The overtones of the long note made a D3 read as D#3 or B2. Its lowest tone is read on its own now.
+
 ### The notes of the rest
 
 The owner, on `ref-2`: "siento que te falta mas resolucion en que es lo que suena en lo demas. parece que con la voz filtras el arpegio que esta detras". The row of the chords only marked when something entered. Now it has notes.
@@ -162,19 +170,20 @@ Both rows of the rest against the notes of the score, every 10 ms, without the o
 | --- | --- | --- | --- |
 | round-7 | 94% | 79% | 31% |
 | piano-wall-full | 95% | 81% | 36% |
-| big-room-2 | 55% | 78% | 20% |
-| drum-and-bass-2 | 78% | 69% | 20% |
-| future-bass-c-minor | 62% | 82% | 21% |
-| future-bass-b-aggressive | 49% | 87% | 17% |
-| festival-zither-long | 91% | 81% | 29% |
-| electronic-cumbia | 80% | 66% | 15% |
+| big-room-2 | 56% | 77% | 20% |
+| drum-and-bass-2 | 79% | 68% | 21% |
+| future-bass-c-minor | 65% | 80% | 21% |
+| future-bass-b-aggressive | 51% | 86% | 17% |
+| festival-zither-long | 91% | 80% | 29% |
+| electronic-cumbia | 81% | 64% | 15% |
 | festival-edm | 88% | 83% | 26% |
 | melodic-house | 92% | 88% | 29% |
-| tribal-electronic | 23% | 93% | 5% |
-| festival-zither-long-voice | 90% | 78% | 29% |
-| guardian-watch | 78% | 62% | 35% |
+| tribal-electronic | 24% | 93% | 5% |
+| festival-zither-long-voice | 91% | 77% | 29% |
+| guardian-watch | 80% | 60% | 35% |
 
 - **Under a voice it holds.** With a sung take on top of five songs of ours, only while it sounds, and without the row of the line: 84 % of the written notes are right and 80 % of the true ones are written. With the octave, 80 % are right.
+- **No dots.** The owner: "en los acordes qudaron unos puntos pequeños como los del compas 1 y 2 que no van". They were several notes of 0.09 s at the same instant. On our songs, of the notes that are left out now 52 % were right, against 74 % of all of them. Under 1 % of the true notes are lost on average.
 - **Long or short**, which is whether it is under a third of a second, comes out right for 79 % of the right notes under a voice, and for 73 % without one.
 - **It is bad in four songs.** In both future bass songs and `big-room-2`, wide detuned chords give notes that are not there. `tribal-electronic` has few notes, and most of the written ones are something else.
 
