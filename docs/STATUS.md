@@ -1,5 +1,12 @@
 # Status
 
+**Sound effects: the `sfx` type and two packs.** Built (2026-12-27). See [sfx.md](sfx.md). `sm render` and `sm check` cover them; `sm new` does not.
+
+| Pack | State |
+| --- | --- |
+| `general` | 12 effects, 3 variants each. The owner listened to them and keeps them all. |
+| `guardian` | 8 materials, 3 variants each, second version. The owner listened to them and approved them all. |
+
 **Phase 3: ready for content-machine.** Done here (2026-12-27). Nothing was changed in content-machine.
 
 | Part | State |

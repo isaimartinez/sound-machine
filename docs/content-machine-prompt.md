@@ -2,6 +2,8 @@
 
 To paste in a new session of `~/repos/content-machine`. In Spanish because the owner pastes it. The paths work once this is in `main`.
 
+Since 2026-12-27 this work is part of the sound phase of content-machine, so it does not have to be pasted in a new session.
+
 ```text
 Quiero que content-machine pueda usar la música de sound-machine con sus tiempos exactos, en lugar de adivinar el ritmo.
 

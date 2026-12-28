@@ -58,3 +58,18 @@
 - Broken on purpose: a kick 100 ms late, a snare one frame late, the sound 50 ms late. With the last one, the first version said that the audio was not
   there, because it only looked 40 ms away. It looks 100 now.
 - ffmpeg warned about a cut packet: it takes what waits in the socket of Node for the size of a file. The video goes through a pipe now.
+
+## 2026-12-27: sound effects
+
+- Built the `sfx` type and 12 effects with 3 variants each. Twelve effects broken on purpose. The owner listened to them and keeps the 12.
+- The checks found faults in the first versions: silence at the start of the sweeps, a riser that did not reach zero, a shimmer with a silent end.
+- The spectrograms found two more: birds hidden under the wind, and a room tone with nothing over 400 Hz.
+- A first client asked for short, dry hits: the cut now starts with its snap, the low hit lasts 0.8 s and the riser stops at its hit.
+
+## 2026-12-27: the guardian pack
+
+- Wrote 8 textures and measured them inside the mix that will use them, over its song. Three were too low there and one was all peak; fixed.
+- The first wood creak had long clean resonances that would sound like a note. Its modes are now short and change with each slip.
+- The owner listened to the 8: they do not sound like what they are called. No check here measures whether a sound can be recognised.
+- Second version, still only code: three drafts of wood and three of fibre, modelled from their movement. The owner approved the six, and they are the variants of those two effects, byte for byte.
+- Remade the other six in the same way. The owner approved them all.

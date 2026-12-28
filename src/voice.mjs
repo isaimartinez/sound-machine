@@ -10,13 +10,13 @@ function pass(kind, hertz, rate) {
   return [b, kind === "high" ? -2 * b : 2 * b, b, -2 * c, 1 - alpha].map((v) => v / a0);
 }
 // The two filters of ITU-R BS.1770 at 48 kHz, which turn power into loudness.
-const LOUDNESS = [
+export const LOUDNESS = [
   [1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585],
   [1, -2, 1, -1.99004745483398, 0.99007225036621],
 ];
 const BAND = [pass("high", 1000, 48000), pass("high", 1000, 48000), pass("low", 4000, 48000), pass("low", 4000, 48000)];
 
-function filtered(side, filters) {
+export function filtered(side, filters) {
   let out = Float64Array.from(side);
   for (const [b0, b1, b2, a1, a2] of filters) {
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0;

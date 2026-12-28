@@ -1,6 +1,6 @@
 // The engines behind one interface. A score picks its engine:
 //
-//   name.js     code: a Walzer score, the main engine
+//   name.js     code: a Walzer score, the main engine; or synth, when it says "// @type sfx"
 //   name.json   { "engine": "import", ... } or { "engine": "model", ... }
 //
 // open(file) reads a score and gives a job, without rendering anything yet:
@@ -20,16 +20,24 @@
 //   bed           what was asked and how it was solved; it goes into report.json
 //   levels        the intensities where a layer enters, from 0 up
 //   renderLoop(intensity), loopTail(), busiestLine()   for sm check; see code.mjs and src/bed.mjs
+//
+// A sound effect is not a song: its job has no beats and no stems, and render() gives its variants. See synth.mjs.
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
+import { declaration } from "../beats.mjs";
 import * as code from "./code.mjs";
 import * as imported from "./import.mjs";
 import * as model from "./model.mjs";
+import * as synth from "./synth.mjs";
 
 const ENGINES = { import: imported, model };
-export const TYPES = ["track", "cue", "bed"];
+export const TYPES = ["track", "cue", "bed"]; // what sm new can start; an effect is copied from another one
 
 export async function open(file, options = {}) {
+  if (extname(file) === ".js" && declaration(await readFile(file, "utf8"), "type") === "sfx") {
+    if ((options.seconds ?? options.intensity) !== undefined) throw new Error("--seconds and --intensity are only for beds, and this score is a sfx.");
+    return synth.open(file);
+  }
   if (extname(file) === ".js") return code.open(file, options);
   if (extname(file) !== ".json") throw new Error(`${file}: a score is a .js file, or a .json file for the import and model engines`);
   const score = JSON.parse(await readFile(file, "utf8"));

@@ -134,3 +134,14 @@ content-machine and this repo import nothing from each other. The contract is th
 - **The check of the test video does not read `beats.json`.** The video is made from it, so reading it again would only prove that the file is equal to
   itself. The picture is compared with the sound of the finished MP4.
 - **Snares take turns between twelve bars.** Two hits of a roll fall in one frame at 30 fps. With one shape for all of them, the second could not be seen or measured.
+
+## 12. Sound effects are plain code, not Walzer (2026-12-27)
+
+Walzer writes music: its time is in bars, its sounds are notes, and a score needs a tempo and sections. An effect needs a filter that
+moves on its own curve, a length in milliseconds and an ambience that closes on itself to the sample. So `src/synth.mjs` has a few pieces of
+synthesis, with no new dependency, and `src/engines/synth.mjs` runs them behind the same interface. Nothing in the audio comes from Walzer, so its
+credit is not needed. The other types do not use any of this.
+
+- **The pack is balanced over the loudest 0.1 s**, not over the 0.4 s of the standard: that asked a cut of 0.1 s for a peak over the ceiling.
+- **The hit is measured in the audio**, so the JSON stays true if a score changes.
+- **The JSON says how the sound was made and that commercial use is allowed.** It gives no public licence: that is the owner's decision.
