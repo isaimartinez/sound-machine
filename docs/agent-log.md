@@ -176,3 +176,4 @@
 - The first sign for it went off in half of `ref-2`. A horn is one note and a held chord is several: that told them apart.
 - A click of ours went to the page that the owner was playing, because they had changed tabs. Now each click names its tab.
 - A loop that waited for a job read its own output and wrote 5 GB before it was stopped. Name the file to wait for, never "the latest one".
+- The owner, on the arpeggio alone in "Segunda línea", bars 51 and 52: "INCREÏBLE".
