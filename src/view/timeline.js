@@ -67,17 +67,24 @@ export function positionAt(passes, moment) {
 
 /**
  * Which components are on. `inside` says which ones a switch or a Solo button is for: one row, or a whole group.
- * A switch turns them all on, unless all that are `seen` already are: then it turns them off. Solo leaves only them, and a second Solo brings back what there was.
+ * A switch turns them all on, unless all that are `seen` already are: then it turns them off.
+ * What is not seen, because only another version has it, goes off with the rest and comes back with them, but only if it was on: what was turned off by hand stays off. Solo leaves only them, and a second Solo brings back what there was.
  */
 export function switches(size) {
   let on = Array(size).fill(true), before = null, alone = null;
+  const along = new Set(); // not seen, and off only because their group went off
   const all = () => Array(size).fill(true);
   return {
     get on() { return on; },
     get alone() { return alone; },
     flip(inside, seen = () => true) {
       const every = on.every((v, i) => v || !inside(i) || !seen(i));
-      on = on.map((v, i) => (inside(i) ? !every : v));
+      on = on.map((v, i) => {
+        if (!inside(i)) return v;
+        if (seen(i)) return along.delete(i), !every;
+        if (every && v) along.add(i);
+        return every ? false : v || along.delete(i) || (alone !== null && before[i]);
+      });
       alone = null;
     },
     solo(key, inside) {
@@ -93,6 +100,7 @@ export function switches(size) {
     },
     reset() {
       on = all();
+      along.clear();
       alone = null;
     },
   };
