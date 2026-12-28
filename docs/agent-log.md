@@ -99,3 +99,5 @@
 - The owner asked if the harp of "uno" was missing on purpose. It was not: it played, 17 to 24 dB under the rest. The parts were never measured one against another before sending. Now that is in the skill.
 - Round 6 joins the intro of one sketch with the bass and drums of the other. The bass has the same wave as in the one that they liked.
 - Round 6: "Prefiero la dos". What they praised in two sketches did not make a better one when it was joined.
+- Round 7, the chosen sketch in 97 s. `sm check` passed at the first try, and two faults were found only by measuring part by part: the bowed tune was 15 to 30 dB under the chords, and the half bar of
+  silence was full, because `during` does not cut a note that has already started. A chord that has to stop needs a shorter `struct`.
