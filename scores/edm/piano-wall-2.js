@@ -78,12 +78,12 @@ const glide = deep(bent(at(per("~", { 24: [...phrase, ...phrase, ...phrase], 40:
 // Drums: next door first, then here
 const thud = sound("kick*4").lpf(per(90, { 8: [70, 75, 80, 90, 100, 115, 135, 160] })).gain(per(0.2, { 8: [0.1, 0.13, 0.15, 0.17, 0.19, 0.2, 0.21, 0.2] })).during("8-15.75");
 const kick = stack(sound("kick*4").gain(0.46).shape(0.3).transient(0.25), sound("bd:6*4").lpf(110).gain(0.22)).during("16-23.5 28-31.5 36-43.5");
-// One same clap, always on 2 and 4: a second sample or an extra hit stands out in a piece this steady
+// Clap, hats and rims repeat the same bar: any hit that moves sounds like the beat is slipping
 const clap = room(stack(sound("~ cp ~ cp").hpf(350).lpf(5000).gain(0.42), sound("~ sd:4 ~ sd:4").hpf(180).lpf(4500).gain(0.3))).room(0.3).during("16-23.5 28-31.5 36-43.5");
-const open = sound("<[~ ~ oh:2 ~]*4 [[~ ~ oh:2 ~]*3 [~ oh:2 ~ oh:2]]>").cut(1).hpf(3200).lpf(9000).gain(per(1.2, { 16: [0.8, 0.8, 0.9, 0.9] })).pan(0.52).during("16-23.5 28-31.5 36-43.5");
-const shuffle = sound("hh:3*16").velocity("<[.3 .75 .45 .9]*4 [.3 .75 .1 .9 .5 0 .8 .4]*2 [.3 .75 .45 .9]*4 [.2 .9 .3 0 .7 .3 .9 .1]*2>").accent(rand.seed(5).range(0.3, 1)).nudge("[0 .014 0 .014]*4").hpf(3500)
+const open = sound("[~ ~ oh:2 ~]*4").cut(1).hpf(3200).lpf(9000).gain(per(1.2, { 16: [0.8, 0.8, 0.9, 0.9] })).pan(0.52).during("16-23.5 28-31.5 36-43.5");
+const shuffle = sound("hh:3*16").velocity("[.3 .75 .45 .9]*4").accent(rand.seed(5).range(0.85, 1)).nudge("[0 .014 0 .014]*4").hpf(3500)
   .lpf(per(8500, { 12: [2200, 3000, 4000, 5500] })).gain(per(1.5, { 12: [0.5, 0.7, 0.9, 1.1] })).pan(0.45).during(`12-15.75 ${drops} 34-35.75`);
-const rims = room(sound("<[~@3 rim ~@2 rim ~@3 rim ~@2 rim ~@2] [~@6 rim ~@4 rim ~ rim ~@2]>").hpf(400).lpf(3500).velocity("[1 .8]").gain(0.4).pan(0.4)).room(0.4).during("20-23.5 24-31.5 36-43.5");
+const rims = room(sound("[~@3 rim ~@2 rim ~]*2").hpf(400).lpf(3500).velocity("[1 .8]").gain(0.4).pan(0.4)).room(0.4).during("20-23.5 24-31.5 36-43.5");
 const dust = sound("pink*8").gate(1.2).hpf(500).lpf(per(3500, { 0: opening(500, 3500, 16) })).velocity(rand.seed(9).range(0.7, 1)).gain(0.7).during("0-15.75 16-31.5 32-35.75 36-46");
 const lift = sound("pink*16").gate(1.2).hpf(per(400, { 12: [400, 600, 1000, 2000], 34: [700, 1800] })).lpf(7000)
   .velocity(per(0, { 12: [0.1, 0.2, 0.35, "[.5 .6 .7 0]"], 34: [0.25, "[.4 .5 .6 0]"] })).gain(0.7).during("12-16 34-36");
