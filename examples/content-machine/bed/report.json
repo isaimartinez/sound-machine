@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "title": "Curious",
+  "engine": "code",
+  "type": "bed",
+  "loop": false,
+  "bed": {
+    "seconds": 23.5,
+    "intensity": [
+      [
+        0,
+        0.3
+      ],
+      [
+        15,
+        0.3
+      ],
+      [
+        19,
+        1
+      ]
+    ],
+    "bars": 10,
+    "startBar": 14,
+    "finalChord": 21429,
+    "loop": {
+      "seconds": 51.42857142857143,
+      "bars": 24,
+      "intensity": 0.3
+    }
+  },
+  "score": {
+    "file": "scores/beds/curious.js",
+    "sha256": "dd71f5b5bccffbc60ea73dca47ba45a319d03d485400b26175fe3799cc489daf"
+  },
+  "duration": 23500,
+  "loudnessLufs": -20.3,
+  "truePeakDb": -3.7,
+  "mp3TruePeakDb": -4,
+  "silences": [],
+  "stems": {
+    "names": [
+      "drums",
+      "bass",
+      "melody"
+    ],
+    "gainDb": -0.02,
+    "differenceDb": -28.6
+  },
+  "files": {
+    "audio.wav": "85bf004aeda61bc862461835e1698b5ab28d7a13182f1abc4d224c420646596d",
+    "audio.mp3": "d55d125f83fd0a89a1ae9e179271c118b462ac44f21f40a441a60a1a2fd6df32",
+    "loop.wav": "6a94261747eb3ad543a089d8aa7256ce6664385bcc1e06aeedd9d96a0bbfe61f",
+    "beats.json": "839bfaf3e1ddf79f63a154eb214f2e4a7eb7c3a9259783d04daec8d2bd19e44c",
+    "credits.json": "8e52eb05fdb847ebd301c99c0db36daace0a9dbcc5c6123cda39643d9e7b9248",
+    "stems/drums.wav": "7f1137ad61d66b0f5a9e07d45e8cb0e6f53f33e44064be9e2d202e7a3dbde1eb",
+    "stems/bass.wav": "3280f7d1acf29f2772b1776fb7b1463ee010e98634f94f196d34f31f9cd2541c",
+    "stems/melody.wav": "b618657981bd9c6655a0908111101ed111911a210026120fd55ac0e45168dbec"
+  }
+}

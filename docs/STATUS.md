@@ -4,6 +4,23 @@
 12 effects, 3 variants each, made by code. `sm render` and `sm check` cover them; `sm new` does not. The `guardian` pack has not been started:
 it waits for the owner's yes to this one.
 
+**Phase 3: ready for content-machine.** Done here (2026-12-27). Nothing was changed in content-machine.
+
+| Part | State |
+| --- | --- |
+| Example folder | [examples/content-machine](../examples/content-machine/README.md): one bed and one song. `npm run example` makes the audio, and a test compares it with the committed reports. |
+| Guide | [content-machine.md](content-machine.md). The levels under a voice are the ones of content-machine, cited and not repeated as ours. Its ffmpeg command, only for listening, is run by a test. |
+| Prompt | [content-machine-prompt.md](content-machine-prompt.md), for the owner to paste. Not sent, and nobody has tried it. |
+| Test video | 63 hits, at most 16.6 ms between picture and sound: half a frame. See [test-video.md](test-video.md). |
+
+Left from the original list:
+
+- The README opens with a picture and not with an audio.
+- One line for the CV, one for LinkedIn and a post for X.
+- content-machine does not read `beats.json` yet, and does not accept a song of the owner as `own`. The prompt asks for both.
+- The fade that content-machine puts at the end of a video makes the final chord of a bed 1.0 to 4.5 dB softer when it starts less than 1.5 s before the end.
+  Measured in [the guide](content-machine.md#lowering-the-music-under-a-voice), and not decided what to do.
+
 **Phase 2, step 1: the `bed` type.** Built and merged (2026-12-27). See [beds.md](beds.md).
 
 | Part | State |
@@ -18,7 +35,7 @@ it waits for the owner's yes to this one.
 **Phase 2, step 2: six beds.** Done (2026-12-27). The owner listened to the six and keeps them all.
 `calm`, `curious`, `tense`, `playful`, `kitchen` and `technology` pass `sm check`. See [the six beds](beds.md#the-six-beds).
 
-On hold: the mix with the owner's real voice, so the voice limit is provisional. Phase 3 has not started.
+On hold: the mix with the owner's real voice, so the voice limit is provisional.
 
 **Phase 1: the whole path.** Built (2026-12-27).
 

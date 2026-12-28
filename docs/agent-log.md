@@ -46,6 +46,19 @@
   down: it compared a single 10 ms. It now takes the quietest of three, and a test covers both sides.
 - The owner listened to the six, 30 seconds each from 0.2 to 1, and keeps them all. Not heard under a real voice yet.
 
+## 2026-12-27: phase 3
+
+- Made the example folder, the guide, the prompt and the test video. Read content-machine to get the names right and wrote nothing there.
+- Two things in it do not fit yet: it listens to the song instead of reading `beats.json`, and it does not accept a song as `own`. They are in the guide and in the prompt.
+- The guide first gave its own levels under a voice. Now it cites the ones of content-machine. Its own `musicEnvelope()` was run on seven renders of the six
+  beds: 28 dB under the voice, which is on the safe side, and a final chord up to 4.5 dB softer.
+- Tried the command that lowers the music with a macOS voice (Paulina). Nobody has judged the levels.
+- The check of the video was slow, 99 s on a busy Mac. It now renders only the bars of the stretch and looks for the audio in two passes: 14 s, and
+  the same numbers for the 63 hits.
+- Broken on purpose: a kick 100 ms late, a snare one frame late, the sound 50 ms late. With the last one, the first version said that the audio was not
+  there, because it only looked 40 ms away. It looks 100 now.
+- ffmpeg warned about a cut packet: it takes what waits in the socket of Node for the size of a file. The video goes through a pipe now.
+
 ## 2026-12-27: sound effects
 
 - Built the `sfx` type and 12 effects with 3 variants each. Twelve effects broken on purpose. Nobody has listened to the pack yet.

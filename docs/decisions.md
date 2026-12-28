@@ -123,6 +123,18 @@ special cases, and nothing is cut or stretched as audio. How, and the measuremen
 - **The voice limit is a check, not an equalizer.** A filter on the finished mix would hide a score that is wrong and would change
   its sound in silence.
 
+## 11. What a video project gets is files and a guide, not code (2026-12-27)
+
+content-machine and this repo import nothing from each other. The contract is the finished folder and the version of `beats.json`.
+
+- **The example is real output, with its audio left out of git.** The reports have the hash of every file, so a test can prove that the command still
+  gives them. If a score or the engine changes, the example has to be made again on purpose.
+- **content-machine decides how far the music goes down.** The guide says where its values are and what they do to a bed, and gives no others. The first
+  version had its own, and two sets of numbers would end up different.
+- **The check of the test video does not read `beats.json`.** The video is made from it, so reading it again would only prove that the file is equal to
+  itself. The picture is compared with the sound of the finished MP4.
+- **Snares take turns between twelve bars.** Two hits of a roll fall in one frame at 30 fps. With one shape for all of them, the second could not be seen or measured.
+
 ## 12. Sound effects are plain code, not Walzer (2026-12-27)
 
 Walzer writes music: its time is in bars, its sounds are notes, and a score needs a tempo and sections. An effect needs a filter that
