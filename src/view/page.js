@@ -3,7 +3,7 @@
 const versions = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
 const css = getComputedStyle(document.documentElement), color = (name) => css.getPropertyValue(`--${name}`).trim();
 const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].map(color);
-const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Lo demás" };
+const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Melodía y acordes" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
 const GROUP = 30, STEP = 0.02, CHORDS = 20;
@@ -486,7 +486,7 @@ async function load() {
 }
 show(song);
 document.body.classList.toggle("taken", taken());
-if (taken()) $("hint").textContent = $("hint").textContent.replace("3 melodía", "3 voz · 4 lo demás");
+if (taken()) $("hint").textContent = $("hint").textContent.replace("3 melodía", "3 voz · 4 melodía");
 choose(0);
 follow(0);
 layout();

@@ -28,7 +28,7 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 | Fondo | What no written note explains: air, noise, tails of reverb, effects, and some of the body of the chords | None |
 
 Each row says "separado", "división", or "casi nada" when it is 30 dB or more under the song. Above them, an estimated chord for each stretch, and the sections by how full they are: a computer hears that, not which one is the hook.
-With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest.
+With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest, which the page calls "Melodía y acordes" (until 2026-12-28, "Lo demás").
 
 A song without a steady beat of four gets a line every few seconds, and no bars or chords.
 
