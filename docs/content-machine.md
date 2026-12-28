@@ -29,7 +29,7 @@ const frame = Math.round((ms * fps) / 1000); // from the file, one by one: never
 | 60 | 16.7 ms | 8.3 ms |
 
 **A hit can be heard up to about 10 ms after its time.** The time is when the sound starts, and a muffled kick climbs slowly. `sm check`
-measures it: at most 10.2 ms in the song of the example and 5.9 in the bed, and most hits under 2 ms. Do not correct it: it is under a frame.
+measures it. In the song of the example, 203 of 245 hits are heard within 2 ms, and the slowest takes 10.2. Do not correct it: it is under a frame.
 
 ## Cutting and moving on the beat
 
@@ -56,7 +56,8 @@ const inside = (times, from, to) => times.filter((t) => t >= from && t < to).map
 ffmpeg -i audio.wav -af "atrim=start_sample=1248000:end_sample=1728000,asetpts=PTS-STARTPTS" -c:a pcm_s24le stretch.wav
 ```
 
-At 48 kHz one millisecond is 48 samples, so 26 000 ms is sample 1 248 000. [The test video](test-video.md) does this.
+At 48 kHz one millisecond is 48 samples, so 26 000 ms is sample 1 248 000. [The test video](test-video.md) does this, and
+its 63 hits move at most 16.6 ms from their sound, half a frame at 30 fps.
 
 In an MP4, keep the edit list that ffmpeg writes. AAC starts with 1024 samples that are not music, and a player that ignores
 the list plays everything 21 ms late.
