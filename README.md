@@ -27,6 +27,7 @@ The first render downloads the recordings it needs (CC0, MIT or Unlicense).
 | `sm render <score>` | Writes the finished folder in `out/`, which is not in git. |
 | `sm check <score or folder>` | Says what passes and what fails. Exits with 1 if anything fails. |
 | `sm view <score>` | Writes a page that plays the song and shows every component, to find a sound that is wrong. With several scores, one page that changes between them at the same moment. See [docs/view.md](docs/view.md). |
+| `sm apart <audio>` | Takes a finished song apart: drums (split further), bass, voice and the rest (split into its main line, its chords and the background), on a page like the one of `sm view`, with estimated hits, notes (also those of the chords), chords and bars. `--voice` also gives the voice alone and the song without it, and `--not-voice 1-10` says in which bars nobody sings. See [docs/take-apart.md](docs/take-apart.md). |
 
 The folder has `audio.wav`, `audio.mp3`, `beats.json`, `stems/`, `credits.json` and `report.json`.
 [docs/output.md](docs/output.md) explains each one, the stems and every check.
@@ -42,7 +43,7 @@ npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:
 
 Short sound effects are another type, `sfx`: each score gives three variants, as WAV and JSON. [docs/sfx.md](docs/sfx.md) explains it.
 
-[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us.
+[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us, and [docs/three-songs.md](docs/three-songs.md) what three finished songs of others do.
 
 ```bash
 npx sm render scores/sfx/general/hit-soft.js

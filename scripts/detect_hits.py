@@ -78,7 +78,7 @@ NOISE = 0.45  # flatness of 2-4 kHz, 0 to 1 (not dB): claves and marimba ring at
 SOFTEST = 17  # below the song's strongest snare: some songs alternate a loud and a soft clap
 
 
-def snares(x, rate):
+def snares(x, rate, rise=RISE, highs=HIGHS, softest=SOFTEST):
     """Hits that fill the middle of the spectrum with noise, as a snare or a clap does."""
     def band(low, high, window=0.006):
         return level(sosfilt(butter(4, [low, high], "bandpass", fs=rate, output="sos"), x), rate, window=window)
@@ -106,10 +106,10 @@ def snares(x, rate):
         hz = np.fft.rfftfreq(len(piece), 1 / rate)
         spectrum = spectrum[(hz >= 2000) & (hz < 4000)]
         noise = np.exp(np.mean(np.log(spectrum))) / np.mean(spectrum)
-        if log[t + 20] - log[t - 8] >= RISE and upper - low >= LOWS and mid - max(high) >= HIGHS and noise >= NOISE:
+        if log[t + 20] - log[t - 8] >= rise and upper - low >= LOWS and mid - max(high) >= highs and noise >= NOISE:
             hits.append((t, 10 * np.log10(power(middle, t + 20, t + 80))))
     loudest = max((k for _, k in hits), default=0)
-    return [round(t / 1000, 3) for t, k in hits if k >= loudest - SOFTEST]
+    return [round(t / 1000, 3) for t, k in hits if k >= loudest - softest]
 
 
 def split_rolls(times):

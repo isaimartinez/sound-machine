@@ -8,6 +8,9 @@ sm render <score> [--out folder]     write the finished folder: audio, beats, st
 sm check <score or folder>           say what passes and what fails; exits with 1 if anything fails
 sm view <score> [--out page.html]    write a page that plays the song and shows every component; see docs/view.md
 sm view <score> <score> …            the same page with several versions, to change between them at the same moment; "Name=score.js" gives one a name
+sm apart <audio> [--out page.html]   take a finished song apart, in a page like that of view; only for private study, see docs/take-apart.md
+                                     --voice also gives two WAV files: the voice alone, and the song without it
+                                     --not-voice 1-10,94-103 says that nobody sings in those bars; it is remembered, and "none" forgets it
 
 A sound effect (@type sfx) gives a WAV and a JSON for each variant instead. See docs/sfx.md.
 
@@ -22,11 +25,13 @@ const shown = (path) => relative(process.cwd(), path) || ".";
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, help: { type: "boolean", short: "h" } },
+    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
-  if (!["new", "render", "check", "view"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
+  if (!["new", "render", "check", "view", "apart"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
+  if (values.voice && command !== "apart") throw new Error("--voice goes with sm apart.");
+  if (values["not-voice"] && command !== "apart") throw new Error("--not-voice goes with sm apart.");
   const registry = values.registry && resolve(values.registry);
 
   const options = { registry };
@@ -54,6 +59,15 @@ async function main() {
     const started = performance.now();
     const page = await viewScore([target, ...rest].map(versionOf), values.out && resolve(values.out), options);
     console.log(`${shown(page.target)}: ${page.versions.length > 1 ? page.versions.join(" / ") : `${page.tracks} components, ${page.hits} hits and notes`}, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
+    if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
+  } else if (command === "apart") {
+    if (registry ?? options.seconds ?? options.intensity) throw new Error("sm apart takes only an audio file, --out, --voice and --not-voice.");
+    const { apartSong } = await import("../src/apart.mjs");
+    const { PANEL } = await import("../src/view.mjs");
+    const page = await apartSong(resolve(target), values.out && resolve(values.out), { voice: values.voice, notVoice: values["not-voice"] });
+    console.log(`${shown(page.target)}: ${page.tracks} rows, ${page.hits} marks, ${(page.bytes / 1e6).toFixed(1)} MB. Its parts: ${shown(page.folder)}`);
+    if (page.voice) console.log(`The voice, the song without it, and what to know of them:\n${page.voice.map(shown).join("\n")}`);
+    for (const problem of page.problems) console.log(`No bars: ${problem}`);
     if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
   } else {
     const { checkFolder, checkScore, isFolder } = await import("../src/check.mjs");

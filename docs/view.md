@@ -5,6 +5,8 @@ It is for pointing at the exact sound that is wrong. The file has everything ins
 
 Several scores make one page with a version in each: `sm view "Before=scores/x.js" "More bass=scores/x2.js"`. See [Several versions](#several-versions).
 
+A finished song by somebody else goes on a page like this with `sm apart`: see [take-apart.md](take-apart.md).
+
 It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The page is in Spanish, for the owner. It has audio inside, so it never goes to git.
 
 ## What it shows

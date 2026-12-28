@@ -117,3 +117,70 @@
 ## 2026-12-28: lessons of an approved song
 
 - Wrote [song-lessons.md](song-lessons.md) from the notes of the session that made No Words. Checked against its score and its report: key, speed, length, loudness, range of the bass, the cut of the lead and the silences. The levels of the layers and of the drums come from that session and were not measured again.
+
+## 2026-12-28: taking a finished song apart
+
+- The owner asked to hear any song with its instruments apart: "inclusive me gustaría que le hicieras ing inversa a cualquier rola que te pase, y que pueda verla en el viewer con todos los instrumentos desacoplados". Built `sm apart`, on the page of `sm view`. See [take-apart.md](take-apart.md).
+- Measured on 13 mixes of ours, where the truth is known. The drums, the kick, the bass, the tempo and the bar lines hold; the snare and the hats are rough.
+- The key came out as sure and wrong once: E major for C# minor. The first fix did not catch it, and the final table showed that. Now a near tie between the chords of both homes makes it unsure.
+- In `ref-5` the kick row held two drums, one at 38 Hz and one at 110 Hz. The numbers of our songs did not show it: only looking at the marks, almost two in each beat, did. The higher one has its own row now. The same rule takes the hand drums of `tribal-electronic` out of its kicks.
+- The page of a song changed by a few bytes from one run to the next, because its parts were added as they finished. They are added in order now.
+- Tried `htdemucs_6s` for guitar and piano, with the permission of the owner. It put none of our piano in the piano row, so those rows are not on the page.
+- The owner saw the page of `ref-5`: "veo mucho valor en que desmenuzes 'Lo demás' tambien. la separación de voz en ref-5 es increíble". The rest is two rows now, "Línea principal" and "Acordes y fondo". Of four ways tried, following the note that is heard most was the best. Measured on 11 songs of ours with each synth rendered alone (`scripts/apart_tracks.mjs`).
+- The first measure of that split gave zero to everything, even to a plain half: the truth was at 48 kHz and the parts at 44.1. A measure needs one case with a known answer.
+
+## 2026-12-28: round 11, two sketches from a group of three songs
+
+- The owner gave three songs of one artist, with no sentence about them yet: `ref-1`, `ref-2` and `ref-5`. `study.py family` found one shared trait, and chance gives a median of three, so the numbers do not see a family. Measured on the parts of each, and judged by the session: a kick alone on every beat, the bass a sixteenth later, chords that sink at each kick, one long chord per bar, and the tune in the part without kick.
+- Two sketches: `round-11-a` (open and bright) and `round-11-b` (dark and closed).
+- In the first builds the chords sank only 1 to 4 dB at each kick, and the silences still held the reverb. The levels of each part had looked right. Now they sink 6 and 7 dB, and the silences are more than 20 dB under the drop.
+- `similar.py` called the bass of `round-11-a` "too simple to tell" against `ref-1`, and in the next build, with the same notes, "100 % alike, TOO CLOSE". So "too simple to tell" clears nothing: look at the raw match, and at the notes. It was right: three roots in a row, with the same rhythm. That descent was written again.
+- `round-11-b` had the same problem hidden: with its first bass, 100 % like `ref-1` where chance gives 69 %. Two hand-made fixes were flagged as well. Then 112 lines with the same rhythm were measured against the five songs: half of them are 74 % like `ref-1` or `ref-2`, so in this style a match of 70 % is what any line gives. The one that passed with the most room goes under the same chords by B flat, D flat, G flat, A flat. The horn and the chords did not change.
+- The owner, on an earlier build of both: "De noche definitivamente tiene mejor taste" (`round-11-b`).
+
+## 2026-12-28: the voice alone, and the song without it
+
+- The owner will ask for either: "en ocasiones o te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". Added `sm apart --voice`. Two ways and two models were measured on five songs of ours; see [take-apart.md](take-apart.md).
+- `sm apart` left 850 MB for each song: the rows in 32-bit WAV, which are in the page too. It removes them now and keeps the four parts in FLAC, about 50 to 140 MB.
+
+## 2026-12-28: the notes behind the voice
+
+- The owner on `ref-2`: "en general las baterías las tienes pretty much solved. el bajo tambien está de lujo. estamos entrando en el detalle fino de separar bien bien que es cada coza en voz y lo demas". Two points: a rise in the intro that is mostly in the drums, and an arpeggio behind the voice that cannot be made out.
+- The arpeggio was in the audio of the rest, thinner under the voice. What was missing was the drawing: "Acordes y fondo" had ticks with no pitch. It has notes now, in a taller row. Measured on 13 mixes of ours, and on five with a voice on top; see [take-apart.md](take-apart.md).
+- The drums and the bass were not touched: their table came out the same.
+- Four other ideas were measured and left out: long and short notes as two sounds, a row for the rises, the voice cleaned with a second model, and filling what the voice covers from other bars.
+
+## 2026-12-28: line, chords and background
+
+- The owner, on the notes of the chords: "me gusta que acordes y fondo trae sus notas. pero me gustaría que se separara acordes de fondo. ya casi lo tenemos". And four places where the line was wrong: the arpeggio of `ref-5` before the drop, "unas tipo trompetas con degradado" in its first light part, "un tarareo con 'voz pianezca'" in `ref-1` that was drawn as an even G#4, and an arrangement at its bars 10 and 11 that "no es linea principal si no parte del fondo".
+- Three causes. Everything was measured against the loudest part of the song, so soft passages had no notes. A pad on top of an arpeggio pulled the line. And the tail of a chord counted as a tune. See [take-apart.md](take-apart.md).
+- The hum does stay on one note. What was missing was how it swells.
+- A test with a soft passage right before a loud one failed after the first fix: the loudness was averaged over both. Now the softer side counts.
+- One measure gave zero to the line and the chords everywhere: `from scipy.ndimage import *` had replaced Python's `sum`. It was the second time that a plain zero was a mistake of the measure.
+- The page of `ref-5` went over the 20 MB that the app opens, with one row more. When it does not fit, the whole song goes at 128 kbps; the rows keep their quality.
+- "De noche" waits: "aun no hagas de noche completa. primero ajustamos".
+
+## 2026-12-28: two tunes at once, and a synth that is no voice
+
+- The owner, on `ref-1`: "en subiendo 2 sigues mesclando la linea principal y los acordes. como que hay dos lineas principales, no? [...] te pasa lo mismo en el Con todo. en solo ritmo 2 no hay voces. y tu tienes en el comp 101 y 102 voces, igual 98 y 99".
+- They were right about the two lines. The line is one note at a time, so it leapt between a high tune and a low one. The leaps are the sign that is used now to look for two. How loud both are was no good as a sign.
+- First version: a single G#4 changed rows all the time, because the second path had nothing to follow and took it. Now there are two rows only where both sound for a while.
+- Bars 98 and 99 were leftovers, 28 dB under the song. Bars 101 and 102 are the same recording as the hum of bars 1 and 9 (alike 0.87 to 0.89, where 1 is identical), so all of them went to the tune, by hand, with `--not-voice`.
+- The group is called "Melodía y acordes" now: "cambiale el nombre a 'lo demas'".
+- A new test class with the name of an old one hid it again. The number of tests that ran gave it away.
+
+## 2026-12-28: dots in the chords, and horns over an arpeggio
+
+- The owner, on `ref-5`: "separaste perfecto la linea principal de los acordes. solo en los acordes qudaron unos puntos pequeños como los del compas 1 y 2 que no van". They were the attack of a sound, read as five notes at once.
+- And: "al inicio es como el arpegio, pero luego son unas trompetas alargadas sonando sonan. justo en el compas 51 se fusionan las dos". What stays and what moves are followed apart there.
+- The first sign for it went off in half of `ref-2`. A horn is one note and a held chord is several: that told them apart.
+- A click of ours went to the page that the owner was playing, because they had changed tabs. Now each click names its tab.
+- A loop that waited for a job read its own output and wrote 5 GB before it was stopped. Name the file to wait for, never "the latest one".
+- The owner, on the arpeggio alone in "Segunda línea", bars 51 and 52: "INCREÏBLE".
+
+## 2026-12-28: the full parts of ref-1, and what the three songs do
+
+- The holes in the line of `ref-1` were not lost notes: the tune takes turns with the chords, and the line went on through them.
+- The owner asked how the producers use bass, arpeggios, voice and chords. It is in [three-songs.md](three-songs.md), and it was passed to the session of the sung voice, for "Don't let go".
+- **Read a known case with the same reader before comparing.** Our tune never ends a phrase lower, and the reader said that half of our sung phrases do, the same as in the references. That difference was taken out before it was sent.
+- The terminal was left in the folder of another session after a read. Nothing was written there. Use absolute paths and do not change folder.
