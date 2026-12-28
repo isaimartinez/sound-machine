@@ -1,5 +1,9 @@
 # Status
 
+**Sound effects: the `sfx` type and its general pack.** Built (2026-12-27), and waiting for the owner to listen. See [sfx.md](sfx.md).
+12 effects, 3 variants each, made by code. `sm render` and `sm check` cover them; `sm new` does not. The `guardian` pack has not been started:
+it waits for the owner's yes to this one.
+
 **Phase 2, step 1: the `bed` type.** Built and merged (2026-12-27). See [beds.md](beds.md).
 
 | Part | State |

@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { format, loudness, readPcm, saturation, silences, stepAt } from "./audio.mjs";
 import { validateBeats } from "./beats.mjs";
 import { checkBed } from "./check-bed.mjs";
+import { checkSfx } from "./check-sfx.mjs";
 import { clicksInFile, compareClicks } from "./clicks.mjs";
 import { open } from "./engines/index.mjs";
 import { exportScore, hashOf, ROOT } from "./export.mjs";
@@ -49,6 +50,9 @@ export async function checkScore(file, options = {}) {
 /** A list of { name, status: "ok" | "fail" | "skip", detail }. */
 export async function checkFolder(folder, { registry } = {}) {
   const at = (name) => join(folder, name);
+  const made = await readFile(at("report.json"), "utf8").then(JSON.parse).catch(() => undefined); // a broken one is named below
+  if (made?.type === "sfx") return checkSfx(folder, made, () => exportAgain(join(ROOT, made.score.file), made, registry));
+
   const results = [];
   const add = (name, problem, detail) => results.push({ name, status: problem ? "fail" : "ok", detail: problem || detail });
   const skip = (name, detail) => results.push({ name, status: "skip", detail });

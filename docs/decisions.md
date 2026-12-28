@@ -122,3 +122,14 @@ special cases, and nothing is cut or stretched as audio. How, and the measuremen
   sounds (snaps, claps) are drawn again: another take of the same bar, with no jump where it starts again.
 - **The voice limit is a check, not an equalizer.** A filter on the finished mix would hide a score that is wrong and would change
   its sound in silence.
+
+## 12. Sound effects are plain code, not Walzer (2026-12-27)
+
+Walzer writes music: its time is in bars, its sounds are notes, and a score needs a tempo and sections. An effect needs a filter that
+moves on its own curve, a length in milliseconds and an ambience that closes on itself to the sample. So `src/synth.mjs` has a few pieces of
+synthesis, with no new dependency, and `src/engines/synth.mjs` runs them behind the same interface. Nothing in the audio comes from Walzer, so its
+credit is not needed. The other types do not use any of this.
+
+- **The pack is balanced over the loudest 0.1 s**, not over the 0.4 s of the standard: that asked a cut of 0.1 s for a peak over the ceiling.
+- **The hit is measured in the audio**, so the JSON stays true if a score changes.
+- **The JSON says how the sound was made and that commercial use is allowed.** It gives no public licence: that is the owner's decision.

@@ -38,6 +38,12 @@ npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:
 [docs/beds.md](docs/beds.md) explains it.
 [docs/beats-schema.md](docs/beats-schema.md) is the format of `beats.json`.
 
+Short sound effects are another type, `sfx`: each score gives three variants, as WAV and JSON. [docs/sfx.md](docs/sfx.md) explains it.
+
+```bash
+npx sm render scores/sfx/general/hit-soft.js
+```
+
 Passing the checks means there are no technical faults. It does not mean that it sounds good.
 
 ## Scores

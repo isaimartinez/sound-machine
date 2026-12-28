@@ -1,5 +1,5 @@
 // From a score to its finished folder: audio.wav, audio.mp3, beats.json, stems/, credits.json, report.json.
-// A bed also has loop.wav.
+// A bed also has loop.wav. A sound effect has another folder: see src/sfx.mjs.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
@@ -7,12 +7,13 @@ import { fileURLToPath } from "node:url";
 import { loudness, silences, writeMp3 } from "./audio.mjs";
 import { open } from "./engines/index.mjs";
 import { exportFinal } from "./licenses.mjs";
+import { exportSfx } from "./sfx.mjs";
 import { fitStems } from "./stems.mjs";
 import { wav24 } from "./wav.mjs";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const hashOf = async (file) => createHash("sha256").update(await readFile(file)).digest("hex");
-const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+export const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** scores/edm/x.js goes to out/edm/x, and any other file of the repo to out/ plus its path. */
 export const folderFor = (file) => resolve(ROOT, "out", relative(ROOT, file).replace(/^scores\//, "").replace(/\.\w+$/, ""));
@@ -21,6 +22,7 @@ export const folderFor = (file) => resolve(ROOT, "out", relative(ROOT, file).rep
 export async function exportScore(file, target = folderFor(file), { registry, seconds, intensity } = {}) {
   const score = { file: relative(ROOT, file), sha256: await hashOf(file) };
   const job = await open(file, { seconds, intensity });
+  if (job.type === "sfx") return exportSfx(job, score, target, { registry });
   return exportFinal(job.recordings, target, async (folder, cleared) => {
     const { mix, stems, beats, loop } = await job.render();
     const at = (name) => join(folder, name);

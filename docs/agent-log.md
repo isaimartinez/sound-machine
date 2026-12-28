@@ -45,3 +45,10 @@
   score, and the longest ring was then tried on all seven beds. And the `loop` check called a gap what was only a bass going up and
   down: it compared a single 10 ms. It now takes the quietest of three, and a test covers both sides.
 - The owner listened to the six, 30 seconds each from 0.2 to 1, and keeps them all. Not heard under a real voice yet.
+
+## 2026-12-27: sound effects
+
+- Built the `sfx` type and 12 effects with 3 variants each. Twelve effects broken on purpose. Nobody has listened to the pack yet.
+- The checks found faults in the first versions: silence at the start of the sweeps, a riser that did not reach zero, a shimmer with a silent end.
+- The spectrograms found two more: birds hidden under the wind, and a room tone with nothing over 400 Hz.
+- A first client asked for short, dry hits: the cut now starts with its snap, the low hit lasts 0.8 s and the riser stops at its hit.
