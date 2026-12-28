@@ -2,6 +2,10 @@
 
 Turn a score into finished audio, with exact beat timings. Runs locally on a Mac.
 
+![Waveforms of the drums, bass and melody stems of an 88-second song, under its sections: intro, build, drop, break, build, drop and outro. Below, two bars of the first drop with a mark on every kick and snare, each at the start of its peak in the drums.](docs/images/rendered-song.png)
+
+One score, rendered: the stems, sections and hit times of [festival-zither-long.js](scores/edm/festival-zither-long.js), drawn from its output folder by `scripts/readme_image.py`.
+
 The name is provisional. What works today and what is next: [docs/STATUS.md](docs/STATUS.md).
 
 ## Try it
