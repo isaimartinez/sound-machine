@@ -1004,6 +1004,96 @@
       "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Hard%20Mallets/Vibes_hard_G3_v2_rr1_Main.wav",
       "use": "final",
       "added": "2026-12-28"
+    },
+    {
+      "sha256": "a31f6cbdf9fa12848f60d8f7b3956d83d7178f776f75694c588880e38c95c7d8",
+      "title": "marimba-B5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "324c53abf03b2b32ff74f52886806ab5d4a7a37f6eb9c746558799037d7e12da",
+      "title": "vcsl/uprightpiano/10",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_F1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "fe94341bcc16c0ecc893ab9c3af8fb5a406bcb9a15d77d8c1e0ca268a53cd752",
+      "title": "vcsl/uprightpiano/13",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_B1.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "ac731830a4bba3baa31f774f6bb300d9faf459e3de129f3a3c76de9078f4907c",
+      "title": "vcsl/uprightpiano/15",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_D%232.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "87b90b8161b5ddac5f1e81cce7895c726aff220e735586059c7ed684a5ae82dc",
+      "title": "vcsl/uprightpiano/16",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_F2.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "3f422ce7ab1bc85a238d3b19f3d07789009cc4e0080f66d97f6036ce5b4618f4",
+      "title": "vcsl/uprightpiano/17",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_G2.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "bb97f6b491ff106b8dbad5e72446d046c4409bdc1d82ed3c009d3847d859c09f",
+      "title": "vcsl/uprightpiano/19",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_B2.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "1102aef8803aa91be0753706441666fc8e844341be70806abb1e276d4085539b",
+      "title": "vcsl/uprightpiano/21",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_D%233.wav",
+      "use": "final",
+      "added": "2026-12-28"
+    },
+    {
+      "sha256": "83b6c680921d68b9ab06dfdcebe660ccb227cd52ac32e94e31a1a90ccfee795d",
+      "title": "vcsl/uprightpiano/9",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_D%231.wav",
+      "use": "final",
+      "added": "2026-12-28"
     }
   ]
 }
