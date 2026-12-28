@@ -43,7 +43,7 @@ npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:
 
 Short sound effects are another type, `sfx`: each score gives three variants, as WAV and JSON. [docs/sfx.md](docs/sfx.md) explains it.
 
-[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us.
+[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us, and [docs/three-songs.md](docs/three-songs.md) what three finished songs of others do.
 
 ```bash
 npx sm render scores/sfx/general/hit-soft.js

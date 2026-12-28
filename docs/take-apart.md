@@ -111,9 +111,9 @@ The owner asked for it in two steps: "veo mucho valor en que desmenuzes 'Lo dem�
 | round-7 | 94% | 8%, 89%, 0% | 8%, 45% | 69%, 57% | 1%, 39% | 95% | 42% | 26% | 28% |
 | piano-wall-full | 89% | 31%, 58%, 0% | 24%, 42% | 46%, 54% | 0%, 25% | 96% | 85% | 80% | 83% |
 | big-room-2 | 61% | 56%, 30%, 0% | 58%, 64% | 34%, 59% | 0%, – | 84% | 78% | 50% | 54% |
-| drum-and-bass-2 | 64% | 66%, 14%, 0% | 75%, 81% | 31%, 62% | 0%, – | 94% | 94% | 89% | 62% |
+| drum-and-bass-2 | 64% | 66%, 14%, 0% | 75%, 81% | 31%, 62% | 0%, – | 94% | 95% | 90% | 62% |
 | future-bass-c-minor | 68% | 42%, 34%, 0% | 54%, 64% | 38%, 68% | 0%, – | 83% | 84% | 68% | 30% |
-| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 43%, 61% | 43%, 63% | 0%, – | 74% | 92% | 83% | 39% |
+| future-bass-b-aggressive | 41% | 30%, 48%, 0% | 44%, 61% | 43%, 63% | 0%, – | 74% | 92% | 83% | 39% |
 | festival-zither-long | 90% | 54%, 32%, 0% | 52%, 67% | 40%, 63% | 0%, 23% | 92% | 83% | 77% | 43% |
 | electronic-cumbia | 55% | 56%, 26%, 0% | 78%, 85% | 41%, 53% | 0%, – | 100% | 98% | 98% | 42% |
 | festival-edm | 65% | 37%, 46%, 0% | 60%, 77% | 51%, 63% | 0%, – | 98% | 89% | 66% | 50% |
@@ -152,6 +152,13 @@ Tried and left out: splitting by how long a sound stays, or by how much it stand
 - Tried and left out as a sign of two tunes: that both are heard clearly. It fired where there were chords, and not in `ref-1`.
 - The rule that looks for two lines in the whole song, once a quarter of it has them, was made for `ref-1`. Only that song uses it.
 
+**A tune that takes turns with the chords.** In the full parts of `ref-1` the chords have the first half of each bar and the tune the second half. The line went on through the chords, on their top or lowest note, and left holes in the tune.
+
+- Where a passage may have two lines and only one sounds, its note has to be heard 1.35 times as clearly as any other, and not nine semitones or more under the rest of the tune. If not, it goes to "Acordes".
+- In the 32 full bars of `ref-1`, the notes of the line in the first half of the bar went from 49 to 25, and in the second half from 89 to 106. Bars 41, 45 and 87 have their first notes and the right octave now.
+- **The holes that are left are where the chords play alone.** Some notes of the chords are still in the line.
+- The limits were chosen on `ref-1`, so it has no measure of its own. `ref-5` did not change in any note. In `ref-2` the line of bars 5 to 12, which is weak, lost 18 notes and has 9 new ones. In our songs no figure moved more than one point.
+
 **A long note over an arpeggio.** The owner, on `ref-5`: "al inicio es como el arpegio, pero luego son unas trompetas alargadas [...] justo en el compas 51 se fusionan las dos". They are too close in pitch to leap.
 
 - Now the long notes are in one row (A#3, A3, C4, F3 from bar 51) and the arpeggio in the other (D3, G3), up to about bar 53, where it is 10 dB softer and gets lost.
@@ -180,7 +187,7 @@ Both rows of the rest against the notes of the score, every 10 ms, without the o
 | melodic-house | 92% | 88% | 29% |
 | tribal-electronic | 24% | 93% | 5% |
 | festival-zither-long-voice | 91% | 77% | 29% |
-| guardian-watch | 80% | 60% | 35% |
+| guardian-watch | 81% | 60% | 35% |
 
 - **Under a voice it holds.** With a sung take on top of five songs of ours, only while it sounds, and without the row of the line: 84 % of the written notes are right and 80 % of the true ones are written. With the octave, 80 % are right.
 - **No dots.** The owner: "en los acordes qudaron unos puntos pequeños como los del compas 1 y 2 que no van". They were several notes of 0.09 s at the same instant. On our songs, of the notes that are left out now 52 % were right, against 74 % of all of them. Under 1 % of the true notes are lost on average.

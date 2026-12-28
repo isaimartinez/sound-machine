@@ -325,6 +325,19 @@ def where_two(line, clear, pair):
     return two
 
 
+def leads(seen, line, least=1.35):
+    """Where the note of the line is a tune and not the top or the root of a chord: it is heard `least` times as clearly as any other note
+    that is not beside it or one of its overtones, and it is not nine semitones or more under the others that lead within 4 s."""
+    notes, at = np.arange(NOTE_COUNT)[:, None] + LOWEST, np.arange(len(line))
+    others = np.where(np.isin(np.abs(notes - line), (0, 1, 2, 12, 19, 24)), 0, seen).max(0)
+    over, out = seen[line - LOWEST, at] / (others + 1e-9), np.zeros(len(line), bool)
+    found = [(a, b) for a, b in same_note(line) if b - a >= 4 and np.median(over[a:b]) >= least]
+    for a, b in found:
+        near = np.concatenate([line[c:d] for c, d in found if c < b + 4 * RATE / HOP_WIDE and d > a - 4 * RATE / HOP_WIDE])
+        out[a:b] = np.median(near) - line[a] < 9
+    return out
+
+
 def lowest_tone(x, a, b):
     """The pitch that is loudest from 45 to 53.5 between two frames, read finely. Down there the overtones of a long note confuse."""
     from_, long = max(a * HOP_WIDE, 0), max((b - a) * HOP_WIDE, int(0.2 * RATE))
@@ -424,12 +437,15 @@ def split_tune(x):
     two = where_two(line, clear, pair)
     held, apart, calm = where_held(x, size)  # the long note is the main one there, and the arpeggio the second
     pair = [tuple(np.where(held, a, b) for a, b in zip(*both)) for both in zip(apart, pair)]
-    two |= held
+    mixed, two = two & ~held, two | held
     second = int(2 * RATE / HOP_WIDE)
     up, low = (two & binary_opening(uniform_filter1d(gate(size, *of, two, least)[0].astype("float32"), second) > 0.3, np.ones(second // 2)) if two.any() else two
                for of, least in ((pair[0], 0.2), (pair[1], 0.08)))
-    two = up & low  # where only one of them really sounds, up or down, that one is the tune
-    pick = lambda k: np.select([up, low], [pair[0][k], pair[1][k]], (line, clear)[k])
+    two = up & low
+    # Where only one of them really sounds, it takes turns with the chords, and those are not the tune.
+    clear = np.where(mixed & ~leads(seen, line), 0, clear)
+    alone = held & ~two
+    pick = lambda k: np.select([two, alone & up, alone & low], [pair[0][k], pair[0][k], pair[1][k]], (line, clear)[k])
     tune, notes, mask = tune_of(z, size, pick(0), pick(1), np.ones(len(two), bool), 0.2, len(x), np.where(held & up, calm, 0))
     second, others, _ = tune_of(z * (1 - mask), size, *pair[1], two, 0.08, len(x)) if two.any() else (np.zeros_like(tune), [], None)
     return tune, second, x - tune - second, notes, others

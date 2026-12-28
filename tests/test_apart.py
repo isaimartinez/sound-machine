@@ -189,6 +189,13 @@ class TwoTunes(unittest.TestCase):
         self.assertGreater(np.mean([n >= 78 for n in middle(notes)]), 0.9)
         self.assertGreater(np.mean([n <= 58 for n in middle(others)]), 0.9)
 
+    def test_only_a_note_that_is_heard_over_the_rest_leads(self):
+        line, seen = np.repeat([54, 71, 68, 66], 40), np.zeros((apart.NOTE_COUNT, 160))
+        seen[line - apart.LOWEST, np.arange(160)] = 1
+        seen[57 - apart.LOWEST, :40] = 0.6  # the low root leads over the others, and is far under the tune
+        seen[61 - apart.LOWEST, 120:] = 0.9  # and here another note is nearly as clear
+        self.assertEqual([bool(v) for v in apart.leads(seen, line)[[20, 60, 100, 140]]], [False, True, True, False])
+
     def test_one_tune_has_no_second(self):
         self.assertEqual(apart.split_tune((0.1 * self.played([72, 76, 79, 77, 74, 71] * 4, 0.5)).astype("float32"))[4], [])
 

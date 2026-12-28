@@ -177,3 +177,10 @@
 - A click of ours went to the page that the owner was playing, because they had changed tabs. Now each click names its tab.
 - A loop that waited for a job read its own output and wrote 5 GB before it was stopped. Name the file to wait for, never "the latest one".
 - The owner, on the arpeggio alone in "Segunda línea", bars 51 and 52: "INCREÏBLE".
+
+## 2026-12-28: the full parts of ref-1, and what the three songs do
+
+- The holes in the line of `ref-1` were not lost notes: the tune takes turns with the chords, and the line went on through them.
+- The owner asked how the producers use bass, arpeggios, voice and chords. It is in [three-songs.md](three-songs.md), and it was passed to the session of the sung voice, for "Don't let go".
+- **Read a known case with the same reader before comparing.** Our tune never ends a phrase lower, and the reader said that half of our sung phrases do, the same as in the references. That difference was taken out before it was sent.
+- The terminal was left in the folder of another session after a read. Nothing was written there. Use absolute paths and do not change folder.
