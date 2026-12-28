@@ -5,6 +5,9 @@
 // half-time: chords breathe in and the snare cuts them, the bass answers the tune. 8-9: the
 // thumb piano alone, sagging, then nothing. 9-17: second drop, five kicks a bar. 17: the last
 // chord falls like a tape stopping. 30 seconds with the tail.
+// @sections intro 0-2, build 2-4, drop 4-8, break 8-9, drop 9-17, outro 17-18
+// @changes 3.75, 8.75
+// @stems drums kick snare clap hats open wood inhale air crash lastKick, bass growl sub floor, melody thumb edge lead pull wall haze stutter last
 import { degree, rand, song, sound, stack } from "walzerjs";
 
 const mode = "minor";

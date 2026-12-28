@@ -20,6 +20,12 @@
   kicks are heard up to 10 ms after their time, so that limit is now one frame of video.
 - Rendered `festival-zither-long` with `sm render`: same audio, byte for byte, as the version approved.
 
+## 2026-12-27: the older scores in sm render
+
+- Gave the 14 older scores their `@sections`, `@changes` and `@stems`. All of them render the same audio as before.
+- `tribal-electronic` found a fault in the click test: the tail of a soft kick was taken for the start of the
+  next one. Hits that seem early are now measured again, each one alone.
+
 ## 2026-12-27: phase 2, step 1
 
 - Built the `bed` type: exact length, `loop.wav`, intensity and the checks for them. Ten beds broken on purpose.
