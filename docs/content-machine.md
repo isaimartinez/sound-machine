@@ -1,0 +1,132 @@
+# For the video project
+
+How to use a finished folder in a video. Written for [content-machine](https://github.com/isaimartinez/content-machine), and valid for any
+other project. sound-machine makes the music. **The video project makes the voice and the mix.**
+
+There is a folder to try with: [examples/content-machine](../examples/content-machine/README.md). `npm run example` makes its audio.
+The prompt that starts the work there is in [content-machine-prompt.md](content-machine-prompt.md).
+
+## What to read, in order
+
+1. `report.json`: is it the piece you asked for? `score.file`, `duration` in ms, `loudnessLufs`, and the hash of every file.
+2. `beats.json`: refuse it if `version` is not `1`. If `source` is `"estimated"`, the times can be wrong and `bars` or `sections` can be `null`.
+3. `credits.json`: copy it to your registry **before** using the audio.
+4. `audio.wav`: the music. In a bed, `loop.wav` if it has to repeat. The MP3 is only for listening.
+5. `stems/`: only to raise or lower one part. They do not add up exactly to `audio.wav`: see [output.md](output.md#stems).
+
+Every field of `beats.json` is in [beats-schema.md](beats-schema.md).
+
+## From milliseconds to frames
+
+```js
+const frame = Math.round((ms * fps) / 1000); // from the file, one by one: never add up lengths in frames
+```
+
+| fps | One frame | Largest rounding error |
+| --- | --- | --- |
+| 24 | 41.7 ms | 20.8 ms, before or after |
+| 30 | 33.3 ms | 16.7 ms |
+| 60 | 16.7 ms | 8.3 ms |
+
+**A hit can be heard up to about 10 ms after its time.** The time is when the sound starts, and a muffled kick climbs slowly. `sm check`
+measures it: at most 10.2 ms in the song of the example and 5.9 in the bed, and most hits under 2 ms. Do not correct it: it is under a frame.
+
+## Cutting and moving on the beat
+
+| To | Use |
+| --- | --- |
+| Change the scene | `bars`, or `beats` if the cuts are fast |
+| The big moment: a reveal, a new place | `changes`, which has the start of every section except the first |
+| Know how much energy there is | `sections`: `intro`, `build`, `drop`, `break`, `outro` |
+| Make something jump, zoom or shake | `hits.kick` and `hits.snare` |
+
+- The frame of a cut is **the first frame of the new scene**. The frame of a hit is the first one where the thing has already moved: put
+  the jump there, all of it, and let it come back slowly. If it starts to move there, it looks late.
+- With a voice, the voice wins. Move the cut to the nearest beat only if no word is cut.
+- In a snare roll there can be two hits in one frame: they are 29 ms apart in the song of the example. Move a different thing with each, or skip
+  one. Never flash the whole screen with them: over 3 flashes a second can harm people.
+
+To use only a stretch, take the same milliseconds away from every time, and cut the audio at that exact sample:
+
+```js
+const inside = (times, from, to) => times.filter((t) => t >= from && t < to).map((t) => t - from);
+```
+
+```bash
+ffmpeg -i audio.wav -af "atrim=start_sample=1248000:end_sample=1728000,asetpts=PTS-STARTPTS" -c:a pcm_s24le stretch.wav
+```
+
+At 48 kHz one millisecond is 48 samples, so 26 000 ms is sample 1 248 000. [The test video](test-video.md) does this.
+
+In an MP4, keep the edit list that ffmpeg writes. AAC starts with 1024 samples that are not music, and a player that ignores
+the list plays everything 21 ms late.
+
+## Lowering the music under a voice
+
+| What | Start with |
+| --- | --- |
+| Music while somebody speaks | **20 dB under the voice**, in LUFS |
+| Music in the pauses | 14 dB under |
+| Going down | 0.3 s, and it ends when the first word starts |
+| Coming back | 0.6 s, from the end of the last word |
+| Pauses under 0.8 s | Stay down |
+
+**These numbers are provisional.** The 20 dB come from a standard (WCAG 1.4.7), and the room between 1 and 4 kHz was measured with synthetic voices.
+The owner has not heard a bed under a real voice. The other rows are only a place to start.
+
+Measure the voice and the bed, and work out the gain: with a voice of -17.5 LUFS and a bed of -20.3, 14 dB under is
+-17.5 - 14 + 20.3 = **-11.2 dB**. Then, with the times of the words (here somebody speaks from 1.0 to 5.35 s, 8.15 to 12.91 and 15.84 to 17.73):
+
+```bash
+ffmpeg -i voice.wav -i audio.wav -filter_complex "
+  [1:a]asetnsamples=240,volume=eval=frame:volume='pow(10, (-11.2 - 6 * max(
+    clip((t - 0.7) / 0.3, 0, 1) * clip((5.95 - t) / 0.6, 0, 1), max(
+    clip((t - 7.85) / 0.3, 0, 1) * clip((13.51 - t) / 0.6, 0, 1),
+    clip((t - 15.54) / 0.3, 0, 1) * clip((18.33 - t) / 0.6, 0, 1)))) / 20)'[bed];
+  [0:a][bed]amix=inputs=2:normalize=0:duration=longest" -c:a pcm_s24le mix.wav
+```
+
+Each line is one stretch of speech: `start - 0.3` and `end + 0.6`. Tested with the bed of the example and a macOS voice (Paulina): the music goes
+at -11.2 dB, is at -17.2 when each phrase starts, and is back 0.6 s after it ends. `tests/guide.test.mjs` runs this same command.
+The final loudness of the video comes after this, and is yours.
+
+A compressor that listens to the voice (`sidechaincompress`) also works, but it goes down after the word has started.
+
+### In content-machine
+
+Read in its code on 2026-12-27 (`f4fc939`), not run:
+
+- It already does this, from the times of the words. It takes the voice and the song to the same loudness first, so the numbers above are
+  `"music": { "asset": "…", "gainDb": -14, "duckDb": -6 }`. Its defaults, -18 and -10, leave the music 28 dB under the voice.
+- It goes down and comes back in 8 frames, 0.27 s. It fades the last 45 frames of the video, 1.5 s, on top of the final chord of a bed.
+- If the song is shorter than the video, it starts again. That is a case for `loop.wav`.
+- **It does not read `beats.json` yet.** It listens to the song and writes its own `<song>.beats.json`. Until it does, put the `bpm` of ours in `assets.json`.
+- **`assets.json` does not take `"own"` as the licence of a song**, only of a clip, a sound or an image. Our songs need that, or terms of their own.
+
+## Asking for a bed
+
+After the voice, never before: the voice decides how long the video is. Say:
+
+1. **The exact seconds**, decimals included. From frames: `frames / fps`.
+2. **When the intensity rises**, in seconds: for example, low until 15, up by 19, for the close.
+3. **The mood**, in the owner's words. There are six beds: `calm`, `curious`, `tense`, `playful`, `kitchen` and `technology`.
+4. If somebody speaks over it, and what must be heard.
+
+Leave it in `audio/<video>/movement.json` of the concept, with the frame rate and the cuts. That request becomes one command:
+
+```bash
+npx sm render scores/beds/curious.js --seconds 23.5 --intensity 0:0.3,15:0.3,19:1
+```
+
+The bed lasts exactly that and ends with a chord. If the video changes length, ask again: it takes seconds. Do not cut or stretch it.
+
+**`loop.wav`** is for when nobody knows how long the video will be, or it is much longer than the music. It has no ending and one
+intensity. Repeat the whole file, from its first sample to its last. **Never repeat the MP3**: it adds silence at both ends.
+
+## Licences
+
+`credits.json` lists every recording inside the music, with its source, author, licence, link and hash. It is the proof if a platform
+claims the song, so keep it with the video. Today they are all CC0, MIT or Unlicense.
+
+`sm render` refuses to export anything that is not registered for commercial use, and the test-only songs (Lyria) are refused whatever their
+name is. If there is no `credits.json` beside an audio, it did not come out of `sm render`: do not use it.
