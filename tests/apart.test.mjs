@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { apartData, idOf } from "../src/apart.mjs";
+import { apartData, idOf, voiceNote } from "../src/apart.mjs";
 import { ROOT } from "../src/export.mjs";
 import { dataOf, withAudio, writePage } from "../src/view.mjs";
 import { describe, placeOf, placeText } from "../src/view/timeline.js";
@@ -38,6 +38,15 @@ test("each row says if it is separated or a further split, and one that hardly s
   assert.match(song.about, /No se encontró: Snare o clap\./);
   assert.match(song.about, /128 kbps/);
   assert.equal(song.title, "ref-12 · 120.0 bpm · Cm");
+});
+
+test("beside the voice go the tempo, the key, the seconds to listen to, and the permission that a remix needs", () => {
+  const voice = { voice: "ref-12-voz.wav", without: "ref-12-sin-voz.wav", rate: 48000, gain_db: -1.5, worst_voice: [[61, 63], [70, 71]], worst_without: [] };
+  const text = voiceNote("ref-12", found({ voice }));
+  assert.match(text, /120\.00 bpm, el primer compás empieza en el segundo 0\.500\. Tono: Cm\./);
+  assert.match(text, /48000 Hz.*bajado 1\.5 dB/);
+  assert.match(text, /La voz sola: 1:01 a 1:03, 1:10\. La canción sin voz: ninguno\./);
+  assert.match(text, /permiso/);
 });
 
 test("a key that is not sure is shown with the other one", () => {

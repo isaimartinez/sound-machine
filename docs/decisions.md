@@ -182,4 +182,5 @@ The first spec said "Nada de imitar. Ni artistas, ni canciones, ni voces reales"
 - **Allowed:** tempo, groove, weight, kind of sounds, space and form, learnt from several songs of one artist, in a beat that is written from zero.
 - **Still forbidden:** copying a melody, a chord sequence with its rhythm, a lyric or a sample; using any separated audio inside a beat; imitating a real voice.
 - **`similar.py` runs against every song that they gave**, before anything is shown.
+- **A remix is another thing.** It does use the separated voice of the song, because the owner asks for it: "te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". It is for private use. Before one is published, tell them that it needs permission for the recording and for the song, unless it is ours.
 - **The title is the owner's.** "[Artist] type beat" uses the name of a real person. No session writes such a title by itself, and nothing may suggest that the artist took part.

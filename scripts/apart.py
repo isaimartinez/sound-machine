@@ -2,6 +2,7 @@
 chords, bars and sections that can be estimated. `sm apart` runs this and makes the page. Method and proof: docs/take-apart.md.
 
   apart.py song.mp3 --out out/apart/ref-1     writes a WAV for each row, and apart.json
+      --voice also writes two files to use in another program: the voice alone, and the song without it
 
 Two kinds of row, and the page says which is which: `separated` is what the model gives; `split` is our own division and is less
 certain: of the drums, by hits and by bands, and of the rest, by following the note of the tune. The rows of each add up to the
@@ -9,14 +10,14 @@ separated part, sample by sample.
 Everything is an estimate. It runs on the CPU and never downloads the model. The folder is private study: it stays in out/.
 Run it with .engines/demucs/venv/bin/python after `. .engines/env.sh`.
 """
-import argparse, hashlib, json, os, sys
+import argparse, hashlib, json, os, subprocess, sys
 from pathlib import Path
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # the weights are on disk, or it stops: nothing is downloaded without asking
 
 import numpy as np
 from scipy.ndimage import maximum_filter1d, median_filter, uniform_filter1d
-from scipy.signal import butter, find_peaks, istft, sosfiltfilt, stft
+from scipy.signal import butter, find_peaks, istft, resample_poly, sosfiltfilt, stft
 
 import grade, style, taste
 from detect_hits import find, level, place_kick, snares
@@ -319,11 +320,69 @@ def separated(file, folder):
         model = get_model("htdemucs").eval()
         stems = taste.separate(audio, model, "cpu")
         folder.mkdir(parents=True, exist_ok=True)
-        for name, x in stems.items():
-            sf.write(folder / f"{name}.wav", x.T, RATE, subtype="FLOAT")
-        kept.write_text(json.dumps({"sha256": sha, "model": "htdemucs", "parts": list(stems)}) + "\n")
-    names = json.loads(kept.read_text())["parts"]
-    return audio, {n: sf.read(folder / f"{n}.wav", dtype="float32", always_2d=True)[0].T.copy() for n in names}, sha
+        keep(folder, stems, sha)
+    saved = json.loads(kept.read_text())
+    return audio, {n: sf.read(folder / f"{n}.flac", dtype="float32", always_2d=True)[0].T * saved["scale"] for n in saved["parts"]}, sha
+
+
+def keep(folder, stems, sha):
+    """In FLAC of 24 bits, which takes less than half of a WAV with decimals. A part can go over 1, so the scale is written too."""
+    import soundfile as sf
+    scale = max(1.0, *(float(np.abs(x).max()) * 1.0001 for x in stems.values()))
+    for name, x in stems.items():
+        sf.write(folder / f"{name}.flac", x.T / scale, RATE, subtype="PCM_24")
+    (folder / "separated.json").write_text(json.dumps({"sha256": sha, "model": "htdemucs", "parts": list(stems), "scale": scale}) + "\n")
+
+
+# ---- The voice alone, and the song without it
+
+def original(file):
+    """The song as it is in its file, at its own rate."""
+    rate = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(file)],
+                              capture_output=True, check=True, text=True).stdout.split()[0].strip(","))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(file), "-vn", "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, "<f4").reshape(-1, 2).T.copy(), rate
+
+
+def fitted(x, rate, length):
+    """A part at the rate and the length of the original, starting at the same sample."""
+    if rate != RATE:
+        x = resample_poly(x, rate, RATE, axis=1).astype("float32")
+    return np.pad(x, ((0, 0), (0, max(length - x.shape[1], 0))))[:, :length]
+
+
+def worst(errors, sings, count=5):
+    """The seconds with the highest number among those where somebody sings, in order of time, with neighbours joined."""
+    seconds = np.flatnonzero(sings[: len(errors)])
+    out = []
+    for i in sorted(seconds[np.argsort(errors[seconds])[::-1][:count]]):
+        if out and i == out[-1][1]:
+            out[-1][1] = int(i) + 1
+        else:
+            out.append([int(i), int(i) + 1])
+    return out
+
+
+def voice_files(file, folder, audio, stems, found):
+    """The song without the voice is the original minus the voice, so the two files add up to the original. Why, and what stays of one
+    in the other: docs/take-apart.md. Where they may sound worst is a guess: for the voice, where it is lowest against the song;
+    for the song, where a second model hears another voice."""
+    import soundfile as sf
+    from demucs.pretrained import get_model
+    song, rate = original(file)
+    voice = fitted(stems["vocals"], rate, song.shape[1])
+    without = song - voice
+    scale = min(1.0, 0.999 / max(float(np.abs(voice).max()), float(np.abs(without).max())))
+    names = {"voice": f"{folder.name}-voz.wav", "without": f"{folder.name}-sin-voz.wav"}
+    sf.write(folder / names["voice"], voice.T * scale, rate, subtype="PCM_24")
+    sf.write(folder / names["without"], without.T * scale, rate, subtype="PCM_24")
+    power = lambda x: (x[:, : x.shape[1] // RATE * RATE].reshape(2, -1, RATE) ** 2).sum((0, 2)) + 1e-9
+    other = taste.separate(audio, get_model("htdemucs_6s").eval(), "cpu")["vocals"]
+    sings, rest = np.zeros(int(found["seconds"]) + 1, bool), power(audio - stems["vocals"])
+    for phrase in next(r["hits"] for r in found["rows"] if r["name"] == "vocals"):
+        sings[int(phrase["t"]): int(np.ceil(phrase["t"] + phrase["d"]))] = True
+    return names | {"rate": rate, "gain_db": round(float(20 * np.log10(scale)), 2), "sings": round(float(sings.mean()), 2),
+                    "worst_voice": worst(rest / power(stems["vocals"]), sings), "worst_without": worst(power(stems["vocals"] - other) / rest, sings)}
 
 
 def grid(audio, stems):
@@ -405,6 +464,7 @@ def main():
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("file")
     args.add_argument("--out", required=True)
+    args.add_argument("--voice", action="store_true")
     args = args.parse_args()
     folder = Path(args.out)
     audio, stems, sha = separated(args.file, folder)
@@ -413,6 +473,8 @@ def main():
         x = row.pop("audio")
         row["file"] = f"row-{row['name']}.wav"
         sf.write(folder / row["file"], np.stack([x, x], 1), RATE, subtype="FLOAT")
+    if args.voice:
+        found["voice"] = voice_files(args.file, folder, audio, stems, found)
     checked = grade.grade(args.file)
     quality = {"codec": checked["file"]["codec"], "kbps": checked["file"]["kbps"], "faults": [f"{grade.FAULTS[k][0]} ({why})" for k, why in checked["faults"].items()]}
     (folder / "apart.json").write_text(json.dumps({"version": 1, "source": "estimated", "sha256": sha, "quality": quality} | found, indent=1) + "\n")

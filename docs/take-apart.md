@@ -40,6 +40,8 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 6. In what is neither drums, bass nor voice, the note that is heard most is followed, by itself and by its overtones; the line prefers to move little.
    The row takes the sound around that note and its overtones, and the other row is what is left. The two add up to the separated part.
 
+What stays on disk is the page, `apart.json`, and the four separated parts in FLAC, so that a second run does not separate again. The rows are inside the page.
+
 No language model and no chance: the same file gives the same page. Made twice, the page of `ref-5` was the same byte by byte.
 
 ## Is it right?
@@ -111,6 +113,32 @@ The owner asked for it: "veo mucho valor en que desmenuzes 'Lo demás' tambien".
 - **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune. In `piano-wall-full` the notes are right (86 %), and the audio is less pure than before.
 - **It also writes notes where there is no tune:** in half to four fifths of that time. That is why the row is called "Línea principal" and not "Melodía".
 - **Tried and left out:** held against struck sounds (hardly better than cutting the part in half), what is in the centre against what is wide (no better than that), and what moves against what stays (a little better, and less than following the note).
+
+### The voice alone, and the song without it
+
+The owner asked for it: "en ocasiones o te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". `sm apart song.mp3 --voice` also writes, in the folder of the song:
+
+- `ref-5-voz.wav`, the voice alone, and `ref-5-sin-voz.wav`, the original minus that voice. Stereo, 24 bits, at the rate of the original, from the same sample as the original. Together they add up to it.
+- `ref-5-voz.txt`: tempo, first bar line, key, and the seconds that may sound worst.
+
+They are written only when asked. A program that does not remove the silence that an MP3 has at its start puts the MP3 some 25 ms late against them: line it up by ear, or use the two files and not the MP3.
+
+Measured on 37 s of five songs of ours, with a sung take on top, 4 dB under the song (`scripts/apart_test.py without SUNG.wav 48.7-86.3 NAME=START …`). Less is better.
+
+| `htdemucs` | piano-wall-full | future-bass-c-minor | electronic-cumbia | melodic-house | festival-zither-long |
+| --- | --- | --- | --- | --- | --- |
+| Voice alone: song left in it | -27 dB | -21 dB | -32 dB | -33 dB | -21 dB |
+| Voice alone: what is neither | -12 dB | -8 dB | -13 dB | -13 dB | -10 dB |
+| Without voice: voice left, original minus voice | -17.6 dB | -20.8 dB | -14.0 dB | -12.8 dB | -15.3 dB |
+| Without voice: voice left, sum of the other parts | -17.8 dB | -21.2 dB | -14.2 dB | -12.9 dB | -15.5 dB |
+| Wrong while nobody sings, original minus voice | -22.1 dB | -10.9 dB | -30.1 dB | -29.6 dB | -15.5 dB |
+| Wrong while nobody sings, sum of the other parts | -22.1 dB | -10.7 dB | -28.3 dB | -28.8 dB | -15.2 dB |
+
+- **Original minus voice** was chosen. Both ways leave the same voice, within half a dB, and this one does less damage where nobody sings in four of five songs, and the same in the fifth.
+- **`htdemucs`, not `htdemucs_6s`.** The second takes a little more voice out in four of the five songs, and does more damage: in `electronic-cumbia`, -24.6 dB and not -30.1 while nobody sings, and more song left in the voice in three of the five.
+- **What to expect:** with the voice 13 to 21 dB under what it was, it can still be heard where the song is thin. The worst are songs with loud supersaws: the model takes some for a voice, so they are missing from the song and are in the voice.
+- **The seconds that may sound worst are a guess.** For the voice alone, where it is lowest against the song: its order agrees with the true one (0.68 to 0.94, where 1 is the same). For the song without voice, where both models disagree: 0.46 to 0.83 in four songs, and nothing in `melodic-house`. Synths taken for a voice are in the list too.
+- **It may be better here than with a real song.** The sung takes were separated once before, and nothing here is a real singer in a finished mix.
 
 ### What failed
 

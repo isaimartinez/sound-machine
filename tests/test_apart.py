@@ -95,6 +95,30 @@ class Notes(unittest.TestCase):
         self.assertEqual(apart.bass_notes(np.zeros(RATE * 2)), [])
 
 
+class Voice(unittest.TestCase):
+    def test_the_parts_come_back_from_their_files_also_when_one_goes_over_1(self):
+        import json, tempfile
+        import soundfile as sf
+        x = 1.4 * np.sin(np.arange(RATE) / 20)
+        with tempfile.TemporaryDirectory() as folder:
+            apart.keep(Path(folder), {"bass": np.stack([x, x / 2]).astype("float32")}, "abc")
+            scale = json.loads((Path(folder) / "separated.json").read_text())["scale"]
+            back = sf.read(Path(folder) / "bass.flac", always_2d=True)[0].T * scale
+        self.assertLess(np.abs(back - np.stack([x, x / 2])).max(), 1e-5)
+
+    def test_a_part_at_another_rate_stays_in_its_place(self):
+        x = np.zeros((2, RATE), "float32")
+        x[:, RATE // 2] = 1
+        y = apart.fitted(x, 48000, 48100)
+        self.assertEqual(y.shape, (2, 48100))
+        self.assertEqual(int(np.abs(y[0]).argmax()), 24000)
+
+    def test_the_worst_seconds_are_those_where_somebody_sings(self):
+        errors, sings = np.array([9, 1, 5, 6, 2, 0.5]), np.array([False, True, True, True, True, True])
+        self.assertEqual(apart.worst(errors, sings, 2), [[2, 4]])
+        self.assertEqual(apart.worst(errors, sings & False, 2), [])
+
+
 class Tune(unittest.TestCase):
     def test_the_tune_leaves_the_chords_and_its_notes_are_written(self):
         tone = lambda note, seconds: sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * np.arange(int(seconds * RATE)) / RATE) / k for k in range(1, 9))

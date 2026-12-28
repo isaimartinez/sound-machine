@@ -2,7 +2,7 @@
 // scripts/apart.py takes the song apart; here the page is made. Everything stays in out/, and the page never has the name of the file.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { readPcm } from "./audio.mjs";
@@ -47,14 +47,29 @@ export function apartData(id, { seconds, bpm, bar, first, problems, quality, har
   };
 }
 
+/** What goes beside the two files of the voice, for whoever opens them in another program. */
+export function voiceNote(id, { bpm, first, harmony, voice }) {
+  const key = `${spanish(harmony.key)}${harmony.sure ? "" : ` (o ${spanish(harmony.runner_up)}, no es seguro)`}`;
+  const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, spans = (list) => list.map(([from, to]) => (to - from > 1 ? `${clock(from)} a ${clock(to)}` : clock(from))).join(", ") || "ninguno";
+  return [
+    `${id}: ${bpm ? `${bpm.toFixed(2)} bpm, el primer compás empieza en el segundo ${first.toFixed(3)}` : "sin tempo fijo"}. Tono: ${key}. Todo es estimado.`,
+    `${voice.voice}: la voz sola.\n${voice.without}: la canción sin la voz.`,
+    `Los dos son WAV estéreo de 24 bits a ${voice.rate} Hz, empiezan en la misma muestra que el original y juntos suman el original${voice.gain_db ? `, bajado ${Math.abs(voice.gain_db)} dB para que nada sature` : ""}.`,
+    `Donde pueden sonar peor. La voz sola: ${spans(voice.worst_voice)}. La canción sin voz: ${spans(voice.worst_without)}. Es una guía, no una medida: el oído decide.`,
+    "Uso privado. Para publicar un remix hace falta permiso de la grabación y de la canción, salvo que sea nuestra.",
+  ].join("\n\n") + "\n";
+}
+
 export async function apartSong(file, target, options = {}) {
   const id = idOf(file, await readFile(file)), folder = join(ROOT, "out/apart", id);
   target ??= join(ROOT, "out/apart", `${id}.html`);
   const { python, env } = await demucs();
-  await run(python, [join(ROOT, "scripts/apart.py"), resolve(file), "--out", folder], { env, maxBuffer: 1 << 26 })
+  await run(python, [join(ROOT, "scripts/apart.py"), resolve(file), "--out", folder, ...(options.voice ? ["--voice"] : [])], { env, maxBuffer: 1 << 26 })
     .catch(({ stderr, message }) => { throw new Error(`The song could not be taken apart:\n${(stderr || message).trim().split("\n").slice(-4).join("\n")}`); });
   const found = JSON.parse(await readFile(join(folder, "apart.json"), "utf8")), files = new Map(found.rows.map((row) => [row.name, row.file]));
   const { song, sounds } = await withAudio(apartData(id, found), () => readPcm(file), ({ name }) => readPcm(join(folder, files.get(name))), false, "7");
   const page = await writePage([{ ...song, label: id, volume: 1, audio: sounds.map((_, i) => i) }], sounds.map(({ audio }) => audio), sounds.map(({ less }) => less), target, options.panel);
-  return { ...page, id, folder, problems: found.problems };
+  await Promise.all([...files.values()].map((name) => rm(join(folder, name)))); // they are in the page, and take 70 MB each
+  if (found.voice) await writeFile(join(folder, `${id}-voz.txt`), voiceNote(id, found));
+  return { ...page, id, folder, problems: found.problems, voice: found.voice && [found.voice.voice, found.voice.without, `${id}-voz.txt`].map((name) => join(folder, name)) };
 }

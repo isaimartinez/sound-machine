@@ -137,3 +137,8 @@
 - `similar.py` called the bass of `round-11-a` "too simple to tell" against `ref-1`, and in the next build, with the same notes, "100 % alike, TOO CLOSE". So "too simple to tell" clears nothing: look at the raw match, and at the notes. It was right: three roots in a row, with the same rhythm. That descent was written again.
 - `round-11-b` had the same problem hidden: with its first bass, 100 % like `ref-1` where chance gives 69 %. Two hand-made fixes were flagged as well. Then 112 lines with the same rhythm were measured against the five songs: half of them are 74 % like `ref-1` or `ref-2`, so in this style a match of 70 % is what any line gives. The one that passed with the most room goes under the same chords by B flat, D flat, G flat, A flat. The horn and the chords did not change.
 - The owner, on an earlier build of both: "De noche definitivamente tiene mejor taste" (`round-11-b`).
+
+## 2026-12-28: the voice alone, and the song without it
+
+- The owner will ask for either: "en ocasiones o te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". Added `sm apart --voice`. Two ways and two models were measured on five songs of ours; see [take-apart.md](take-apart.md).
+- `sm apart` left 850 MB for each song: the rows in 32-bit WAV, which are in the page too. It removes them now and keeps the four parts in FLAC, about 50 to 140 MB.

@@ -133,6 +133,42 @@ def add_voice(name, voices, under=4):
     sf.write(folder / "mix.wav", (mix + voice).T * 0.8, RATE, subtype="FLOAT")
 
 
+def heard(x, truth, on):
+    """What is in `x`, one second at a time and only in the seconds of `on`: how much of each true part, and what is neither. In dB, against the truth."""
+    names, power, kept, rest, whole = list(truth), dict.fromkeys(truth, 0.0), dict.fromkeys(truth, 0.0), 0.0, 0.0
+    for i in np.flatnonzero(on):
+        a = slice(i * RATE, (i + 1) * RATE)
+        basis = np.stack([truth[k][:, a].ravel() for k in names]).astype("float64")
+        y = x[:, a].ravel().astype("float64")
+        square = basis @ basis.T + 1e-6 * np.eye(len(names)) * max((basis ** 2).sum(1).max(), 1e-9)
+        weights = np.linalg.solve(square, basis @ y)
+        rest += ((y - weights @ basis) ** 2).sum()
+        for k, w, b in zip(names, weights, basis):
+            power[k] += (b ** 2).sum()
+            kept[k] += ((w * b) ** 2).sum()
+    level = lambda v, of: round(float(10 * np.log10(max(v, 1e-12) / max(of, 1e-12))), 1)
+    return {k: level(kept[k], power[k]) for k in names} | {"neither": {k: level(rest, power[k]) for k in names}}
+
+
+def with_and_without(name, start, sung, model, under=4):
+    """The voice alone, and the song without it in two ways, on one stretch of a song of ours with a sung take on top. Nothing is written."""
+    back = taste.load(TRUTH / name / "mix.wav")[:, int(start * RATE):][:, : sung.shape[1]]
+    seconds = back.shape[1] // RATE
+    back, voice = back[:, : seconds * RATE], sung[:, : seconds * RATE]
+    on = np.repeat(sounding(voice.mean(0)), taste.HOP)[: voice.shape[1]]
+    voice = voice * np.sqrt((back ** 2).mean() / (voice[:, : len(on)][:, on] ** 2).mean()) * 10 ** (-under / 20)
+    mix = (back + voice) * 0.7
+    truth = {"song": back * 0.7, "voice": voice * 0.7}
+    sings = np.array([on[i * RATE: (i + 1) * RATE].mean() > 0.3 for i in range(seconds)])
+    stems = taste.separate(mix, model, "cpu")
+    ways = {"minus": mix - stems["vocals"], "sum": sum(x for k, x in stems.items() if k != "vocals")}
+    out = {"voice": heard(stems["vocals"], truth, sings)}
+    for k, x in ways.items():
+        rest = np.repeat(~sings, RATE)
+        out[k] = heard(x, truth, sings) | {"nobody sings": round(float(taste.db(((x - truth["song"])[:, rest] ** 2).sum()) - taste.db((truth["song"][:, rest] ** 2).sum())), 1) if rest.any() else None}
+    return out
+
+
 def split_of_the_rest(folder, rows, found, events):
     """The tune against everything else that the model calls "other": the audio, and the note that the page writes."""
     alone = {f.stem: taste.load(f).mean(0) for f in sorted((folder / "tracks").glob("*.wav"))}
@@ -228,6 +264,19 @@ if __name__ == "__main__":
             print(name, flush=True)
     elif action == "voice":
         add_voice(names[0], names[1:])
+    elif action == "without":  # without SUNG.wav FROM-TO NAME=START...
+        from demucs.pretrained import get_model
+        a, b = map(float, names[1].split("-"))
+        sung = taste.load(names[0])[:, int(a * RATE): int(b * RATE)]
+        print("| Song | model | voice alone: song in it, neither | way | voice left | song kept | neither | wrong when nobody sings |\n|" + " --- |" * 8)
+        for kind in ("htdemucs", "htdemucs_6s"):
+            model = get_model(kind).eval()
+            for name, start in (n.split("=") for n in names[2:]):
+                got = with_and_without(name, float(start), sung, model)
+                v = got["voice"]
+                for way in ("minus", "sum"):
+                    w = got[way]
+                    print(f"| {name} | {kind} | {v['song']} dB, {v['neither']['voice']} dB | {way} | {w['voice']} dB | {w['song']} dB | {w['neither']['song']} dB | {w['nobody sings']} dB |", flush=True)
     else:
         with ProcessPoolExecutor(3) as pool:
             results = list(pool.map(one, names))
