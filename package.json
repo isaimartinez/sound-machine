@@ -12,6 +12,7 @@
   },
   "scripts": {
     "sketch": "node scripts/render-sketches.mjs",
+    "example": "node scripts/example.mjs",
     "test": "node --test"
   },
   "dependencies": {

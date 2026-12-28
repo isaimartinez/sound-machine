@@ -1,6 +1,7 @@
 // The score behind the example in docs/beats-schema.md. 128 bpm, 5 bars and a second of tail.
 // @sections intro 0-1, build 1-2, drop 2-4, outro 4-5
 // @changes 1.75
+// @stems drums kick last snare hats
 import { song, sound, stack } from "walzerjs";
 
 const kick = stack(sound("kick*2").gain(0.5), sound("kick808*2").gain(0.2)).during("2-4");

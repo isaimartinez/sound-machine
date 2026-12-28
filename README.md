@@ -37,6 +37,7 @@ npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:
 
 [docs/beds.md](docs/beds.md) explains it.
 [docs/beats-schema.md](docs/beats-schema.md) is the format of `beats.json`.
+[docs/content-machine.md](docs/content-machine.md) is how to use the folder in a video, with [an example](examples/content-machine/README.md).
 
 Passing the checks means there are no technical faults. It does not mean that it sounds good.
 
