@@ -23,7 +23,7 @@ from taste import HOP, NOTES, RATE, db
 
 SIZE, STEP = 2048, 512  # of the spectra that split the drums
 TAIL = 24  # frames (0.28 s) that the sound of one hit may last
-DRUMS = ("kick", "snare", "hats")
+DRUMS = ("kick", "low", "snare", "hats")  # low: another low drum, only when there is one
 EMPTY = -30  # dB under the whole song: a part this quiet may be only what leaks from the others. Measured, see the docs
 
 
@@ -66,6 +66,19 @@ def ticks(drums, kicks, claps):
     return kept
 
 
+def low_drums(drums, kicks):
+    """Kicks, and the hits of another low drum: at least 8 that sound a third or more above the usual pitch of the kicks."""
+    size, wide = int(0.18 * RATE), 16384
+    freqs = np.fft.rfftfreq(wide, 1 / RATE)
+    low = (freqs > 30) & (freqs < 200)
+    pieces = [drums[int((t + 0.02) * RATE):][:size] for t in kicks]
+    pitch = np.array([freqs[low][np.abs(np.fft.rfft(p * np.hanning(len(p)), wide))[low].argmax()] for p in pieces])
+    above = pitch > 1.3 * np.median(pitch) if len(pitch) else pitch > 0
+    if above.sum() < 8:
+        return list(kicks), []
+    return [t for t, a in zip(kicks, above) if not a], [t for t, a in zip(kicks, above) if a]
+
+
 def two_kinds(shapes):
     """The hits of one drum in at most two groups that sound alike, without chance: from the two that differ most."""
     unit = shapes / (np.linalg.norm(shapes, axis=1, keepdims=True) + 1e-9)
@@ -82,8 +95,8 @@ def two_kinds(shapes):
 
 
 def split_drums(drums, hits, rounds=30):
-    """Kick, snare, hats and the rest of the drums. Each drum has one or two sounds (a spectrum that changes along TAIL),
-    placed only where its hits are; what no hit explains is the rest. The four add up to the drums."""
+    """Kick, another low drum, snare, hats and the rest of the drums. Each drum has one or two sounds (a spectrum that changes along TAIL),
+    placed only where its hits are; what no hit explains is the rest. Together they add up to the drums."""
     shares = bands()
     _, _, z = stft(drums, RATE, nperseg=SIZE, noverlap=SIZE - STEP, boundary="zeros")
     size = np.abs(z).astype("float32")
@@ -91,7 +104,8 @@ def split_drums(drums, hits, rounds=30):
     frames = v.shape[1]
     padded = np.pad(v, ((0, 0), (0, TAIL)))
     sounds, plays, owner = [], [], []
-    places = {name: np.unique(np.clip(np.round(np.array(hits[name]) * RATE / STEP).astype(int), 0, frames - 1)) for name in DRUMS if len(hits[name])}
+    names = [name for name in DRUMS if name in hits]
+    places = {name: np.unique(np.clip(np.round(np.array(hits[name]) * RATE / STEP).astype(int), 0, frames - 1)) for name in names if len(hits[name])}
     crowd = {name: np.min([np.abs(at[:, None] - other).min(1) for k, other in places.items() if k != name] or [np.full(len(at), 99)], 0) for name, at in places.items()}
     left = padded.copy()  # what the drums already learnt do not explain
     # First the drum that sounds alone most often: from those moments, its sound is learnt with nothing on top.
@@ -112,7 +126,7 @@ def split_drums(drums, hits, rounds=30):
         for a, k in zip(at, near):
             left[:, a: a + TAIL] = np.maximum(left[:, a: a + TAIL] - shapes[k], 0)
     empty = np.zeros_like(v)
-    made = {name: empty.copy() for name in DRUMS}
+    made = {name: empty.copy() for name in names}
     if sounds:
         w, h = np.stack(sounds), np.stack(plays)  # sounds, bands, tail / sounds, frames
         shift = lambda x, n: np.pad(x, [(0, 0)] * (x.ndim - 1) + [(n, 0)])[..., : x.shape[-1]]
@@ -134,7 +148,7 @@ def split_drums(drums, hits, rounds=30):
     rest = np.maximum(v - sum(made.values()), 0)
     total = sum(p ** 2 for p in made.values()) + rest ** 2 + 1e-12
     out = {}
-    for name in DRUMS:
+    for name in names:
         mask = (made[name] ** 2 / total).T @ (shares / (shares.sum(0) + 1e-9))
         _, x = istft(z * mask.T, RATE, nperseg=SIZE, noverlap=SIZE - STEP, boundary=True)
         out[name] = np.pad(x, (0, max(len(drums) - len(x), 0)))[: len(drums)].astype("float32")
@@ -144,7 +158,7 @@ def split_drums(drums, hits, rounds=30):
 
 # ---- Notes
 
-def bass_notes(bass):
+def bass_notes(bass, jump=5):
     """The notes of the bass: { t, d, note, force }. A new note starts when the pitch moves or the level jumps."""
     tune, sure = style.pitch(bass)
     loud = 20 * np.log10(level(bass, RATE, window=0.02)[::10] + 1e-7)
@@ -154,7 +168,7 @@ def bass_notes(bass):
     on = (loud > usual - 20) & (median_filter(sure, 5) > 0.55)
     rise = np.zeros(n)
     rise[3:-1] = loud[4:] - loud[:-4]
-    jumps, _ = find_peaks(rise, height=5, distance=7)
+    jumps, _ = find_peaks(rise, height=jump, distance=7)
     cuts = np.zeros(n, bool)
     cuts[jumps] = True
     near = np.round(tune)
@@ -173,7 +187,7 @@ def bass_notes(bass):
     return [{"t": round(a / 100, 3), "d": round((b - a) / 100, 3), "note": int(round(p)), "force": round(float(10 ** ((l - top) / 40)), 2)} for a, b, p, l in out]
 
 
-def attacks(x):
+def attacks(x, least=0.3):
     """When something starts in a part with many notes at once. It does not say which note."""
     hz, _, z = stft(x, RATE, nperseg=2048, noverlap=2048 - HOP, boundary="zeros")
     log = np.log1p(200 * np.abs(z) / (np.percentile(np.abs(z).max(0), 90) + 1e-9))[(hz > 60) & (hz < 9000)]
@@ -183,7 +197,7 @@ def attacks(x):
     flux[2:] = np.maximum(log[:, 2:] - before[:, :-2], 0).mean(0)
     base = uniform_filter1d(flux, 60)
     top = np.percentile(flux, 98) + 1e-9
-    peaks, _ = find_peaks(flux - base, height=0.12 * top, distance=7)
+    peaks, _ = find_peaks(flux - base, height=least * top, distance=7)
     return [{"t": round(max(p - 1, 0) / 100, 3), "d": 0.05, "force": round(float(min(flux[p] / top, 1)), 2)} for p in peaks]
 
 
@@ -228,6 +242,16 @@ def chords(tones, bass, edges):
     return [NOTES[p % 12] + ("m" if p >= 12 else "") if ok else None for p, ok in zip(path, strong)]
 
 
+def settled(harmony, found):
+    """A key and its relative have the same notes (C minor, Eb major). When the chord of the other home lasts longer, it is not sure."""
+    note, mode = harmony["key"].split()
+    other = NOTES[(NOTES.index(note) + (3 if mode == "minor" else 9)) % 12]
+    lasts = lambda name: sum(c["to"] - c["from"] for c in found if c["name"] == name)
+    if lasts(other + ("m" if mode == "major" else "")) <= lasts(note + ("m" if mode == "minor" else "")):
+        return harmony
+    return harmony | {"sure": False, "runner_up": f"{other} {'major' if mode == 'minor' else 'minor'}"}
+
+
 # ---- The song
 
 def separated(file, folder):
@@ -268,7 +292,9 @@ def forced(times, x, low, high):
 def find_hits(drums):
     # Softer limits than detect_hits.py uses to cut a video: a loud snare under a ride was missed by 1 dB. Only the loud ones pass.
     kicks, claps = find(drums, RATE, 35, 110, 0.12, 0.3, place_kick), snares(drums, RATE, rise=14, highs=-16, softest=12)
-    return {"kick": kicks, "snare": claps, "hats": ticks(drums, kicks, claps)}
+    kicks = sorted({max(t, 0.0) for t in kicks})  # a kick on the first sample is placed a little before it
+    own, low = low_drums(drums, kicks)
+    return {"kick": own, "low": low, "snare": claps, "hats": ticks(drums, kicks, claps)}
 
 
 def take(audio, stems):
@@ -282,6 +308,7 @@ def take(audio, stems):
     tonal = sum(v for k, v in mono.items() if k != "drums")
     rows = [
         {"name": "kick", "group": "drums", "kind": "split", "audio": drums["kick"], "hits": forced(hits["kick"], drums["kick"], 35, 150)},
+        {"name": "low", "group": "drums", "kind": "split", "audio": drums["low"], "hits": forced(hits["low"], drums["low"], 35, 250)},
         {"name": "snare", "group": "drums", "kind": "split", "audio": drums["snare"], "hits": forced(hits["snare"], drums["snare"], 1000, 6000)},
         {"name": "hats", "group": "drums", "kind": "split", "audio": drums["hats"], "hits": forced(hits["hats"], drums["hats"], 6000, 16000)},
         {"name": "percussion", "group": "drums", "kind": "split", "audio": drums["percussion"], "hits": []},
@@ -289,6 +316,7 @@ def take(audio, stems):
         {"name": "vocals", "group": "voice", "kind": "separated", "audio": mono["vocals"], "hits": phrases(mono["vocals"], audio.mean(0)) if share(mono["vocals"]) > EMPTY else []},
         {"name": "other", "group": "other", "kind": "separated", "audio": mono["other"], "hits": attacks(mono["other"]) if share(mono["other"]) > EMPTY else []},
     ]
+    rows = [row for row in rows if row["name"] != "low" or row["hits"]]
     for row in rows:
         row["share_db"] = share(row["audio"])
         row["faint"] = row["share_db"] <= EMPTY
@@ -307,6 +335,7 @@ def take(audio, stems):
             found[-1]["to"] = round(float(beats[i + 1]) / 100, 3)
         else:
             found.append({"name": name, "from": round(float(beats[i]) / 100, 3), "to": round(float(beats[i + 1]) / 100, 3)})
+    song["harmony"] = settled(song["harmony"], found)
     return out | {"bpm": song["tempo"]["bpm"], "bar": round(bar, 6), "first": first, "harmony": song["harmony"], "chords": [c for c in found if c["name"]],
                   "sections": [{"name": p["kind"], "from": edge(p["from_bar"]), "to": edge(p["to_bar"])} for p in song["form"]["parts"]]}
 

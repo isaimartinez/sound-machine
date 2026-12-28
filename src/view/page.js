@@ -3,7 +3,7 @@
 const versions = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
 const css = getComputedStyle(document.documentElement), color = (name) => css.getPropertyValue(`--${name}`).trim();
 const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].map(color);
-const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Todo lo demás" };
+const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Lo demás" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
 const GROUP = 30, STEP = 0.02, CHORDS = 20;
@@ -135,7 +135,7 @@ let chosen = 0, first = 0, row = 24, marks = [], picked = null;
 const lineOf = (b) => (song.first ?? 0) + b * song.bar, barAt = (t) => Math.floor((t - (song.first ?? 0)) / song.bar + 1e-4);
 const lowest = () => ((song.first ?? 0) > song.bar / 50 ? -1 : 0), bars = () => Math.ceil((song.seconds - (song.first ?? 0)) / song.bar - 1e-4);
 const count = () => +$("zoom").value || bars() - lowest();
-const top = () => 22 + (song.chords ? CHORDS : 0);
+const rowsAt = () => 22 + (song.chords ? CHORDS : 0);
 const struck = (track) => track.group === "drums" || track.struck; // its marks are hits, with no length and no pitch
 const controls = []; // a switch and a Solo button for each group and each row
 /** `key` is the id of a component for a row and the name for a group. A group is also the components that only other versions have. */
@@ -226,8 +226,8 @@ function fit(canvas, height) {
 }
 function layout() {
   const groups = new Set(tracks.map((track) => track.group)).size;
-  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - top() - groups * GROUP - 90) / tracks.length)));
-  let y = top();
+  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - rowsAt() - groups * GROUP - 90) / tracks.length)));
+  let y = rowsAt();
   for (const [i, track] of tracks.entries()) {
     if (track.group !== tracks[i - 1]?.group) y += GROUP;
     track.y = y;
@@ -267,7 +267,7 @@ function drawView() {
   for (let i = 0; i <= n * steps; i++) {
     const isBar = i % steps === 0, isBeat = i % (steps / 4) === 0;
     g.fillStyle = isBar ? STRONG : isBeat ? "#30373d" : "#1d2226";
-    g.fillRect((i / steps) * barWide, isBar ? 0 : top(), 1, height);
+    g.fillRect((i / steps) * barWide, isBar ? 0 : rowsAt(), 1, height);
   }
   for (const track of tracks) for (const b of track.odd) if (b >= first && b < first + n) {
     g.fillStyle = ODD;
@@ -288,9 +288,9 @@ function drawView() {
   for (const { name, from: a, to } of song.chords ?? []) if (to > from && a < from + width()) {
     const left = Math.max(0, x(a)), wide = Math.min(w, x(to)) - left;
     g.fillStyle = "#252b30";
-    g.fillRect(left + 1, top() - CHORDS + 1, wide - 2, CHORDS - 4);
+    g.fillRect(left + 1, rowsAt() - CHORDS + 1, wide - 2, CHORDS - 4);
     g.fillStyle = TEXT;
-    if (g.measureText(name).width + 6 < wide) g.fillText(name, left + 5, top() - 7);
+    if (g.measureText(name).width + 6 < wide) g.fillText(name, left + 5, rowsAt() - 7);
   }
 
   marks = [];
@@ -416,7 +416,7 @@ function show(next) {
     line.classList.toggle("now", own === song);
     line.firstChild.ariaPressed = own === song;
   }
-  $("names").firstElementChild.style.height = `${top()}px`;
+  $("names").firstElementChild.style.height = `${rowsAt()}px`;
   $("names").firstElementChild.textContent = song.chords ? "Acordes (estimados)" : "";
   $("odd").hidden = taken();
   $("more").textContent = song.about ?? (song.silent.length ? `No suenan en esta versión: ${song.silent.join(", ")}.` : "");
@@ -484,6 +484,7 @@ async function load() {
   switched();
 }
 show(song);
+document.body.classList.toggle("taken", taken());
 if (taken()) $("hint").textContent = $("hint").textContent.replace("3 melodía", "3 voz · 4 lo demás");
 choose(0);
 follow(0);

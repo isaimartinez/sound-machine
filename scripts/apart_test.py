@@ -137,7 +137,9 @@ def one(name):
     audio, stems, _ = apart.separated(folder / "mix.wav", folder / "parts")
     found, true, truth = apart.take(audio, stems), json.loads((folder / "truth.json").read_text()), true_parts(folder)
     rows = {r["name"]: r["audio"] for r in found["rows"] if r["share_db"] > -90}
-    hits = {r["name"]: r["hits"] for r in found["rows"]}
+    if "low" in rows:  # in the truth, any drum that is not a kick, a snare or a cymbal is percussion
+        rows["percussion"] = rows["percussion"] + rows.pop("low")
+    hits = {"low": []} | {r["name"]: r["hits"] for r in found["rows"]}
     events, times = true["events"], lambda row: [h["t"] for h in hits[row]]
     # The drums as they came from the model, which the split cannot improve.
     drums = shares({"drums": stems["drums"].mean(0)} | {k: stems[k].mean(0) for k in ("bass", "other", "vocals")},
@@ -145,6 +147,7 @@ def one(name):
     out = {"name": name, "parts": shares(rows, truth) | {"drums": drums["drums"]}, "level": {r["name"]: r["share_db"] for r in found["rows"]}, "present": sorted(truth),
            "kick": rate(times("kick"), true["kick"]), "snare": rate(times("snare"), true["snare"]),
            "hats": rate(times("hats"), joined(e["t"] for e in events if e["part"] == "hats")),
+           "low": rate(times("low"), joined(e["t"] for e in events if e["part"] == "percussion")),
            "other": rate(times("other"), joined(e["t"] for e in events if e["part"] == "melody")),
            "bass": bass_score(hits["bass"], events), "problems": found["problems"], "harmony": found["harmony"]}
     if "voice" in truth:
@@ -174,11 +177,11 @@ def show(results):
     for r in results:
         cell = lambda k: "" if k not in r["parts"] else f"({r['level'][k]:.0f} dB)" if k != "drums" and OWN[k] not in r["present"] else f"{pc(r['parts'][k]['right'])}, {pc(r['parts'][k]['caught'])}"
         print(f"| {r['name']} | " + " | ".join(cell(k) for k in rows) + " |")
-    print("\n| Song | bpm | line, in beats | kicks | snares | hats | bass notes: found, right, octave | attacks | chords, roots | key |\n|" + " --- |" * 10)
+    print("\n| Song | bpm | line, in beats | kicks | another low drum | snares | hats | bass notes: found, right, octave | attacks | chords, roots | key |\n|" + " --- |" * 11)
     for r in results:
         tick = lambda k: f"{r[k]['found']}/{r[k]['true']} +{r[k]['extra']}"
         b, c, h = r["bass"], r.get("chords"), r["harmony"]
-        print(f"| {r['name']} | " + (f"{r['bpm'][0]:.2f} of {r['bpm'][1]:g} | {r['beats_off']}" if "bpm" in r else f"{'; '.join(r['problems'])} | –") + f" | {tick('kick')} | {tick('snare')} | {tick('hats')} | "
+        print(f"| {r['name']} | " + (f"{r['bpm'][0]:.2f} of {r['bpm'][1]:g} | {r['beats_off']}" if "bpm" in r else f"{'; '.join(r['problems'])} | –") + f" | {tick('kick')} | {tick('low') if r['low']['found'] + r['low']['extra'] else 'none'} | {tick('snare')} | {tick('hats')} | "
               f"{b['found']}, {b['right_note']}, {b['right_octave']} of {b['true']} +{b['extra']} | {tick('other')} | " + (f"{c['right']}, {c['right_root']} of {c['true']}" if c else "–") + f" | {h['key']}{'' if h['sure'] else '?'} |")
 
     for r in results:

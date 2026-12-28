@@ -65,6 +65,21 @@ class Drums(unittest.TestCase):
         self.assertLess(max(abs(a - b) for a, b in zip(found, self.hits["hats"])), 0.01)
 
 
+class Start(unittest.TestCase):
+    def test_a_low_drum_higher_than_the_kick_is_not_a_kick(self):
+        t, f = fade(0.25, 0.05)
+        kicks, others = np.arange(0.1, 11.6, 0.5), np.arange(0.35, 11.6, 1)
+        beat = at(kicks, 0.7 * np.sin(2 * np.pi * 50 * t) * f, 12)
+        both = apart.find_hits(beat + at(others, 0.6 * np.sin(2 * np.pi * 110 * t) * f, 12))
+        self.assertEqual([len(both["kick"]), len(both["low"])], [len(kicks), len(others)])
+        self.assertLess(max(abs(a - b) for a, b in zip(both["low"], others)), 0.02)
+        self.assertEqual(apart.find_hits(beat)["low"], [])
+
+    def test_a_kick_on_the_first_sample_is_not_before_the_song(self):
+        drums = kit()["kick"][int(0.1 * RATE):]
+        self.assertEqual(min(apart.find_hits(drums)["kick"]), 0)
+
+
 class Notes(unittest.TestCase):
     def test_the_notes_of_a_bass_with_one_that_repeats(self):
         want = [(0.5, 36), (1.0, 36), (1.5, 43), (2.0, 41), (3.0, 34)]
@@ -87,6 +102,11 @@ class Chords(unittest.TestCase):
             tones[k * 200: (k + 1) * 200, list(notes)] = 1 / 3
             bass[k * 200: (k + 1) * 200, notes[0]] = 1
         self.assertEqual(apart.chords(tones, bass, np.arange(0, 801, 100)), ["Cm", "Cm", "Ab", "Ab", "Eb", "Eb", "Bb", "Bb"])
+
+    def test_a_key_is_not_sure_when_the_chord_of_its_relative_lasts_longer(self):
+        key, long, short = {"key": "E major", "sure": True, "runner_up": "B major"}, {"from": 0, "to": 5}, {"from": 5, "to": 6}
+        self.assertEqual(apart.settled(key, [long | {"name": "C#m"}, short | {"name": "E"}]), {"key": "E major", "sure": False, "runner_up": "C# minor"})
+        self.assertTrue(apart.settled(key, [long | {"name": "E"}, short | {"name": "C#m"}])["sure"])
 
 
 if __name__ == "__main__":

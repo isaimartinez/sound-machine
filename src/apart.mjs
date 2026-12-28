@@ -18,7 +18,7 @@ export function idOf(file, bytes) {
   return /^ref-\d+$/.test(name) ? name : `song-${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}`;
 }
 
-const ROWS = { kick: "Kick", snare: "Snare o clap", hats: "Hats y otros agudos", percussion: "Resto de la batería", bass: "Bajo", vocals: "Voz", other: "Todo lo demás" };
+const ROWS = { kick: "Kick", low: "Otro golpe grave", snare: "Snare o clap", hats: "Hats y agudos", percussion: "Lo que sobra", bass: "Bajo", vocals: "Voz", other: "Lo demás" };
 const KINDS = { full: "Con todo", light: "Ligera", rising: "Subiendo", beat: "Solo ritmo" };
 const KIND = { separated: "separado", split: "división" };
 const LOOSE = 4; // seconds that stand for a bar when the bars could not be found
@@ -31,11 +31,11 @@ export function apartData(id, { seconds, bpm, bar, first, problems, quality, har
   const present = rows.filter(({ share_db }) => share_db > -90), missing = rows.filter((row) => !present.includes(row)).map(({ name }) => ROWS[name]);
   const tracks = present.map(({ name, group, kind, faint, share_db, hits }) => ({
     name, group, label: ROWS[name], tag: faint ? "casi nada" : KIND[kind], sounds: [], hits, struck: name === "other",
-    about: `${kind === "separated" ? "Parte separada por el modelo" : "División de la batería por golpes y bandas: menos segura"}. Suena ${Math.abs(share_db).toFixed(0)} dB por debajo de la canción completa.${faint ? " Es tan poco que pueden ser restos de otras partes." : ""}`,
+    about: `${kind === "separated" ? "Parte separada por el modelo" : "División de la batería por golpes y bandas: menos segura"}. Suena ${Math.abs(share_db).toFixed(0)} dB por debajo de la canción completa.${name === "percussion" ? " Es lo que ningún golpe explica: toms, ruido, percusión de mano o restos." : ""}${name === "low" ? " Otro tambor grave, de tono más alto que el kick: no se sabe cuál." : ""}${name === "vocals" ? " Si la canción no tiene voz, aquí suena un sinte que el modelo confundió con una." : ""}${faint ? " Es tan poco que pueden ser restos de otras partes." : ""}`,
   }));
   const about = [
-    `Todo lo que se marca aquí es estimado del audio. Separado: el bajo, la voz, todo lo demás y la batería completa los separa un modelo, y en cada uno quedan restos de los otros. División: las filas de la batería las parto después por golpes y bandas, y son menos seguras; juntas suenan igual que la batería separada.`,
-    `Una mezcla terminada no se puede partir en cada instrumento que se grabó: dos sintes a la vez se quedan juntos en "Todo lo demás", y ahí las marcas dicen cuándo entra algo, no qué nota es. Las notas del bajo y los acordes son la mejor aproximación, no la partitura.`,
+    `Todo lo que se marca aquí es estimado del audio. Separado: el bajo, la voz, todo lo demás y la batería completa los separa un modelo, y en cada uno quedan restos de los otros. División: las filas de la batería las parto después por golpes y bandas, y son menos seguras. "Lo que sobra" es lo que ningún golpe explica: toms, ruido, percusión de mano o restos. Juntas suenan igual que la batería separada.`,
+    `Una mezcla terminada no se puede partir en cada instrumento que se grabó: dos sintes a la vez se quedan juntos en "Lo demás", y ahí las marcas dicen cuándo entra algo, no qué nota es. Las notas del bajo y los acordes son la mejor aproximación, no la partitura. Y si la canción no tiene voz, la fila Voz puede traer un sinte que el modelo confundió con una.`,
     loose && `No se marcaron compases ni acordes, porque no se encontró un pulso fijo de cuatro tiempos. Las líneas van cada ${LOOSE} segundos.`,
     missing.length && `No se encontró: ${lists.format(missing)}.`,
     quality.faults.length && `El archivo es ${quality.codec} a ${quality.kbps} kbps. Uno mejor puede separar más limpio.`,
