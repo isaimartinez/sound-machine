@@ -13,6 +13,7 @@
 //               when the engine cannot separate them, and the contents of beats.json
 //   hitStarts() for scores whose times are exact: { kick, snare }, lists of { time, heard } in ms.
 //               Null when the times are estimates, because then there is nothing to compare with
+//   components() for scores, for sm view: { score, groups, beats, mix(), part(name) }. Missing when there are no tracks
 //   loopEnd()   for scores: { audio, at }, the end of a loop with nothing after it. Null for a finished audio
 //
 // A bed takes { seconds, intensity } in open(). Its render() also gives `loop`, stereo channels, and its job has:

@@ -1,0 +1,195 @@
+// sm view: one HTML page that plays a song and draws every component at its real time. See docs/view.md.
+import { spawn } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename, dirname, relative, resolve } from "node:path";
+import { scoreHits } from "./beats.mjs";
+import { open } from "./engines/index.mjs";
+import { ROOT } from "./export.mjs";
+
+const RATE = 48000, STEP = 960; // a level every 20 ms
+const MARK = 2400, LEAD = 7200; // samples: where the mark of each audio is, and where its sound starts
+const GAP = 4800, QUIET = 10 ** (-72 / 20); // a component is cut where it is this far under its own peak
+
+/** scores/edm/x.js goes to out/view/edm/x.html */
+export const pageFor = (file) => resolve(ROOT, "out/view", relative(ROOT, file).replace(/^scores\//, "").replace(/\.\w+$/, ".html"));
+
+export async function viewScore(file, target = pageFor(file), options = {}) {
+  const job = await open(file, options);
+  if (job.type === "sfx") throw new Error("A sound effect has no components to show: it is one sound, with no tempo and no tracks. Use sm render and listen to its WAV files.");
+  if (!job.components) throw new Error("This score points at a finished audio, which has no components to show. sm view needs a score written in code.");
+  const { score, groups, beats, mix, part } = job.components();
+  const song = songData(basename(file).replace(/\.\w+$/, ""), { ...job, score, groups, beats });
+  const wrong = misplaced(song, beats);
+  if (wrong.length) throw new Error(`The page would not agree with beats.json:\n${wrong.join("\n")}`);
+
+  const frames = Math.round((beats.duration / 1000) * RATE), sum = new Float32Array(frames);
+  const [whole, ...parts] = await Promise.all([
+    mix().then(async (audio) => ({ level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], audio: await mp3(marked([audio.left, audio.right]), ["-b:a", "320k"]) })),
+    ...song.tracks.map(async ({ name }) => {
+      const { left, right } = await part(name), mono = left.map((v, i) => (v + right[i]) / 2);
+      for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
+      const peak = Math.max(peakOf(mono), 1e-6), { regions, packed } = pack(mono, peak);
+      return { level: levels({ left, right }), peak, regions, audio: await mp3(marked([packed]), ["-q:a", "4"]) };
+    }),
+  ]);
+  // One gain for all the components, which keeps their balance: as loud as the mix, unless their sum would clip.
+  const gain = Math.min(Math.sqrt(whole.power / Math.max(power({ left: sum, right: sum }), 1e-12)), 0.9 / Math.max(peakOf(sum), 1e-6));
+  song.level = whole.level;
+  song.regions = whole.regions;
+  song.lead = (LEAD - MARK) / RATE;
+  song.partsDb = Math.round(200 * Math.log10(gain)) / 10;
+  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: gain * parts[i].peak / 0.7 }));
+
+  const html = await page(song, [whole.audio, ...parts.map(({ audio }) => audio)]);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, html);
+  return { target, bytes: Buffer.byteLength(html), tracks: song.tracks.length, hits: song.tracks.reduce((n, { hits }) => n + hits.length, 0) };
+}
+
+/** Everything the page draws, from the score and never from the audio. */
+export function songData(name, { title, type, score, groups, beats }) {
+  const bar = 1 / score.cps, seconds = beats.duration / 1000;
+  // beats.json rounds to a millisecond; a section starts on a sixteenth, or anywhere if it does not fit one.
+  const exact = (ms) => {
+    const near = (Math.round((ms / 1000 / bar) * 16) / 16) * bar;
+    return Math.abs(near - ms / 1000) < 0.001 ? near : ms / 1000;
+  };
+  const drum = new Map();
+  for (const [kind, hits] of Object.entries(scoreHits(score))) for (const { events } of hits) for (const i of events) drum.set(i, kind);
+
+  const tracks = [], silent = [];
+  for (const [group, names] of Object.entries(groups)) for (const name of names) {
+    const index = score.tracks.findIndex((track) => track.name === name), hits = new Map(), sounds = new Map();
+    for (const [i, { track, t, d, note, src, p = {} }] of score.events.entries()) {
+      const force = (p.velocity ?? 1) * (p.gain ?? 1) * (p.postgain ?? 1);
+      if (track !== index || !(force > 0) || t >= seconds) continue;
+      const sound = src.sample ?? src.wave;
+      sounds.set(sound, (sounds.get(sound) ?? 0) + 1);
+      // Layers of one hit are one mark, at the time of the first. In a chord, each note is one.
+      const key = `${Math.round(t * 1000)}/${group === "drums" ? "" : note}`, old = hits.get(key);
+      if (old) Object.assign(old, { t: Math.min(old.t, t), d: Math.max(old.d, d), force: Math.max(old.force, force) });
+      else hits.set(key, { t, d, note, force });
+      if (drum.has(i)) hits.get(key)[drum.get(i)] = true; // one mark can be a kick and a snare at once
+    }
+    if (!hits.size) { silent.push(name); continue; }
+    const list = [...hits.values()].sort((a, b) => a.t - b.t), top = Math.max(...list.map(({ force }) => force));
+    for (const hit of list) hit.force = Math.round((hit.force / top) * 100) / 100;
+    const sound = [...sounds].sort(([, a], [, b]) => b - a)[0][0];
+    tracks.push({ name, group, label: labelOf(name, group, sound), sounds: [...sounds.keys()], hits: list });
+  }
+  return {
+    name, title, type, bpm: beats.bpm, bar, seconds, silent, tracks,
+    sections: beats.sections.map(({ name, start, end }) => ({ name, from: exact(start), to: exact(end) })), changes: beats.changes.map(exact),
+  };
+}
+
+/** Where the marks of a page and the hits of beats.json do not agree, one sentence each. Empty means that they do. */
+export function misplaced({ tracks }, { hits }) {
+  const problems = [];
+  for (const [kind, times] of Object.entries(hits)) {
+    const drawn = tracks.flatMap((track) => track.hits.filter((hit) => hit[kind]).map(({ t }) => t * 1000)).sort((a, b) => a - b);
+    for (const time of times) if (!drawn.some((t) => Math.abs(t - time) <= 0.51)) problems.push(`${kind}: beats.json has ${time} ms, and nothing is drawn there.`);
+    // Two layers less than 20 ms apart are one hit in beats.json, at the time of the first.
+    for (const t of drawn) if (!times.some((time) => t >= time - 0.51 && t < time + 20)) problems.push(`${kind}: a mark is at ${t.toFixed(1)} ms, and beats.json has nothing there.`);
+  }
+  return problems;
+}
+
+const LABELS = {
+  kick: "Kick", snare: "Snare", clap: "Clap", hats: "Hi-hats", open: "Hi-hat abierto", rims: "Rims", ride: "Ride", shaker: "Shaker", toms: "Toms",
+  crash: "Platillo", roll: "Redoble", fill: "Relleno", riser: "Subida", rise: "Subida", wind: "Viento", noise: "Ruido", air: "Aire", boom: "Golpe grave",
+  sub: "Sub", bass: "Bajo", lead: "Melodía principal", pad: "Acordes largos", wall: "Muro de acordes", arp: "Arpegio", hum: "Fondo", last: "Final",
+};
+const SOUNDS = [
+  [/(^uzu\/bd|^sp-bd|^kick)/, "Kick"], [/(^uzu\/sd|^sp-sn|snare)/, "Snare"], [/(^uzu\/cp|clap)/, "Clap"], [/^uzu\/hh/, "Hi-hats"], [/^uzu\/oh/, "Hi-hat abierto"],
+  [/(^|\/)rim/, "Rims"], [/^uzu\/rd/, "Ride"], [/^uzu\/cr|crash/, "Platillo"], [/shaker/, "Shaker"], [/snap/, "Chasquido"], [/wood|claves/, "Madera"], [/tom|^uzu\/[lmh]t/, "Toms"],
+  [/^(white|pink|brown)/, "Ruido"], [/dantranh/, "Cítara"], [/harp/, "Arpa"], [/marimba/, "Marimba"], [/kalimba/, "Kalimba"], [/vibraphone/, "Vibráfono"],
+  [/tubular|^bells/, "Campanas"], [/piano|keys/, "Piano"], [/timpani/, "Timbal"], [/guitar/, "Guitarra"], [/^(super)?(saw|sine|square|triangle|pulse|tri)/, "Sinte"],
+];
+/** A name for the owner: from the name of the track, or from what sounds in it. The page shows the track's own name beside it. */
+function labelOf(name, group, sound) {
+  if (LABELS[name]) return LABELS[name];
+  const label = SOUNDS.find(([pattern]) => pattern.test(sound))?.[1];
+  return label === "Sinte" && group === "bass" ? "Bajo" : label ?? name;
+}
+
+function peakOf(side) {
+  let peak = 0;
+  for (const v of side) if (Math.abs(v) > peak) peak = Math.abs(v);
+  return peak;
+}
+function power({ left, right }) {
+  let total = 0;
+  for (let i = 0; i < left.length; i++) total += ((left[i] + right[i]) / 2) ** 2;
+  return total;
+}
+/** The peak of every 20 ms, from 0 to 99, where 99 is the loudest of this sound. */
+function levels({ left, right }) {
+  const list = [];
+  for (let i = 0; i < left.length; i += STEP) list.push(Math.max(peakOf(left.subarray(i, i + STEP)), peakOf(right.subarray(i, i + STEP))));
+  const top = Math.max(...list, 1e-6);
+  return list.map((v) => Math.round((v / top) * 99));
+}
+
+/**
+ * The stretches where a component sounds, one after another with a gap between them, at 0.7 of full scale. Without this a page
+ * holds, and a browser decodes, minutes of silence. `regions`: [second in the song, second in the packed audio, seconds].
+ */
+export function pack(side, peak) {
+  const spans = [];
+  for (let at = 0; at < side.length; at += STEP) {
+    if (peakOf(side.subarray(at, at + STEP)) < peak * QUIET) continue;
+    const from = Math.max(0, at - STEP), to = Math.min(side.length, at + 2 * STEP);
+    if (spans.length && from - spans.at(-1)[1] < RATE / 2) spans.at(-1)[1] = to;
+    else spans.push([from, to]);
+  }
+  const packed = new Float32Array(spans.reduce((n, [from, to]) => n + to - from + GAP, 0)), regions = [];
+  let at = 0;
+  for (const [from, to] of spans) {
+    for (let i = from; i < to; i++) packed[at + i - from] = (side[i] / peak) * 0.7;
+    regions.push([from / RATE, at / RATE, (to - from) / RATE]);
+    at += to - from + GAP;
+  }
+  return { regions, packed };
+}
+
+/**
+ * MP3 adds some silence at the start, and browsers do not agree on how much of it they take away. So each audio
+ * starts with one loud sample: the page looks for it, and knows where the sound starts whatever the browser did.
+ */
+function marked(channels) {
+  const out = new Float32Array((LEAD + channels[0].length + GAP) * channels.length);
+  channels.forEach((side, c) => {
+    out[MARK * channels.length + c] = 0.95;
+    for (let i = 0; i < side.length; i++) out[(LEAD + i) * channels.length + c] = side[i];
+  });
+  return { pcm: out, channels: channels.length };
+}
+
+function mp3({ pcm, channels }, quality) {
+  return new Promise((resolve, reject) => {
+    const ffmpeg = spawn("ffmpeg", ["-v", "error", "-f", "f32le", "-ar", `${RATE}`, "-ac", `${channels}`, "-i", "pipe:0", "-map_metadata", "-1", "-codec:a", "libmp3lame", ...quality, "-f", "mp3", "pipe:1"]);
+    const out = [], said = [];
+    ffmpeg.stdout.on("data", (bytes) => out.push(bytes));
+    ffmpeg.stderr.on("data", (bytes) => said.push(bytes));
+    ffmpeg.stdin.on("error", () => {}); // ffmpeg says why when it closes
+    ffmpeg.on("error", reject);
+    ffmpeg.on("close", (code) => (code ? reject(new Error(`ffmpeg: ${Buffer.concat(said)}`)) : resolve(Buffer.concat(out).toString("base64"))));
+    ffmpeg.stdin.end(Buffer.from(pcm.buffer));
+  });
+}
+
+async function page(song, audios) {
+  const read = (name) => readFile(new URL(`view/${name}`, import.meta.url), "utf8");
+  const [html, timeline, script] = await Promise.all(["page.html", "timeline.js", "page.js"].map(read));
+  const escaped = song.title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const fill = {
+    title: escaped, data: JSON.stringify(song).replaceAll("<", "\\u003c"),
+    audio: audios.map((audio) => `<script type="text/plain" class="audio">${audio}</script>`).join("\n"),
+    script: `${timeline.replace(/^export /gm, "")}\n${script}`,
+  };
+  return html.replace(/\{\{(\w+)\}\}/g, (_, name) => fill[name]);
+}
+
+/** The data of a finished page, for the tests. */
+export const dataOf = (html) => JSON.parse(html.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);

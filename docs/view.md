@@ -1,0 +1,51 @@
+# The live view of a song
+
+`sm view scores/edm/x.js` writes one page, `out/view/edm/x.html`, that plays the song and draws every component at its real time.
+It is for pointing at the exact sound that is wrong. The file has everything inside: it opens with a double click, with no server and no internet.
+
+It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The page is in Spanish, for the owner. It has audio inside, so it never goes to git.
+
+## What it shows
+
+- One row per track of the score, grouped by stem, with the name of the track beside its label. In the drums, a mark is a hit and its height is its force;
+  in the rest, a mark is a note. The shade behind is what really sounds.
+- A drum bar in purple does not have the rhythm that its component plays most in that section. When two rhythms are as frequent, the first is the usual one,
+  so a pattern that changes every other bar shows as stripes. Force and sound are not compared, nor are bass and melody, which change by nature.
+- A bed leaves out the layers that do not play at its intensity, and names them below.
+
+## How to use it
+
+| To | Click | Key |
+| --- | --- | --- |
+| Play and pause | Play | space |
+| Jump | an empty place, or the drawing of the whole song | ← → one bar |
+| Repeat | Repetir compás, Repetir sección | R, the bar |
+| Hear one, or silence one | S, M | ↑ ↓ to choose the row, then S or M |
+| Hear everything again | Oír todo | 0 |
+| Copy a hit | the hit | |
+| Copy the moment that sounds | Copiar este momento | C |
+
+What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 19, tiempo 2.75`. Beat 2.75 is three quarters of the way from 2 to 3.
+
+## What you hear
+
+With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps. With any solo or mute, the components, which do
+[not add up to the mix](output.md#stems): they are before the master chain, in mono, and all with one same gain. The page says which of the two sounds.
+
+## Is it on time?
+
+- **The marks** come from the score. Every kick and snare is compared with `beats.json` each time a page is made, and it is not written if one differs.
+  `tests/view.test.mjs` does it with an exported folder, and moves and removes hits to see that it fails.
+- **The playhead** was at most 0.8 ms from the sound: `scripts/measure-playhead.mjs` records what the page sends to the speakers and looks for each moment in
+  `audio.wav`. Hundreds of moments of `festival-zither-long`, in the built-in browser of the Claude app: playing, repeating a bar, and with only the drums
+  against `stems/drums.wav`. A page made 20 ms late on purpose measured 20 ms.
+- The picture changes every 17 to 20 ms, so what the eye sees can be that late. With the recorder on, a few frames took longer, up to 0.65 s; in the 5 seconds measured without it, none did.
+- The delay of the speakers is the one that the browser reports. Nobody measured it with a microphone, and wireless headphones may report it wrong.
+
+MP3 adds silence at the start, and browsers differ in how much they remove. Each audio starts with one loud sample that the page looks for, and that is never played.
+
+## Limits
+
+- `festival-zither-long`, 88 seconds and 30 components: 25 s to make and 15 MB. A bed of 40 seconds: 6 s and 4 MB.
+- A sound effect, or a score that points at a finished audio, has no components: the command says so and writes nothing.
+- Only tried in Chromium.

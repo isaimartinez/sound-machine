@@ -6,10 +6,11 @@ import { parseArgs } from "node:util";
 const HELP = `sm new <name> --type track|cue|bed   write a starter score in scores/tracks, cues or beds
 sm render <score> [--out folder]     write the finished folder: audio, beats, stems, credits, report
 sm check <score or folder>           say what passes and what fails; exits with 1 if anything fails
+sm view <score> [--out page.html]    write a page that plays the song and shows every component; see docs/view.md
 
 A sound effect (@type sfx) gives a WAV and a JSON for each variant instead. See docs/sfx.md.
 
-Only for beds, in render and in check of a score:
+Only for beds, in render, in view and in check of a score:
   --seconds <n>       how long it lasts, decimals included; 30 if left out
   --intensity <i>     from 0 to 1: 0.6 throughout, or 0:0.2,45:0.2,55:1 to change at those seconds; 0.5 if left out
 
@@ -23,7 +24,7 @@ async function main() {
     options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
-  if (!["new", "render", "check"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
+  if (!["new", "render", "check", "view"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || rest.length) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
   const registry = values.registry && resolve(values.registry);
 
@@ -46,6 +47,12 @@ async function main() {
     const report = await exportScore(file, out, options);
     if (report.type === "sfx") return console.log(`${shown(out)}: ${report.variants.map((name) => `${name}.wav`).join(", ")}, each with its JSON`);
     console.log(`${shown(out)}: ${(report.duration / 1000).toFixed(1)} s, ${report.loudnessLufs ?? "too short for"} LUFS, true peak ${report.truePeakDb} dB`);
+  } else if (command === "view") {
+    if (registry) throw new Error("--registry goes with render and check: a page is only to look for faults here, not to publish.");
+    const { pageFor, viewScore } = await import("../src/view.mjs");
+    const file = resolve(target), started = performance.now();
+    const page = await viewScore(file, values.out ? resolve(values.out) : pageFor(file), options);
+    console.log(`${shown(page.target)}: ${page.tracks} components, ${page.hits} hits and notes, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
   } else {
     const { checkFolder, checkScore, isFolder } = await import("../src/check.mjs");
     const path = resolve(target);

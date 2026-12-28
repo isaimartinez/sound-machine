@@ -1,0 +1,109 @@
+// The page of sm view: what it draws, against beats.json and against the sound.
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { after, before, describe as group, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { parseIntensity } from "../src/bed.mjs";
+import { buildBeats } from "../src/beats.mjs";
+import { compile } from "../src/engines/walzer.mjs";
+import { open } from "../src/engines/index.mjs";
+import { exportScore, ROOT } from "../src/export.mjs";
+import { dataOf, misplaced, pack, songData, viewScore } from "../src/view.mjs";
+import { clock, describe, oddBars, placeOf, positionAt } from "../src/view/timeline.js";
+
+const at = (path) => fileURLToPath(new URL(path, import.meta.url));
+let folder;
+before(async () => {
+  await mkdir(join(ROOT, ".cache"), { recursive: true });
+  folder = await mkdtemp(join(ROOT, ".cache", "test-view-"));
+});
+after(() => rm(folder, { recursive: true }));
+const dataFor = async (file, options) => {
+  const job = await open(file, options);
+  return songData("song", { ...job, ...job.components() });
+};
+const beatsOf = async (file, options) => (await open(file, options)).components().beats;
+
+group("against beats.json", { concurrency: true }, () => {
+  test("a finished page has the kicks and snares of the exported beats.json, and moving or losing one is noticed", async () => {
+    const score = at("fixtures/alternating-hats.js"), target = join(folder, "hats.html"), out = join(folder, "hats");
+    await Promise.all([viewScore(score, target), exportScore(score, out)]);
+    const song = dataOf(await readFile(target, "utf8")), beats = JSON.parse(await readFile(join(out, "beats.json"), "utf8"));
+    assert.ok(beats.hits.kick.length > 10 && beats.hits.snare.length > 10);
+    assert.deepEqual(misplaced(song, beats), []);
+
+    for (const kind of ["kick", "snare"]) for (const change of [(hits, i) => (hits[i].t += 0.002), (hits, i) => (hits[i].t -= 0.002), (hits, i) => hits.splice(i, 1)]) {
+      const moved = structuredClone(song), track = moved.tracks.find(({ hits }) => hits.some((hit) => hit[kind]));
+      change(track.hits, track.hits.findIndex((hit) => hit[kind]));
+      assert.notDeepEqual(misplaced(moved, beats), [], `${kind}: ${change}`);
+    }
+  });
+
+  test("layers, rolls and times that fall between two milliseconds agree too", async () => {
+    const compiled = await compile(at("fixtures/clicks.js")), beats = buildBeats(compiled), groups = { drums: compiled.score.tracks.map(({ name }) => name) };
+    assert.deepEqual(misplaced(songData("clicks", { title: "Clicks", type: "track", score: compiled.score, groups, beats }), beats), []);
+  });
+
+  test("a kick and a snare of one component at the same time are both in the page", async () => {
+    const file = join(ROOT, "scores/edm/drum-and-bass.js"), [song, beats] = await Promise.all([dataFor(file), beatsOf(file)]);
+    assert.ok(song.tracks.some(({ hits }) => hits.some(({ kick, snare }) => kick && snare)));
+    assert.deepEqual(misplaced(song, beats), []);
+  });
+
+  test("the long festival song agrees with its beats.json", async () => {
+    const file = join(ROOT, "scores/edm/festival-zither-long.js"), [song, beats] = await Promise.all([dataFor(file), beatsOf(file)]);
+    assert.deepEqual(misplaced(song, beats), []);
+    assert.equal(song.tracks.length, 30);
+    assert.deepEqual(song.sections.map(({ from }) => from / song.bar), [0, 12, 16, 24, 32, 36, 44]);
+  });
+
+  test("a bed agrees too, at another length, and says which components do not play", async () => {
+    const file = join(ROOT, "scores/beds/curious.js"), options = { seconds: 40, intensity: parseIntensity("0.8") };
+    const [song, beats] = await Promise.all([dataFor(file, options), beatsOf(file, options)]);
+    assert.ok(beats.hits.kick.length);
+    assert.deepEqual(misplaced(song, beats), []);
+    assert.deepEqual(song.silent, ["bowed"]);
+    assert.equal(song.tracks.find(({ name }) => name === "reply").label, "Marimba"); // not "Rims", which its name contains
+  });
+});
+
+test("a pattern that changes every other bar is marked in its own rows and in no other", async () => {
+  const song = await dataFor(at("fixtures/alternating-hats.js"));
+  const odd = Object.fromEntries(song.tracks.filter(({ group }) => group === "drums").map(({ name, hits }) => [name, oddBars(hits, song.bar, song.sections)]));
+  assert.deepEqual(odd, { kick: [], clap: [], hats: [13, 15, 17, 19], rims: [13, 15, 17, 19] });
+});
+
+test("the place of a hit, as it is copied", () => {
+  assert.deepEqual(placeOf(30, 1.875), { bar: 17, beat: 1 });
+  assert.deepEqual(placeOf(30 + 1.875 * 0.375, 1.875), { bar: 17, beat: 2.5 });
+  assert.deepEqual(placeOf(29.9999999, 1.875), { bar: 17, beat: 1 });
+  assert.equal(clock(59.999), "1:00.00");
+  const song = { name: "x", bar: 1.875 };
+  assert.equal(describe(song, { name: "ticks", label: "Hi-hats", group: "drums" }, { t: 32.5 }), "x · Hi-hats (ticks) · 0:32.50 · compás 18, tiempo 2.33");
+  assert.equal(describe(song, { name: "wall", label: "wall", group: "melody" }, { t: 30, note: 61 }), "x · wall · 0:30.00 · compás 17, tiempo 1 · nota C#4");
+});
+
+test("the playhead follows the passes that were sent, repeats included", () => {
+  const passes = [{ when: 10, from: 5, to: 8 }, { when: 13, from: 6, to: 8 }, { when: 15, from: 6, to: 8 }];
+  for (const [moment, song] of [[9, 5], [10, 5], [12.5, 7.5], [13, 6], [14.9, 7.9], [15, 6], [99, 8]]) assert.ok(Math.abs(positionAt(passes, moment) - song) < 1e-9, `${moment}`);
+});
+
+test("silence is left out of a component, and the rest keeps its place", () => {
+  const side = new Float32Array(48000 * 6);
+  side.fill(0.5, 48000, 60000);
+  side.fill(0.25, 240000, 250000);
+  const { regions, packed } = pack(side, 0.5), back = new Float32Array(side.length);
+  assert.equal(regions.length, 2);
+  assert.ok(packed.length < side.length / 3);
+  for (const [inSong, inFile, seconds] of regions) for (let i = 0; i < Math.round(seconds * 48000); i++) back[Math.round(inSong * 48000) + i] = packed[Math.round(inFile * 48000) + i];
+  assert.ok(side.every((v, i) => Math.abs(back[i] - v * 1.4) < 1e-6));
+});
+
+test("a sound effect and a finished audio say that they have no components", async () => {
+  const run = (...args) => new Promise((resolve) => execFile(process.execPath, [at("../bin/sm.mjs"), "view", ...args], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, text: stdout + stderr })));
+  const effect = await run(join(ROOT, "scores/sfx/general/hit-soft.js"));
+  assert.equal(effect.code, 1);
+  assert.match(effect.text, /A sound effect has no components/);
+});

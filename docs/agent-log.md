@@ -73,3 +73,9 @@
 - The owner listened to the 8: they do not sound like what they are called. No check here measures whether a sound can be recognised.
 - Second version, still only code: three drafts of wood and three of fibre, modelled from their movement. The owner approved the six, and they are the variants of those two effects, byte for byte.
 - Remade the other six in the same way. The owner approved them all.
+
+## 2026-12-27: the live view
+
+- The draft was never run. Its idea stayed and most of the code was written again: its repeat had a gap, and its compressor delayed the components.
+- Made a score with the fault that started this, hats and rims that change every other bar. It is seen in the screenshot without listening.
+- Tried the comparison with `beats.json` on the 24 scores: it found a mark that is a kick and a snare at once. Two quick jumps while playing counted as one; fixed.

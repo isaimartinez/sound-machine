@@ -1,0 +1,64 @@
+// The arithmetic of the page made by sm view: no drawing and no sound. It is copied into the page, and the
+// tests import it, so that both use the same code. Times are in seconds unless they say otherwise.
+
+export const clock = (t) => {
+  const hundredths = Math.round(t * 100);
+  return `${Math.floor(hundredths / 6000)}:${((hundredths % 6000) / 100).toFixed(2).padStart(5, "0")}`;
+};
+
+/** Bar and beat, both counted from 1. Halfway between the beats 2 and 3 is 2.5. */
+export function placeOf(t, bar) {
+  const beats = Math.round((t / bar) * 400) / 100; // in hundredths of a beat, which also hides rounding
+  return { bar: Math.floor(beats / 4) + 1, beat: Math.round((beats % 4) * 100) / 100 + 1 };
+}
+export const placeText = (t, bar) => {
+  const place = placeOf(t, bar);
+  return `compás ${place.bar}, tiempo ${+place.beat.toFixed(2)}`;
+};
+
+const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+export const noteName = (note) => `${NOTES[Math.round(note) % 12]}${Math.floor(Math.round(note) / 12) - 1}`;
+
+/** "Kick" says enough for the track "kick"; "Hi-hats" does not for "ticks". */
+export const ownName = ({ label, name }) => (label.toLowerCase() === name ? "" : name);
+
+/** The text to paste in a chat. The name of the track in the score goes too: that is what has to be edited. */
+export const describe = (song, track, hit) => [
+  song.name, ownName(track) ? `${track.label} (${track.name})` : track.label, clock(hit.t), placeText(hit.t, song.bar),
+  ...(hit.note === undefined || track.group === "drums" ? [] : [`nota ${noteName(hit.note)}`]),
+].join(" · ");
+
+/**
+ * The bars where a component does not play the rhythm it plays most in that section. When two rhythms
+ * appear as often, the first one is the usual. Bars where it is silent do not count. Bars from 0.
+ */
+export function oddBars(hits, bar, sections) {
+  const rhythms = new Map();
+  for (const { t } of hits) {
+    const step = Math.round((t / bar) * 96), at = Math.floor(step / 96);
+    if (!rhythms.has(at)) rhythms.set(at, new Set());
+    rhythms.get(at).add(step % 96);
+  }
+  const odd = [];
+  for (const { from, to } of sections) {
+    const count = new Map(), own = [];
+    for (const [at, steps] of [...rhythms].sort(([a], [b]) => a - b)) {
+      if (at < Math.floor(from / bar + 0.01) || at >= to / bar - 0.01) continue;
+      const rhythm = [...steps].sort((a, b) => a - b).join();
+      own.push([at, rhythm]);
+      count.set(rhythm, (count.get(rhythm) ?? 0) + 1);
+    }
+    const most = Math.max(...count.values()), usual = [...count.keys()].find((rhythm) => count.get(rhythm) === most);
+    for (const [at, rhythm] of own) if (rhythm !== usual) odd.push(at);
+  }
+  return [...new Set(odd)];
+}
+
+/**
+ * Where the song is at a moment of the audio clock. `passes` says what was sent to the speakers, in order:
+ * at `when` of that clock, the song sounds from `from` to `to`. A repeat is several passes in a row.
+ */
+export function positionAt(passes, moment) {
+  const pass = passes.findLast(({ when }) => when <= moment) ?? passes[0];
+  return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when));
+}
