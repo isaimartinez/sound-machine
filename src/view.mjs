@@ -77,7 +77,7 @@ async function readSong(file, options, light) {
   song.regions = whole.regions;
   song.lead = (LEAD - MARK) / RATE;
   song.partsDb = Math.round(200 * Math.log10(gain)) / 10;
-  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: gain * parts[i].peak / 0.7 }));
+  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: Number((gain * parts[i].peak / 0.7).toPrecision(6)) })); // rounded: the parts are added as they finish, and the order moves the last digits
   return { song, lufs: whole.lufs, sounds: [whole, ...parts].map(({ audio, less }) => ({ audio, less })) };
 }
 
