@@ -16,8 +16,8 @@ Qué hacer:
    los acentos, y no corras librosa. Si no hay, todo sigue como hoy. Una versión que no conoces es un error claro.
 2. Que assets.json acepte una canción mía hecha con sound-machine, con su credits.json como comprobante. Hoy "own" no vale
    para música. Propón la forma más simple y dímela antes de cambiar el esquema.
-3. Prueba con el fondo de ejemplo y una voz de las que ya usas: música 20 dB abajo de la voz mientras habla y 14 en las
-   pausas (gainDb -14, duckDb -6). Son valores provisionales: el oído lo pongo yo.
+3. Prueba con el fondo de ejemplo y una voz de las que ya usas, con los niveles que content-machine ya trae (gainDb y
+   duckDb de siempre). No los cambies: el oído lo pongo yo.
 
 Reglas:
 - La voz y la mezcla las hace content-machine. sound-machine solo entrega la música: no cambies nada en ese repo y no

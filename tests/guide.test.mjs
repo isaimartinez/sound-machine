@@ -32,12 +32,14 @@ test("the ducking command of the guide lowers the music where it says", async (t
   };
   const near = (second, db) => assert.ok(Math.abs(gainAt(second) - db) < 0.4, `at ${second} s the music is at ${gainAt(second).toFixed(1)} dB, not ${db}`);
   for (const [from, to] of speech) {
-    near(from - 0.35, -11.2);
-    near(from - 0.155, -14.2); // halfway down
-    for (const second of [from, (from + to) / 2, to - 0.02]) near(second, -17.2);
-    near(to + 0.295, -14.2); // halfway back
-    near(to + 0.62, -11.2);
+    near(from - 0.3, -15.2);
+    near(from - 0.1385, -20.2); // halfway down
+    for (const second of [from, (from + to) / 2, to - 0.02]) near(second, -25.2);
+    near(to + 0.1285, -20.2); // halfway back
+    near(to + 0.28, -15.2);
   }
+  near(0.1615, -15.2 - 6); // half of the fade, at each end
+  near(22.745, -15.2 - 6);
 });
 
 test("the frame of a time is as exact as the guide says", async () => {

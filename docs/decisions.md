@@ -129,8 +129,8 @@ content-machine and this repo import nothing from each other. The contract is th
 
 - **The example is real output, with its audio left out of git.** The reports have the hash of every file, so a test can prove that the command still
   gives them. If a score or the engine changes, the example has to be made again on purpose.
-- **The music goes down with a gain written from the times of the words**, not with a compressor that listens to the voice. The compressor starts
-  after the word does, and how far it goes depends on the voice.
+- **content-machine decides how far the music goes down.** The guide says where its values are and what they do to a bed, and gives no others. The first
+  version had its own, and two sets of numbers would end up different.
 - **The check of the test video does not read `beats.json`.** The video is made from it, so reading it again would only prove that the file is equal to
   itself. The picture is compared with the sound of the finished MP4.
 - **Snares take turns between twelve bars.** Two hits of a roll fall in one frame at 30 fps. With one shape for all of them, the second could not be seen or measured.

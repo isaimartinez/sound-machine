@@ -50,6 +50,8 @@
 
 - Made the example folder, the guide, the prompt and the test video. Read content-machine to get the names right and wrote nothing there.
 - Two things in it do not fit yet: it listens to the song instead of reading `beats.json`, and it does not accept a song as `own`. They are in the guide and in the prompt.
+- The guide first gave its own levels under a voice. Now it cites the ones of content-machine. Its own `musicEnvelope()` was run on seven renders of the six
+  beds: 28 dB under the voice, which is on the safe side, and a final chord up to 4.5 dB softer.
 - Tried the command that lowers the music with a macOS voice (Paulina). Nobody has judged the levels.
 - The check of the video was slow, 99 s on a busy Mac. It now renders only the bars of the stretch and looks for the audio in two passes: 14 s, and
   the same numbers for the 63 hits.

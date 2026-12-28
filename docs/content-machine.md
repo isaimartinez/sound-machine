@@ -64,45 +64,62 @@ the list plays everything 21 ms late.
 
 ## Lowering the music under a voice
 
-| What | Start with |
-| --- | --- |
-| Music while somebody speaks | **20 dB under the voice**, in LUFS |
-| Music in the pauses | 14 dB under |
-| Going down | 0.3 s, and it ends when the first word starts |
-| Coming back | 0.6 s, from the end of the last word |
-| Pauses under 0.8 s | Stay down |
+**content-machine decides this, and does it on its own.** The values live in its code and can change: look there, not here. This is what it had on
+2026-12-27 (`f4fc939`).
 
-**These numbers are provisional.** The 20 dB come from a standard (WCAG 1.4.7), and the room between 1 and 4 kHz was measured with synthetic voices.
-The owner has not heard a bed under a real voice. The other rows are only a place to start.
+| What | Value | Where |
+| --- | --- | --- |
+| Voice and song are first taken to the same loudness | `MIX_LUFS`, -23 LUFS. The song is measured whole (`songGain`), and the voice scene by scene | `packages/cli/src/make.ts`, `packages/assembly/src/render.ts` |
+| Music in the pauses | `gainDb`, -18 dB from the voice unless the storyboard says another | `music` in `packages/core/src/schema.ts` |
+| Music while somebody speaks | `duckDb`, -10 dB more unless the storyboard says another | the same |
+| Going down and coming back | `RAMP`, 8 frames. It is all the way down on the first word | `packages/core/src/mix.ts` |
+| Short pauses | `MIN_GAP`: under 24 frames the music does not come back | the same |
+| Start and end of the video | `FADE_IN`, 10 frames, and `FADE_OUT`, 45 | the same |
 
-Measure the voice and the bed, and work out the gain: with a voice of -17.5 LUFS and a bed of -20.3, 14 dB under is
--17.5 - 14 + 20.3 = **-11.2 dB**. Then, with the times of the words (here somebody speaks from 1.0 to 5.35 s, 8.15 to 12.91 and 15.84 to 17.73):
+There, a frame is 1/30 of a second. In the storyboard it is one line, and only `asset` is required:
+
+```json
+"music": { "asset": "bed", "gainDb": -18, "duckDb": -10 }
+```
+
+**Does a bed leave enough room with that? Yes, by reading and measuring.** A bed ends up 28 dB under the voice while somebody speaks. The 1 to 4 kHz limit
+of `sm check` assumes 20, so there are 8 dB to spare. Seven renders that rise to intensity 1 were measured with somebody speaking all the time: their loudest
+3 seconds are 23.7 to 25.3 dB under the voice, and their loudest 0.4 s, 19.7 to 23.5. A storyboard with -12 and -8 is at 20 dB, with nothing to spare.
+The limit is provisional: it comes from synthetic voices, and the owner has not heard a bed under a real one.
+
+**The fade at the end falls on the final chord.** The last chord of a bed starts between half a bar and a bar and a half before the end, and already rings down to
+silence. The fade of the video takes the last 1.5 s. `report.json` says when the chord starts, in `bed.finalChord`.
+
+| The chord starts | What the fade does | Measured |
+| --- | --- | --- |
+| 1.5 s or more before the end | It starts whole, and rings for less time | 0.16 to 0.26 s less, in three beds |
+| Less than 1.5 s before the end | It also starts softer: the later, the softer | 1.0 to 4.5 dB softer, in four beds. The worst, `playful` with a chord 0.97 s before the end, can be heard for 0.41 s and not for 0.76 |
+
+"Can be heard" is until it is 20 dB under its loudest moment. Nothing is cut: both reach silence together. The first 10 frames do the same to a note at second 0.
+
+### To hear a bed under a voice without content-machine
+
+**Only to listen.** It copies the values above, and the real mix is the one of content-machine. With a voice of -17.5 LUFS and a bed of -20.3, the bed goes at
+-17.5 + 20.3 - 18 = **-15.2 dB**, and 10 less while somebody speaks. Here that is from 1.0 to 5.35 s, 8.15 to 12.91 and 15.84 to 17.73, in 23.5 s:
 
 ```bash
 ffmpeg -i voice.wav -i audio.wav -filter_complex "
-  [1:a]asetnsamples=240,volume=eval=frame:volume='pow(10, (-11.2 - 6 * max(
-    clip((t - 0.7) / 0.3, 0, 1) * clip((5.95 - t) / 0.6, 0, 1), max(
-    clip((t - 7.85) / 0.3, 0, 1) * clip((13.51 - t) / 0.6, 0, 1),
-    clip((t - 15.54) / 0.3, 0, 1) * clip((18.33 - t) / 0.6, 0, 1)))) / 20)'[bed];
+  [1:a]asetnsamples=240,volume=eval=frame:volume='pow(10, (-15.2 - 10 * max(
+    clip((t - 0.733) / 0.267, 0, 1) * clip((5.617 - t) / 0.267, 0, 1), max(
+    clip((t - 7.883) / 0.267, 0, 1) * clip((13.177 - t) / 0.267, 0, 1),
+    clip((t - 15.573) / 0.267, 0, 1) * clip((17.997 - t) / 0.267, 0, 1)))) / 20)',
+    afade=t=in:d=0.333,afade=t=out:st=22:d=1.5[bed];
   [0:a][bed]amix=inputs=2:normalize=0:duration=longest" -c:a pcm_s24le mix.wav
 ```
 
-Each line is one stretch of speech: `start - 0.3` and `end + 0.6`. Tested with the bed of the example and a macOS voice (Paulina): the music goes
-at -11.2 dB, is at -17.2 when each phrase starts, and is back 0.6 s after it ends. `tests/guide.test.mjs` runs this same command.
-The final loudness of the video comes after this, and is yours.
+Each line is one stretch of speech, `start - 0.267` and `end + 0.267`: 8 frames. `tests/guide.test.mjs` runs this same command, and it was tried with the bed of the
+example and a macOS voice (Paulina).
 
-A compressor that listens to the voice (`sidechaincompress`) also works, but it goes down after the word has started.
+### Other things to know about content-machine
 
-### In content-machine
-
-Read in its code on 2026-12-27 (`f4fc939`), not run:
-
-- It already does this, from the times of the words. It takes the voice and the song to the same loudness first, so the numbers above are
-  `"music": { "asset": "…", "gainDb": -14, "duckDb": -6 }`. Its defaults, -18 and -10, leave the music 28 dB under the voice.
-- It goes down and comes back in 8 frames, 0.27 s. It fades the last 45 frames of the video, 1.5 s, on top of the final chord of a bed.
 - If the song is shorter than the video, it starts again. That is a case for `loop.wav`.
-- **It does not read `beats.json` yet.** It listens to the song and writes its own `<song>.beats.json`. Until it does, put the `bpm` of ours in `assets.json`.
-- **`assets.json` does not take `"own"` as the licence of a song**, only of a clip, a sound or an image. Our songs need that, or terms of their own.
+- It does not read `beats.json`. It listens to the song and writes its own `<song>.beats.json`. The `bpm` of ours, in `assets.json`, corrects the tempo that it finds.
+- `assets.json` does not take `"own"` as the licence of a song, only of a clip, a sound or an image.
 
 ## Asking for a bed
 
