@@ -62,3 +62,38 @@ export function positionAt(passes, moment) {
   const pass = passes.findLast(({ when }) => when <= moment) ?? passes[0];
   return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when));
 }
+
+/**
+ * Which components are on. `inside` says which ones a switch or a Solo button is for: one row, or a whole group.
+ * A switch turns them off, and on again as they were. Solo leaves only them, and a second Solo brings back what there was.
+ */
+export function switches(size) {
+  let on = Array(size).fill(true), before = null, alone = null;
+  const kept = new Map(), all = () => Array(size).fill(true);
+  return {
+    get on() { return on; },
+    get alone() { return alone; },
+    flip(key, inside) {
+      const some = on.some((v, i) => v && inside(i)), old = kept.get(key) ?? all();
+      if (some) kept.set(key, on);
+      on = on.map((v, i) => (inside(i) ? !some && old[i] : v));
+      alone = null;
+    },
+    solo(key, inside) {
+      if (alone === key) {
+        on = before;
+        alone = null;
+        return;
+      }
+      if (alone === null) before = on;
+      const some = before.some((v, i) => v && inside(i));
+      on = before.map((v, i) => inside(i) && (v || !some));
+      alone = key;
+    },
+    reset() {
+      on = all();
+      alone = null;
+      kept.clear();
+    },
+  };
+}

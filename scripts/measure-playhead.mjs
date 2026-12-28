@@ -51,8 +51,8 @@ async function measure({ from = 30, seconds = 5, file = "audio.wav" } = {}) {
 
 /** Runs inside the page: how many pixels the buttons of the last row move, at most, when the page changes state. It must be 0. */
 function moved() {
-  const place = () => { const { x, y } = tracks.at(-1).buttons.solo.getBoundingClientRect(); return [x, y]; }, start = place();
-  const states = [() => switchTrack(0, "solo"), () => switchTrack(0, "mute"), hearAll, () => setLoop("bar"), () => setLoop("section"), () => jump(song.seconds - 1), () => setLoop("section"), () => jump(0)];
+  const place = () => { const { x, y } = controls.at(-1).solo.getBoundingClientRect(); return [x, y]; }, start = place();
+  const states = [() => press(0, "solo"), () => press(0, "flip"), () => press("drums", "flip"), hearAll, () => setLoop("bar"), () => setLoop("section"), () => jump(song.seconds - 1), () => setLoop("section"), () => jump(0)];
   return Math.max(...states.map((change) => { change(); const now = place(); return Math.max(Math.abs(now[0] - start[0]), Math.abs(now[1] - start[1])); }));
 }
 

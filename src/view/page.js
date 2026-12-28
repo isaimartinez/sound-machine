@@ -4,8 +4,10 @@ const css = getComputedStyle(document.documentElement), color = (name) => css.ge
 const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].map(color);
 const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: song.type === "bed" ? "Cuerpo" : "Drop", break: "Pausa", outro: song.type === "bed" ? "Acorde final" : "Final" };
-const tracks = song.tracks.map((track) => ({ ...track, color: color(track.group), mute: false, solo: false }));
-const BARS = Math.ceil(song.seconds / song.bar - 1e-4), TOP = 22, GROUP = 18, STEP = 0.02;
+const tracks = song.tracks.map((track) => ({ ...track, color: color(track.group) }));
+const BARS = Math.ceil(song.seconds / song.bar - 1e-4), TOP = 22, GROUP = 30, STEP = 0.02;
+const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of a row: a finger needs more
+const state = switches(tracks.length);
 
 // ---- Sound. Everything is started on one clock, the one of the AudioContext.
 const FADE = 0.003, AHEAD = 2.5; // seconds: the crossfade between passes, and how early the next one is sent
@@ -21,10 +23,9 @@ function buildSound() {
   }
   route(true);
 }
-const anySolo = () => tracks.some((track) => track.solo);
-const apart = () => tracks.some((track) => track.solo || track.mute);
-const heard = (track) => (anySolo() ? track.solo : !track.mute);
-/** With everything on, the finished mix sounds and the components are closed. With any solo or mute, the opposite. */
+const apart = () => state.on.includes(false);
+const heard = (track) => state.on[tracks.indexOf(track)];
+/** With everything on, the finished mix sounds and the components are closed. With any component off, the opposite. */
 const gainOf = ({ track }) => (track ? (apart() && heard(track) ? track.gain : 0) : apart() ? 0 : 1);
 function route(now) {
   if (ctx) for (const voice of voices) now ? (voice.gate.gain.value = gainOf(voice)) : voice.gate.gain.setTargetAtTime(gainOf(voice), ctx.currentTime, 0.008);
@@ -126,31 +127,46 @@ function setLoop(kind) {
 // ---- Rows
 let chosen = 0, first = 0, row = 24, marks = [], picked = null;
 const count = () => +$("zoom").value || BARS;
+const controls = []; // a switch and a Solo button for each group and each row
+/** `key` is a number for a row and the name for a group. */
+function controlsFor(key, label, color) {
+  const inside = typeof key === "number" ? (i) => i === key : (i) => tracks[i].group === key;
+  const make = (className, title, act) => {
+    const button = Object.assign(document.createElement("button"), { className, title, ariaLabel: `${title}: ${label}` });
+    button.onclick = () => {
+      if (typeof key === "number") choose(key);
+      state[act](key, inside);
+      switched();
+    };
+    return button;
+  };
+  const flip = make("switch", "Prender o apagar", "flip"), solo = make("solo", "Oír solo", "solo");
+  flip.role = "checkbox";
+  flip.append(document.createElement("i"));
+  flip.style.setProperty("--on", color);
+  solo.textContent = "Solo";
+  controls.push({ key, inside, flip, solo });
+  return [solo, flip];
+}
 for (const [i, track] of tracks.entries()) {
+  const nameOf = (text) => Object.assign(document.createElement("span"), { className: "name", textContent: text });
   if (track.group !== tracks[i - 1]?.group) {
-    const head = document.createElement("div");
+    const head = document.createElement("div"), name = nameOf(GROUPS[track.group]);
     head.className = "group";
-    head.textContent = GROUPS[track.group];
-    head.style.color = track.color;
+    name.style.color = track.color;
+    head.append(name, ...controlsFor(track.group, GROUPS[track.group], track.color));
     $("names").append(head);
   }
-  const line = document.createElement("div"), meter = document.createElement("span"), name = document.createElement("span");
+  const line = document.createElement("div"), meter = document.createElement("span"), name = nameOf(track.label);
   line.className = "row";
   meter.className = "meter";
   meter.append(document.createElement("i"));
   meter.firstChild.style.background = track.color;
-  name.className = "name";
-  name.textContent = track.label;
   if (ownName(track)) name.append(Object.assign(document.createElement("small"), { textContent: track.name }));
   name.title = `${track.name}: ${track.sounds.join(", ")}`;
-  const button = (text, label, key) => {
-    const made = Object.assign(document.createElement("button"), { textContent: text, title: label, ariaLabel: `${label}: ${track.label} (${track.name})`, ariaPressed: "false" });
-    made.onclick = () => switchTrack(i, key);
-    return made;
-  };
-  Object.assign(track, { line, meter: meter.firstChild, buttons: { solo: button("S", "Oír solo", "solo"), mute: button("M", "Callar", "mute") } });
+  Object.assign(track, { line, meter: meter.firstChild });
   track.odd = new Set(track.group === "drums" ? oddBars(track.hits, song.bar, song.sections) : []);
-  line.append(meter, name, track.buttons.solo, track.buttons.mute);
+  line.append(meter, name, ...controlsFor(i, `${track.label} (${track.name})`, track.color));
   line.onclick = () => choose(i);
   $("names").append(line);
 }
@@ -158,21 +174,19 @@ function choose(i) {
   chosen = Math.max(0, Math.min(tracks.length - 1, i));
   tracks.forEach((track, k) => track.line.classList.toggle("chosen", k === chosen));
 }
-function switchTrack(i, key) {
-  choose(i);
-  tracks[i][key] = !tracks[i][key];
-  switched();
-}
+/** Presses the switch ("flip") or the Solo button ("solo") of a row or a group, if the song has it. */
+const press = (key, which) => controls.find((control) => control.key === key)?.[which].click();
 function hearAll() {
-  for (const track of tracks) track.solo = track.mute = false;
+  state.reset();
   switched();
 }
 function switched() {
-  for (const track of tracks) {
-    track.buttons.solo.ariaPressed = track.solo;
-    track.buttons.mute.ariaPressed = track.mute;
-    track.line.classList.toggle("off", !heard(track));
+  for (const { key, inside, flip, solo } of controls) {
+    const on = state.on.filter((_, i) => inside(i));
+    flip.ariaChecked = on.every(Boolean) ? "true" : on.some(Boolean) ? "mixed" : "false";
+    solo.ariaPressed = state.alone === key;
   }
+  for (const track of tracks) track.line.classList.toggle("off", !heard(track));
   route();
   $("all").disabled = !apart();
   $("note").textContent = apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
@@ -198,7 +212,7 @@ function fit(canvas, height) {
 }
 function layout() {
   const groups = new Set(tracks.map((track) => track.group)).size;
-  row = Math.max(18, Math.min(38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - TOP - groups * GROUP - 90) / tracks.length)));
+  row = Math.max(SMALLEST, Math.min(38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - TOP - groups * GROUP - 90) / tracks.length)));
   let y = TOP;
   for (const [i, track] of tracks.entries()) {
     if (track.group !== tracks[i - 1]?.group) y += GROUP;
@@ -358,7 +372,8 @@ $("zoom").onchange = () => { first = -count(); follow(position()); drawAll(); };
 const KEYS = {
   Space: toggle, ArrowRight: () => jump(position() + song.bar), ArrowLeft: () => jump(position() - song.bar),
   ArrowDown: () => choose(chosen + 1), ArrowUp: () => choose(chosen - 1),
-  KeyS: () => switchTrack(chosen, "solo"), KeyM: () => switchTrack(chosen, "mute"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyC: copyMoment,
+  KeyS: () => press(chosen, "solo"), KeyM: () => press(chosen, "flip"),
+  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press("melody", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyC: copyMoment,
 };
 addEventListener("keydown", (event) => {
   if (event.target.tagName === "SELECT" || event.metaKey || event.ctrlKey || event.altKey || !KEYS[event.code]) return;

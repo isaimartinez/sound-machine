@@ -20,7 +20,8 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Play and pause | Play | space |
 | Jump | an empty place, or the drawing of the whole song | ← → one bar |
 | Repeat | Repetir compás, Repetir sección | R, the bar |
-| Hear one, or silence one | S, M | ↑ ↓ to choose the row, then S or M |
+| Silence one, or a whole group | its switch | ↑ ↓ to choose the row, then M; 1 drums, 2 bass, 3 melody |
+| Hear only one, or only a group | Solo; again to go back to what there was | ↑ ↓, then S |
 | Hear everything again | Oír todo | 0 |
 | Copy a hit | the hit | |
 | Copy the moment that sounds | Copiar momento | C |
@@ -29,7 +30,7 @@ What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 1
 
 ## What you hear
 
-With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps. With any solo or mute, the components, which do
+With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps. With anything switched off, the components, which do
 [not add up to the mix](output.md#stems): they are before the master chain, in mono, and all with one same gain. The page says which of the two sounds.
 
 ## Is it on time?

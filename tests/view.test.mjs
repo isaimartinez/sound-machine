@@ -11,7 +11,7 @@ import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { dataOf, misplaced, pack, songData, viewScore } from "../src/view.mjs";
-import { clock, describe, oddBars, placeOf, positionAt } from "../src/view/timeline.js";
+import { clock, describe, oddBars, placeOf, positionAt, switches } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 let folder;
@@ -88,6 +88,22 @@ test("the place of a hit, as it is copied", () => {
 test("the playhead follows the passes that were sent, repeats included", () => {
   const passes = [{ when: 10, from: 5, to: 8 }, { when: 13, from: 6, to: 8 }, { when: 15, from: 6, to: 8 }];
   for (const [moment, song] of [[9, 5], [10, 5], [12.5, 7.5], [13, 6], [14.9, 7.9], [15, 6], [99, 8]]) assert.ok(Math.abs(positionAt(passes, moment) - song) < 1e-9, `${moment}`);
+});
+
+test("a switch or a Solo, of a row or of a group, says what sounds and gives back what there was", () => {
+  const state = switches(4), drums = (i) => i < 2, melody = (i) => i > 1, row = (n) => (i) => i === n, now = () => state.on.map(Number).join("");
+  const steps = [
+    ["flip", 1, row(1), "1011"], ["flip", "drums", drums, "0011"], ["flip", "drums", drums, "1011"], // the row that was off stays off
+    ["solo", "drums", drums, "1000"], ["solo", "melody", melody, "0011"], ["solo", 1, row(1), "0100"], ["solo", 1, row(1), "1011"],
+    ["solo", 0, row(0), "1000"], ["flip", 3, row(3), "1001"], ["solo", 2, row(2), "0010"], ["solo", 2, row(2), "1001"],
+    ["flip", 0, row(0), "0001"], ["flip", 3, row(3), "0000"], ["flip", 3, row(3), "0001"], ["solo", "drums", drums, "1100"],
+  ];
+  for (const [act, key, inside, wanted] of steps) {
+    state[act](key, inside);
+    assert.equal(now(), wanted, `${act} ${key}`);
+  }
+  state.reset();
+  assert.deepEqual([now(), state.alone], ["1111", null]);
 });
 
 test("silence is left out of a component, and the rest keeps its place", () => {
