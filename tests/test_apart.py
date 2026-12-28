@@ -212,6 +212,12 @@ class NobodySings(unittest.TestCase):
 
 
 class ChordNotes(unittest.TestCase):
+    def test_the_attack_of_a_sound_is_no_chord(self):
+        note = lambda t, d, n, force: {"t": t, "d": d, "note": n, "force": force}
+        chord, fast = [note(1, 0.5, n, 0.3) for n in (57, 60, 64)], [note(2 + i / 4, 0.12, 72, 0.6) for i in range(3)]
+        click, speck = [note(1.02, 0.09, n, 0.6) for n in (48, 50, 53, 56)], [note(3, 0.09, 62, 0.28)]
+        self.assertEqual(apart.without_dots(chord + click + fast + speck), chord + fast)
+
     def test_the_notes_of_a_chord_and_of_an_arpeggio_are_written_with_their_lengths(self):
         tone = lambda note, seconds: sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * np.arange(int(seconds * RATE)) / RATE) / k for k in range(1, 9))
         chord = sum(0.1 * tone(n, 4) for n in (57, 60, 64))

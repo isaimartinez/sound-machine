@@ -476,7 +476,13 @@ def chord_notes(x, line, least=0.42):
             covered = sum(max(0, min(t + d, h["t"] + h["d"]) - max(t, h["t"])) for h in line if h["note"] == note)
             if b - a >= 4 and covered < d / 2:
                 out.append({"t": round(float(t), 3), "d": round(float(d), 3), "note": note, "force": round(float(min(plays[n, a:b].mean() / loudest, 1)), 2)})
-    return sorted(out, key=lambda h: (h["t"], h["note"]))
+    return without_dots(sorted(out, key=lambda h: (h["t"], h["note"])))
+
+
+def without_dots(notes, short=0.13, soft=0.4):
+    """Without the very short notes that come two or more at once, which are the attack of a sound and no chord, or that are soft."""
+    brief = [h for h in notes if h["d"] < short]
+    return [h for h in notes if h["d"] >= short or (h["force"] >= soft and sum(abs(k["t"] - h["t"]) < 0.05 for k in brief) < 2)]
 
 
 # ---- Chords
