@@ -6,6 +6,7 @@ const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].
 const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Lo demás" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
+const TALL = 2.5; // a row with several notes at once takes this many rows
 const GROUP = 30, STEP = 0.02, CHORDS = 20;
 const taken = () => song.type === "apart"; // a finished song that sm apart took apart: its marks are estimates
 const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of a row: a finger needs more
@@ -226,13 +227,14 @@ function fit(canvas, height) {
 }
 function layout() {
   const groups = new Set(tracks.map((track) => track.group)).size;
-  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - rowsAt() - groups * GROUP - 90) / tracks.length)));
+  row = Math.max(SMALLEST, Math.min(taken() ? 60 : 38, Math.floor((innerHeight - $("grid").getBoundingClientRect().top - scrollY - rowsAt() - groups * GROUP - 90) / tracks.reduce((sum, { tall }) => sum + (tall ? TALL : 1), 0))));
   let y = rowsAt();
   for (const [i, track] of tracks.entries()) {
     if (track.group !== tracks[i - 1]?.group) y += GROUP;
     track.y = y;
-    track.line.style.height = `${row}px`;
-    y += row;
+    track.h = track.tall ? row * TALL : row;
+    track.line.style.height = `${track.h}px`;
+    y += track.h;
   }
   $("stage").style.height = `${y}px`;
   drawAll();
@@ -262,7 +264,7 @@ function drawOneMap({ canvas, song: { level, seconds, sections }, song: drawn })
 }
 
 function drawView() {
-  const height = tracks.at(-1).y + row, [g, w] = fit($("view"), height), from = start(), n = count(), x = (t) => ((t - from) / width()) * w;
+  const height = tracks.at(-1).y + tracks.at(-1).h, [g, w] = fit($("view"), height), from = start(), n = count(), x = (t) => ((t - from) / width()) * w;
   const steps = n <= 8 ? 16 : n <= 16 ? 4 : 1, barWide = w / n;
   for (let i = 0; i <= n * steps; i++) {
     const isBar = i % steps === 0, isBeat = i % (steps / 4) === 0;
@@ -272,7 +274,7 @@ function drawView() {
   for (const track of tracks) for (const b of track.odd) if (b >= first && b < first + n) {
     g.fillStyle = ODD;
     g.globalAlpha = 0.2;
-    g.fillRect(x(lineOf(b)), track.y, barWide, row - 1);
+    g.fillRect(x(lineOf(b)), track.y, barWide, track.h - 1);
     g.globalAlpha = 1;
     g.fillRect(x(lineOf(b)), track.y, barWide, 2);
   }
@@ -295,13 +297,13 @@ function drawView() {
 
   marks = [];
   for (const [i, track] of tracks.entries()) {
-    const bottom = track.y + row;
+    const bottom = track.y + track.h;
     g.fillStyle = LINE;
     g.fillRect(0, bottom - 1, w, 1);
     g.fillStyle = track.color;
     g.globalAlpha = heard(track) ? 0.2 : 0.06;
     for (let px = 0; px < w; px += 2) { // what really sounds, behind the marks
-      const h = Math.sqrt((track.level[Math.floor((from + (px / w) * width()) / STEP)] ?? 0) / 99) * (row - 3);
+      const h = Math.sqrt((track.level[Math.floor((from + (px / w) * width()) / STEP)] ?? 0) / 99) * (track.h - 3);
       if (h > 1) g.fillRect(px, bottom - 1 - h, 2, h);
     }
     g.globalAlpha = heard(track) ? 1 : 0.25;
@@ -311,9 +313,9 @@ function drawView() {
       const left = x(hit.t), mark = struck(track)
         ? { h: 4 + hit.force * (row - 8), wide: Math.max(2, Math.min(5, barWide / 40)) }
         : { h: Math.max(3, Math.min(5, row / 6)), wide: Math.max(2, (hit.d / width()) * w - 1.5) };
-      const y = struck(track) ? bottom - 2 - mark.h : track.y + 3 + (high > low ? (high - (hit.note ?? 0)) / (high - low) : 0.5) * (row - 7 - mark.h);
+      const y = struck(track) ? bottom - 2 - mark.h : track.y + 3 + (high > low ? (high - (hit.note ?? 0)) / (high - low) : 0.5) * (track.h - 7 - mark.h);
       g.fillRect(left, y, mark.wide, mark.h);
-      if (taken() && hit.note !== undefined && mark.wide > 24 && row >= 34) g.fillText(noteName(hit.note), left + 1, y - track.y > 14 ? y - 3 : y + mark.h + 10);
+      if (taken() && hit.note !== undefined && mark.wide > 24 && row >= 34 && !track.tall) g.fillText(noteName(hit.note), left + 1, y - track.y > 14 ? y - 3 : y + mark.h + 10);
       marks.push({ i, track, hit, x: left, y, w: mark.wide, h: mark.h });
     }
     g.globalAlpha = 1;
@@ -321,7 +323,7 @@ function drawView() {
 }
 
 function drawOver() {
-  const t = position(), height = tracks.at(-1).y + row, [g, w] = fit($("over"), height), x = ((t - start()) / width()) * w;
+  const t = position(), height = tracks.at(-1).y + tracks.at(-1).h, [g, w] = fit($("over"), height), x = ((t - start()) / width()) * w;
   if (loop) {
     const [a, b] = [loop.from, loop.to].map((s) => Math.max(0, Math.min(w, ((s - start()) / width()) * w)));
     g.fillStyle = "rgba(0,0,0,.38)";
@@ -330,7 +332,7 @@ function drawOver() {
   }
   g.fillStyle = "#fff";
   if (playing) for (const { track, hit, ...m } of marks) if (heard(track) && t >= hit.t && t < hit.t + Math.max(hit.d, 0.09)) g.fillRect(m.x - 1, m.y - 1, m.w + 2, m.h + 2);
-  if (picked) for (const m of marks) if (m.hit === picked) { g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(m.x - 4, m.track.y + 1, Math.max(m.w, 3) + 8, row - 3); }
+  if (picked) for (const m of marks) if (m.hit === picked) { g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(m.x - 4, m.track.y + 1, Math.max(m.w, 3) + 8, m.track.h - 3); }
   if (x >= 0 && x <= w) g.fillRect(x - 1, 0, 2, height);
   for (const { canvas, song: drawn } of maps) canvas.style.background = drawn === song ? `linear-gradient(#fff,#fff) ${(t / song.seconds) * (canvas.clientWidth - 2)}px 0/2px 100% no-repeat` : "";
   for (const track of tracks) track.meter.style.transform = `scaleX(${playing && heard(track) ? (track.level[Math.floor(t / STEP)] ?? 0) / 99 : 0})`;
@@ -357,7 +359,7 @@ function frame() {
 function markAt({ offsetX: x, offsetY: y }) {
   let best = null, least = 7; // pixels
   for (const m of marks) {
-    if (y < m.track.y || y >= m.track.y + row) continue;
+    if (y < m.track.y || y >= m.track.y + m.track.h) continue;
     const aside = Math.max(m.x - x, 0, x - m.x - m.w), over = struck(m.track) ? 0 : Math.max(m.y - y, 0, y - m.y - m.h);
     const far = aside + over / 100 + Math.abs(x - m.x) / 1e5; // the closest one aside, then the closest note, then the closest start
     if (far < least) [best, least] = [m, far];
@@ -377,7 +379,7 @@ async function copy(text) {
 }
 const copyMoment = () => { const t = position(); return copy([song.name, clock(t), placeText(t, song)].filter(Boolean).join(" · ")); };
 $("stage").onclick = (event) => {
-  const mark = markAt(event), i = tracks.findIndex((track) => event.offsetY >= track.y && event.offsetY < track.y + row);
+  const mark = markAt(event), i = tracks.findIndex((track) => event.offsetY >= track.y && event.offsetY < track.y + track.h);
   if (i >= 0) choose(i);
   if (!mark) return jump(start() + (event.offsetX / $("stage").clientWidth) * width());
   picked = mark.hit;

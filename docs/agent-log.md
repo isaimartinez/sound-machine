@@ -142,3 +142,10 @@
 
 - The owner will ask for either: "en ocasiones o te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". Added `sm apart --voice`. Two ways and two models were measured on five songs of ours; see [take-apart.md](take-apart.md).
 - `sm apart` left 850 MB for each song: the rows in 32-bit WAV, which are in the page too. It removes them now and keeps the four parts in FLAC, about 50 to 140 MB.
+
+## 2026-12-28: the notes behind the voice
+
+- The owner on `ref-2`: "en general las baterías las tienes pretty much solved. el bajo tambien está de lujo. estamos entrando en el detalle fino de separar bien bien que es cada coza en voz y lo demas". Two points: a rise in the intro that is mostly in the drums, and an arpeggio behind the voice that cannot be made out.
+- The arpeggio was in the audio of the rest, thinner under the voice. What was missing was the drawing: "Acordes y fondo" had ticks with no pitch. It has notes now, in a taller row. Measured on 13 mixes of ours, and on five with a voice on top; see [take-apart.md](take-apart.md).
+- The drums and the bass were not touched: their table came out the same.
+- Four other ideas were measured and left out: long and short notes as two sounds, a row for the rises, the voice cleaned with a second model, and filling what the voice covers from other bars.

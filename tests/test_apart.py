@@ -134,6 +134,17 @@ class Tune(unittest.TestCase):
         self.assertGreater(alike(rest, back), 0.6)
 
 
+class ChordNotes(unittest.TestCase):
+    def test_the_notes_of_a_chord_and_of_an_arpeggio_are_written_with_their_lengths(self):
+        tone = lambda note, seconds: sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * np.arange(int(seconds * RATE)) / RATE) / k for k in range(1, 9))
+        chord = sum(0.1 * tone(n, 4) for n in (57, 60, 64))
+        quick = np.concatenate([0.15 * tone(n, 0.25) for n in [81, 84, 88, 84] * 4])
+        notes = apart.chord_notes((chord + quick).astype("float32"), [])
+        self.assertEqual({n["note"] for n in notes if n["d"] > 3}, {57, 60, 64})
+        self.assertEqual([n["note"] for n in notes if n["d"] < 0.4 and n["note"] > 80][:4], [81, 84, 88, 84])
+        self.assertEqual([n for n in apart.chord_notes((chord + quick).astype("float32"), [{"t": 0, "d": 4, "note": 57}]) if n["note"] == 57], [])
+
+
 class Chords(unittest.TestCase):
     def test_the_chords_of_a_clean_part(self):
         tones, bass = np.zeros((800, 12)), np.zeros((800, 12))

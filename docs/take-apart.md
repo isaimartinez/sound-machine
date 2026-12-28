@@ -4,7 +4,8 @@
 It is for hearing what a song is made of. Everything on the page is an estimate from the audio, and the page says so.
 
 **In short:** the kick, the bass and the drums as a whole come out well, and tempo, bar lines and most chords are right. The snare and the hats are only a rough split.
-A lead synth can land in the voice row when nobody sings. The line in front of the rest can be followed when it leads, and not when it is buried. Two synths that play the same chords cannot be told apart.
+A lead synth can land in the voice row when nobody sings. The line in front of the rest can be followed when it leads, and not when it is buried. The notes behind it are written, about three in four of them right, also under a voice.
+Two synths that play the same chords cannot be told apart.
 
 It runs on this machine, on the processor, and sends nothing. It needs demucs, with weights that are already on disk.
 
@@ -23,7 +24,7 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 | Bajo | **Separated** by the model | Estimated notes, with their names |
 | Voz | Separated | Where something sounds, not the words or the notes |
 | Línea principal | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
-| Acordes y fondo | What is left of the rest: chords, effects and leftovers of the line | Where something enters, not which note |
+| Acordes y fondo | What is left of the rest: chords, arpeggios, effects and leftovers of the line. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
 
 Each row says "separado", "división", or "casi nada" when it is 30 dB or more under the song. Above them, an estimated chord for each stretch, and the sections by how full they are: a computer hears that, not which one is the hook.
 With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest.
@@ -39,6 +40,8 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 5. The bass gives notes from its pitch. Tempo, bar line, key and sections come from `taste.py` ([taste.md](taste.md)), and the chords from the notes of all but the drums, half a bar at a time or longer.
 6. In what is neither drums, bass nor voice, the note that is heard most is followed, by itself and by its overtones; the line prefers to move little.
    The row takes the sound around that note and its overtones, and the other row is what is left. The two add up to the separated part.
+7. The notes of "Acordes y fondo" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
+   A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. The notes that "Línea principal" already has are left out.
 
 What stays on disk is the page, `apart.json`, and the four separated parts in FLAC, so that a second run does not separate again. The rows are inside the page.
 
@@ -70,23 +73,23 @@ The limits of the hits were chosen while looking at the first five songs, and th
 
 `guardian-watch` has no kick, snare or hats, and no beat.
 
-**The marks.** Found of true, and `+` those that are not there. A hit counts within 50 ms. "Attacks" are the moments when something enters in the rest: the marks of "Acordes y fondo". `?` is a key that the page gives as unsure.
+**The marks.** Found of true, and `+` those that are not there. A hit counts within 50 ms. `?` is a key that the page gives as unsure.
 
-| Song | bpm | line, in beats | kicks | another low drum | snares | hats | bass notes: found, right, octave | attacks | chords, roots | key |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| big-room-2 | 127.99 of 128 | -0.01 | 37/37 +8 | none | 18/26 +0 | 60/62 +46 | 53, 51, 41 of 75 +6 | 68/82 +3 | 13, 13 of 13 | F minor? |
-| drum-and-bass-2 | 174.03 of 174 | 0.01 | 45/45 +0 | none | 21/97 +4 | 174/261 +13 | 55, 53, 52 of 128 +11 | 91/160 +8 | 22, 22 of 25 | E minor? |
-| electronic-cumbia | 100.00 of 100 | 0.0 | 25/25 +0 | none | 16/28 +2 | 29/64 +55 | 30, 30, 30 of 30 +0 | 65/74 +1 | 15, 15 of 19 | A minor |
-| future-bass-c-minor | 150.01 of 150 | 0.0 | 53/53 +0 | none | 17/32 +0 | 87/115 +17 | 51, 45, 44 of 97 +16 | 102/154 +13 | 26, 26 of 29 | D minor |
-| piano-wall-full | 118.01 of 118 | 0.02 | 212/226 +1 | none | 81/82 +0 | 616/870 +0 | 144, 101, 101 of 232 +181 | 238/437 +289 | 79, 79 of 102 | E minor |
-| melodic-house | 120.02 of 120 | 0.01 | 47/47 +1 | none | 9/43 +0 | 115/168 +6 | 40, 40, 40 of 40 +4 | 121/205 +0 | 8, 8 of 16 | C# minor? |
-| festival-edm | 128.00 of 128 | 0.0 | 16/16 +0 | none | 17/39 +0 | 17/64 +37 | 29, 29, 29 of 48 +1 | 42/48 +10 | 8, 8 of 8 | Bb major? |
-| guardian-watch | 45% of its kicks miss a steady grid and they slide 0.11 sixteenths: the tempo drifts, or there is no clear pulse | – | 0/0 +29 | none | 0/0 +1 | 0/0 +71 | 20, 16, 16 of 73 +9 | 67/249 +3 | – | C major? |
-| festival-zither-long | 128.02 of 128 | 0.01 | 80/105 +1 | none | 32/140 +0 | 201/339 +52 | 128, 112, 55 of 293 +35 | 163/310 +74 | 87, 87 of 90 | E major? |
-| festival-zither-long-voice | 128.02 of 128 | 0.01 | 80/105 +1 | none | 31/140 +0 | 185/339 +53 | 129, 110, 54 of 293 +36 | 158/310 +63 | 86, 86 of 90 | E major? |
-| future-bass-b-aggressive | 155.08 of 155 | 0.02 | 64/67 +0 | none | 19/28 +0 | 94/115 +26 | 53, 47, 46 of 95 +6 | 107/169 +9 | 20, 20 of 26 | D major? |
-| tribal-electronic | 123.97 of 124 | -0.01 | 39/41 +10 | 19/170 +0 | 16/16 +9 | 124/184 +1 | 41, 37, 37 of 56 +11 | 50/74 +11 | 14, 14 of 14 | D minor? |
-| round-7 | 117.00 of 117 | 0.0 | 108/108 +0 | none | 52/56 +0 | 254/282 +1 | 40, 20, 20 of 58 +41 | 111/267 +96 | 40, 40 of 48 | E major? |
+| Song | bpm | line, in beats | kicks | another low drum | snares | hats | bass notes: found, right, octave | chords, roots | key |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big-room-2 | 127.99 of 128 | -0.01 | 37/37 +8 | none | 18/26 +0 | 60/62 +46 | 53, 51, 41 of 75 +6 | 13, 13 of 13 | F minor? |
+| drum-and-bass-2 | 174.03 of 174 | 0.01 | 45/45 +0 | none | 21/97 +4 | 174/261 +13 | 55, 53, 52 of 128 +11 | 22, 22 of 25 | E minor? |
+| electronic-cumbia | 100.00 of 100 | 0.0 | 25/25 +0 | none | 16/28 +2 | 29/64 +55 | 30, 30, 30 of 30 +0 | 15, 15 of 19 | A minor |
+| future-bass-c-minor | 150.01 of 150 | 0.0 | 53/53 +0 | none | 17/32 +0 | 87/115 +17 | 51, 45, 44 of 97 +16 | 26, 26 of 29 | D minor |
+| piano-wall-full | 118.01 of 118 | 0.02 | 212/226 +1 | none | 81/82 +0 | 616/870 +0 | 144, 101, 101 of 232 +181 | 79, 79 of 102 | E minor |
+| melodic-house | 120.02 of 120 | 0.01 | 47/47 +1 | none | 9/43 +0 | 115/168 +6 | 40, 40, 40 of 40 +4 | 8, 8 of 16 | C# minor? |
+| festival-edm | 128.00 of 128 | 0.0 | 16/16 +0 | none | 17/39 +0 | 17/64 +37 | 29, 29, 29 of 48 +1 | 8, 8 of 8 | Bb major? |
+| guardian-watch | 45% of its kicks miss a steady grid and they slide 0.11 sixteenths: the tempo drifts, or there is no clear pulse | – | 0/0 +29 | none | 0/0 +1 | 0/0 +71 | 20, 16, 16 of 73 +9 | – | C major? |
+| festival-zither-long | 128.02 of 128 | 0.01 | 80/105 +1 | none | 32/140 +0 | 201/339 +52 | 128, 112, 55 of 293 +35 | 87, 87 of 90 | E major? |
+| festival-zither-long-voice | 128.02 of 128 | 0.01 | 80/105 +1 | none | 31/140 +0 | 185/339 +53 | 129, 110, 54 of 293 +36 | 86, 86 of 90 | E major? |
+| future-bass-b-aggressive | 155.08 of 155 | 0.02 | 64/67 +0 | none | 19/28 +0 | 94/115 +26 | 53, 47, 46 of 95 +6 | 20, 20 of 26 | D major? |
+| tribal-electronic | 123.97 of 124 | -0.01 | 39/41 +10 | 19/170 +0 | 16/16 +9 | 124/184 +1 | 41, 37, 37 of 56 +11 | 14, 14 of 14 | D minor? |
+| round-7 | 117.00 of 117 | 0.0 | 108/108 +0 | none | 52/56 +0 | 254/282 +1 | 40, 20, 20 of 58 +41 | 40, 40 of 48 | E major? |
 
 In `festival-zither-long-voice`, with two sung takes on top, the voice sounds in 37% of the time; marked in 89% of it, and in 40% of the rest.
 
@@ -113,6 +116,39 @@ The owner asked for it: "veo mucho valor en que desmenuzes 'Lo demás' tambien".
 - **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune. In `piano-wall-full` the notes are right (86 %), and the audio is less pure than before.
 - **It also writes notes where there is no tune:** in half to four fifths of that time. That is why the row is called "Línea principal" and not "Melodía".
 - **Tried and left out:** held against struck sounds (hardly better than cutting the part in half), what is in the centre against what is wide (no better than that), and what moves against what stays (a little better, and less than following the note).
+
+### The notes of the rest
+
+The owner, on `ref-2`: "siento que te falta mas resolucion en que es lo que suena en lo demas. parece que con la voz filtras el arpegio que esta detras". The row of the chords only marked when something entered. Now it has notes.
+
+Both rows of the rest against the notes of the score, every 10 ms, without the octave. The limits were chosen on these songs, all but `guardian-watch` and `festival-zither-long-voice`.
+
+| Song | written notes that are right | true notes that are written | right by chance |
+| --- | --- | --- | --- |
+| round-7 | 93% | 76% | 30% |
+| piano-wall-full | 95% | 79% | 36% |
+| big-room-2 | 58% | 83% | 20% |
+| drum-and-bass-2 | 78% | 70% | 21% |
+| future-bass-c-minor | 61% | 82% | 22% |
+| future-bass-b-aggressive | 48% | 88% | 17% |
+| festival-zither-long | 92% | 82% | 29% |
+| electronic-cumbia | 84% | 74% | 15% |
+| festival-edm | 89% | 91% | 25% |
+| melodic-house | 92% | 93% | 29% |
+| tribal-electronic | 20% | 95% | 4% |
+| festival-zither-long-voice | 91% | 81% | 29% |
+| guardian-watch | 81% | 60% | 35% |
+
+- **Under a voice it holds.** With a sung take on top of five songs of ours, only while it sounds, and without the row of the line: 84 % of the written notes are right and 80 % of the true ones are written. With the octave, 80 % are right.
+- **Long or short**, which is whether it is under a third of a second, comes out right for 79 % of the right notes under a voice, and for 73 % without one.
+- **It is bad in four songs.** In both future bass songs and `big-room-2`, wide detuned chords give notes that are not there. `tribal-electronic` has few notes, and most of the written ones are something else.
+
+Tried on the same feedback, and left out:
+
+- **Its audio in two, long notes and short ones.** In `melodic-house` the short row was 57 % pure, from 18 %. In the other four songs it was less pure than the part it came from.
+- **A row for the rises.** In eight songs of ours with a noise sweep, half of them keep nearly all of it in the drums. What stays held in the drums and gets louder little by little was at best 26 % sweep on average, with 23 % of the sweep in it. The other three quarters would be cymbals and hats under a wrong name. So a rise is still shared between "Hats y agudos", "Lo que sobra" and the rest.
+- **Cleaning the voice with a second model**, so that the synths behind it go back to the rest. On our songs the voice gains 0.2 dB. In `ref-2` and `ref-5` what would move is 13 to 36 dB under the rest. The voice stays as the owner liked it.
+- **Filling what the voice covers from other bars**, where nobody sings: no gain, and the notes of the line came out worse.
 
 ### The voice alone, and the song without it
 
@@ -146,6 +182,7 @@ Measured on 37 s of five songs of ours, with a sung take on top, 4 dB under the 
 - **The snare.** Soft ghost hits and rolls are missed, and what the row holds is often half other drums.
 - **The hats.** Those on top of a kick or a snare are missed, and a guiro or a noise sweep gives extra ones.
 - **Lo que sobra** rarely holds the true percussion. It is a row for leftovers.
+- **A rise of noise** has no row: see "The notes of the rest".
 - **Short bass notes.** Notes of 50 ms and quick repeats of one note are lost. In `drum-and-bass-2` and `future-bass-b-aggressive`, more than half.
 - **The key** was given as sure and wrong: E major for C# minor, which has the same notes. Now it is sure only when the chord of its home lasts half as long again as that of the other home. The three that are still sure are right (A minor, D minor, E minor). This rule was chosen after seeing that song fail.
 - **A song without drums.** `guardian-watch` gets kicks that are not there. It gets no bars, which is right.

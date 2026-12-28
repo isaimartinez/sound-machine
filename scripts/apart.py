@@ -16,7 +16,7 @@ from pathlib import Path
 os.environ.setdefault("HF_HUB_OFFLINE", "1")  # the weights are on disk, or it stops: nothing is downloaded without asking
 
 import numpy as np
-from scipy.ndimage import maximum_filter1d, median_filter, uniform_filter1d
+from scipy.ndimage import binary_closing, maximum_filter1d, median_filter, uniform_filter1d
 from scipy.signal import butter, find_peaks, istft, resample_poly, sosfiltfilt, stft
 
 import grade, style, taste
@@ -26,6 +26,7 @@ from taste import HOP, NOTES, RATE, db
 SIZE, STEP = 2048, 512  # of the spectra that split the drums
 WIDE, HOP_WIDE = 4096, 1024  # of those that take the tune out of the chords
 LOWEST, NOTE_COUNT = 52, 48  # the notes that a tune may have, as MIDI numbers
+CHORD_LOWEST, CHORD_COUNT = 45, 52  # and those of the chords
 TAIL = 24  # frames (0.28 s) that the sound of one hit may last
 DRUMS = ("kick", "low", "snare", "hats")  # low: another low drum, only when there is one
 EMPTY = -30  # dB under the whole song: a part this quiet may be only what leaks from the others. Measured, see the docs
@@ -191,20 +192,6 @@ def bass_notes(bass, jump=5):
     return [{"t": round(a / 100, 3), "d": round((b - a) / 100, 3), "note": int(round(p)), "force": round(float(10 ** ((l - top) / 40)), 2)} for a, b, p, l in out]
 
 
-def attacks(x, least=0.3):
-    """When something starts in a part with many notes at once. It does not say which note."""
-    hz, _, z = stft(x, RATE, nperseg=2048, noverlap=2048 - HOP, boundary="zeros")
-    log = np.log1p(200 * np.abs(z) / (np.percentile(np.abs(z).max(0), 90) + 1e-9))[(hz > 60) & (hz < 9000)]
-    log = uniform_filter1d(log, 3, axis=0)
-    before = maximum_filter1d(log, 3, axis=0)  # a note that slides or shakes is not a new one
-    flux = np.zeros(log.shape[1])
-    flux[2:] = np.maximum(log[:, 2:] - before[:, :-2], 0).mean(0)
-    base = uniform_filter1d(flux, 60)
-    top = np.percentile(flux, 98) + 1e-9
-    peaks, _ = find_peaks(flux - base, height=least * top, distance=7)
-    return [{"t": round(max(p - 1, 0) / 100, 3), "d": 0.05, "force": round(float(min(flux[p] / top, 1)), 2)} for p in peaks]
-
-
 def phrases(voice, whole):
     """The stretches where the voice part sounds, joined over the breaths."""
     env = uniform_filter1d(db(uniform_filter1d(voice.astype("float64") ** 2, 2048)[::HOP]), 5)
@@ -269,6 +256,40 @@ def split_tune(x):
             if len(part) >= 4:  # 0.09 s: less is a slide
                 notes.append({"t": round(float(part[0] * step), 3), "d": round(float(len(part) * step), 3), "note": int(line[part[0]]), "force": round(float(min(sounds[part].max() / top, 1)), 2)})
     return tune, x - tune, notes
+
+
+# ---- The notes of everything that is neither drums, bass nor voice
+
+def chord_notes(x, line, least=0.42):
+    """All the notes that sound at once, chords and arpeggios. Each note is one sound that never changes, itself and its overtones, each
+    softer than the one before; the spectrum is explained as a sum of them. A note counts when it has `least` of the loudest of its
+    moment. Those of the line that has its own row are left out."""
+    hz, _, z = stft(x, RATE, nperseg=WIDE, noverlap=WIDE - HOP_WIDE, boundary="zeros")
+    use = (hz > 90) & (hz < 7000)
+    hz, size = hz[use], np.abs(z[use]).astype("float32")
+    sounds = np.zeros((len(hz), CHORD_COUNT), "float32")
+    for n in range(CHORD_COUNT):
+        for k in range(1, 25):
+            f = k * 440 * 2 ** ((n + CHORD_LOWEST - 69) / 12)
+            if f < 7000:
+                sounds[:, n] += np.exp(-0.5 * ((hz - f) / max(hz[1] - hz[0], 0.006 * f)) ** 2) / k / np.sqrt(1 + (f / 2500) ** 4)
+        sounds[:, n] /= sounds[:, n].sum()
+    flat = size ** 0.8  # the loud ones do not hide the soft ones
+    plays = np.full((CHORD_COUNT, size.shape[1]), flat.sum(0).mean() / CHORD_COUNT, "float32")
+    for _ in range(50):
+        plays *= sounds.T @ (flat / (sounds @ plays + 1e-6))
+    plays = median_filter(plays, (1, 5))
+    top, level = plays.max(0), size.sum(0)
+    on = (plays > least * np.maximum(top, 0.3 * np.percentile(top, 90))) & (level > np.percentile(level, 95) / 30)
+    on |= binary_closing(on, np.ones((1, 7)))  # a kick that ducks the chord does not end it
+    step, loudest, out = HOP_WIDE / RATE, np.percentile(plays[on], 95) if on.any() else 1, []
+    for n in range(CHORD_COUNT):
+        for a, b in style.runs(on[n]):
+            t, d, note = a * step, (b - a) * step, n + CHORD_LOWEST
+            covered = sum(max(0, min(t + d, h["t"] + h["d"]) - max(t, h["t"])) for h in line if h["note"] == note)
+            if b - a >= 4 and covered < d / 2:
+                out.append({"t": round(float(t), 3), "d": round(float(d), 3), "note": note, "force": round(float(min(plays[n, a:b].mean() / loudest, 1)), 2)})
+    return sorted(out, key=lambda h: (h["t"], h["note"]))
 
 
 # ---- Chords
@@ -432,7 +453,7 @@ def take(audio, stems):
     if share(mono["other"]) > EMPTY:
         tune, back, notes = split_tune(mono["other"])
         rows += [{"name": "tune", "group": "other", "kind": "split", "audio": tune, "hits": notes},
-                 {"name": "back", "group": "other", "kind": "split", "audio": back, "hits": attacks(mono["other"])}]
+                 {"name": "back", "group": "other", "kind": "split", "audio": back, "hits": chord_notes(mono["other"], notes)}]
     else:
         rows.append({"name": "other", "group": "other", "kind": "separated", "audio": mono["other"], "hits": []})
     rows = [row for row in rows if row["name"] != "low" or row["hits"]]
