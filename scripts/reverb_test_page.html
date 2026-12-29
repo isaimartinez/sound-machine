@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba a ciegas de la reverberación</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2327; --soft: #5b666d; --paper: #f4f5f3; --card: #fff; --line: #d5dad7; --on: #0b6b57; --on-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e8ecea; --soft: #a0aca7; --paper: #141817; --card: #1d2321; --line: #35403c; --on: #58c9ac; --on-ink: #0c1a16; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 21px; margin: 0; }
+p, ul { margin: 0 0 12px; }
+ul { padding-left: 20px; }
+.soft { color: var(--soft); font-size: 15px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 20px 0; }
+.listen { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
+button { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; min-height: 48px; cursor: pointer; }
+.listen button[data-letter] { flex: 1 1 56px; font-size: 20px; }
+button[aria-pressed="true"], button.main { background: var(--on); border-color: var(--on); color: var(--on-ink); }
+button:focus-visible, input:focus-visible + span { outline: 3px solid var(--on); outline-offset: 2px; }
+.where { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-bottom: 18px; }
+.where i { display: block; height: 100%; width: 100%; background: var(--on); transform: scaleX(0); transform-origin: left; }
+fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+label { position: relative; cursor: pointer; }
+label input { position: absolute; opacity: 0; }
+label span { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; min-height: 44px; }
+label input:checked + span { background: var(--on); border-color: var(--on); color: var(--on-ink); }
+textarea { width: 100%; font: 15px/1.5 ui-monospace, monospace; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>¿Se oye la diferencia entre reverberaciones?</h1>
+<p>La reverberación es el eco suave de un cuarto alrededor del sonido. En cada bloque, <b>A, B y C son el mismo sonido con tres reverberaciones distintas</b>, y <b>D es una copia exacta de una de ellas</b>.</p>
+<ul>
+<li>Usa audífonos y sube un poco el volumen: está bajito a propósito.</li>
+<li>Dale a Tocar y cambia de letra cuando quieras: la música sigue en el mismo punto. También sirven las teclas A, B, C y D.</li>
+<li>Fíjate en el final de cada vuelta: la música se calla y queda solo el eco.</li>
+</ul>
+<p class="soft"><b>La regla, fijada antes de oír:</b> si aciertas a qué letra es igual D en los tres bloques, sí oyes la diferencia. Con dos, hacemos una segunda ronda corta. Con menos, no se cambia nada. Y aunque la oigas, solo se propone un cambio si prefieres la misma alternativa con cierta constancia. Si no la distingues, dilo: también es una respuesta útil.</p>
+<div id="blocks"></div>
+<section>
+<h2>Al terminar</h2>
+<p id="left" class="soft"></p>
+<button class="main" id="copy">Copiar mis respuestas</button>
+<textarea id="text" rows="8" readonly aria-label="Tus respuestas"></textarea>
+</section>
+</main>
+<script>
+const BLOCKS = /*BLOCKS*/;
+const LETTERS = ["A", "B", "C", "D"], FADE = 0.012;
+const answers = BLOCKS.map(() => ({}));
+let context, now; // now: the block that plays
+
+// The sound is stored scrambled, each one in its own way, so that nothing in this file says which two are the same
+function open({ data, seed }) {
+  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  let x = seed;
+  for (let i = 0; i < bytes.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; bytes[i] ^= x & 255; }
+  return context.decodeAudioData(bytes.buffer);
+}
+
+const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+
+function question(b, key, title, options) {
+  const box = make("fieldset", {}, make("legend", { textContent: title })), row = make("div", { className: "choices" });
+  for (const value of options) {
+    const input = make("input", { type: "radio", name: `${key}${b}`, value });
+    input.onchange = () => { answers[b][key] = value; write(); };
+    row.append(make("label", {}, input, make("span", { textContent: value })));
+  }
+  box.append(row);
+  return box;
+}
+
+const views = BLOCKS.map(({ title, about }, b) => {
+  const play = make("button", { textContent: "Tocar", className: "main" });
+  const letters = LETTERS.map((l) => { const e = make("button", { textContent: l }); e.dataset.letter = l; e.setAttribute("aria-pressed", "false"); e.onclick = () => choose(b, l); return e; });
+  const bar = make("i");
+  play.onclick = () => (now?.b === b ? stop() : start(b));
+  document.getElementById("blocks").append(make("section", {}, make("h2", { textContent: title }), make("p", { className: "soft", textContent: about }),
+    make("div", { className: "listen" }, play, ...letters), make("div", { className: "where" }, bar),
+    question(b, "same", "¿A cuál es igual D?", ["A", "B", "C", "No distingo"]), question(b, "best", "¿Cuál prefieres?", ["A", "B", "C", "Me da igual"])));
+  return { play, letters, bar, letter: "A" };
+});
+
+const show = (b) => views[b].letters.forEach((e, i) => e.setAttribute("aria-pressed", String(now?.b === b && LETTERS[i] === views[b].letter)));
+
+function stop() {
+  if (!now) return;
+  const { b, master, sources } = now, end = context.currentTime + 0.03;
+  now = undefined;
+  master.gain.setValueAtTime(1, context.currentTime);
+  master.gain.linearRampToValueAtTime(0, end);
+  sources.forEach((s) => s.stop(end));
+  views[b].play.textContent = "Tocar";
+  views[b].bar.style.transform = "scaleX(0)";
+  show(b);
+}
+
+async function start(b) {
+  stop();
+  context ??= new AudioContext({ sampleRate: 48000 });
+  context.resume();
+  const view = views[b];
+  view.play.textContent = "Cargando";
+  view.buffers ??= await Promise.all(BLOCKS[b].sounds.map(open));
+  stop(); // another block may have started while this one loaded
+  const master = context.createGain(), at = context.currentTime + 0.06;
+  master.connect(context.destination);
+  const gains = [], sources = view.buffers.map((buffer, i) => {
+    const source = new AudioBufferSourceNode(context, { buffer, loop: true }), gain = context.createGain();
+    gain.gain.value = LETTERS[i] === view.letter ? 1 : 0;
+    gains.push(gain);
+    source.connect(gain).connect(master);
+    source.start(at);
+    return source;
+  });
+  now = { b, at, master, gains, sources, seconds: view.buffers[0].duration };
+  view.play.textContent = "Parar";
+  show(b);
+}
+
+// All four play all the time; a letter only turns one up while the other goes down
+function choose(b, letter) {
+  const view = views[b], before = view.letter;
+  view.letter = letter;
+  if (now?.b !== b) return start(b);
+  if (before !== letter) {
+    const t = context.currentTime;
+    now.gains.forEach((g, i) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(LETTERS[i] === letter ? 1 : 0, t + FADE); });
+  }
+  show(b);
+}
+
+addEventListener("keydown", (e) => {
+  const letter = e.key.toUpperCase();
+  if (now && LETTERS.includes(letter) && !e.metaKey && !e.ctrlKey && !e.altKey) choose(now.b, letter);
+});
+(function draw() {
+  if (now) views[now.b].bar.style.transform = `scaleX(${Math.max(0, (context.currentTime - now.at) % now.seconds) / now.seconds})`;
+  requestAnimationFrame(draw);
+})();
+
+const text = document.getElementById("text");
+function write() {
+  text.value = "Prueba a ciegas de la reverberación\n" + BLOCKS.map(({ title }, b) => `${title}: D es igual a ${answers[b].same ?? "(falta)"}; prefiero ${answers[b].best ?? "(falta)"}`).join("\n");
+  const left = answers.reduce((n, a) => n + !a.same + !a.best, 0);
+  document.getElementById("left").textContent = left ? `Te faltan ${left} de 6 respuestas.` : "Están las 6 respuestas. Cópialas y pégalas en el chat.";
+}
+write();
+document.getElementById("copy").onclick = async ({ target }) => {
+  let done = await navigator.clipboard?.writeText(text.value).then(() => true, () => false);
+  if (!done) { text.select(); done = document.execCommand("copy"); }
+  target.textContent = done ? "Copiado" : "Selecciona el texto y cópialo";
+  setTimeout(() => (target.textContent = "Copiar mis respuestas"), 2500);
+};
+</script>
+</body>
+</html>
