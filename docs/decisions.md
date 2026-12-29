@@ -252,7 +252,7 @@ The first step to use sound-machine from any session, as an MCP. The owner's pla
 - **Every score, also ours.** One way to compile is easier to trust than two, and it costs about a tenth of a second.
 - **Two layers, because each one has a hole.** Node 24 does not stop the network, and `sandbox-exec` is only in macOS.
 - **The sandbox forbids everything and allows a short list.** Allowing everything and forbidding what is known to be bad would leave out what nobody thought of.
-- **The answer of a score is not trusted.** The addresses, the hashes and the licences come from the lists of Walzer and of `library/`. So `samples()` in a score is refused before it downloads anything; before, it was refused after.
+- **The answer of a score is not trusted.** The addresses, the hashes and the licences come from the lists of Walzer and of `library/`. Before, the licence that came with the compiled score was what let a download start.
 - **An effect does not run outside this repo.** It is code during the render too, so isolating its compilation would not be enough.
 - **Without a sandbox, only the scores of this repo compile.** They are as trusted as the program that reads them.
 - **The recordings are in a cache of the user.** A new worktree does not download them again.
