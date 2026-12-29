@@ -195,3 +195,12 @@ The owner asked for it: "esto es mas que nada no para copiar, sino para entender
 - **No language model in the code.** The scripts say where ours is different. Whether it matters, and what to do, is judged by whoever follows the skill `remake-a-song`, and by the owner's ear.
 - **The checks were run on the first versions too,** to know what they would have found: 11 of 19 corrections. It is written down because a check that finds what it was made for proves little.
 - **What is learned of an artist goes to `0xisai`,** which is private, with names. Here a song is `ref-N`.
+
+## 18. The repository opens as it is, and the music keeps its rights (2026-12-28)
+
+The owner: "siento que ya es momento de hacer publico el repo". A copy without history was offered; they chose to open this one: "no tengo problema, que se usen como sample".
+
+- **The history stays**, with the scores of No Wall and No Words (the second in the closed pull request 17), and with what remaking three songs of others taught. The remakes themselves are not in git.
+- **Checked before:** no keys, no email addresses, no audio in any commit, and no title or artist of the references in the history or in the pull requests.
+- **MIT for the code, rights reserved for `scores/`.** A licence cannot be taken back from who already has it, so the music starts closed. It can be opened later.
+- **Songs that are not published stay out**, on branches too: a branch of a public repository is public.

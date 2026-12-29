@@ -9,9 +9,9 @@ Quiero que content-machine pueda usar la música de sound-machine con sus tiempo
 
 Lee primero, en este orden:
 1. CLAUDE.md y docs/STATUS.md de este repo.
-2. /Users/isai/repos/sound-machine/docs/content-machine.md, la guía: archivos, cuadros, golpes, música con voz y licencias.
-3. /Users/isai/repos/sound-machine/examples/content-machine/, un fondo y una canción de ejemplo. Los audios no están en git:
-   se hacen con `npm run example` dentro de /Users/isai/repos/sound-machine (tarda menos de un minuto).
+2. ~/repos/sound-machine/docs/content-machine.md, la guía: archivos, cuadros, golpes, música con voz y licencias.
+3. ~/repos/sound-machine/examples/content-machine/, un fondo y una canción de ejemplo. Los audios no están en git:
+   se hacen con `npm run example` dentro de ~/repos/sound-machine (tarda menos de un minuto).
 
 Qué hacer:
 1. Si junto a la canción hay un beats.json de sound-machine (version 1, source "score"), usa sus tiempos para los cortes y

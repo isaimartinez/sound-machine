@@ -6,9 +6,12 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { apartData, idOf, voiceNote } from "../src/apart.mjs";
+import { demucs } from "../src/engines/import.mjs";
 import { ROOT } from "../src/export.mjs";
 import { dataOf, withAudio, writePage } from "../src/view.mjs";
 import { describe, placeOf, placeText } from "../src/view/timeline.js";
+
+const skip = await demucs().then(() => false, () => "demucs is not installed");
 
 let folder;
 before(async () => {
@@ -83,7 +86,7 @@ test("the page holds the original first and then one audio for each row, as loud
   assert.equal(data.type, "apart");
 });
 
-test("a file that is not audio is refused, and nothing is written", async () => {
+test("a file that is not audio is refused, and nothing is written", { skip }, async () => {
   const file = join(folder, "ref-99.mp3");
   await writeFile(file, "no audio here");
   const { code, stderr } = await new Promise((resolve) => execFile(process.execPath, [fileURLToPath(new URL("../bin/sm.mjs", import.meta.url)), "apart", file, "--out", join(folder, "none.html")], (error, stdout, stderr) => resolve({ code: error?.code, stderr })));
