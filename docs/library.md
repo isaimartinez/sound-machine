@@ -102,8 +102,8 @@ The kinds are `kick`, `snare`, `clap`, `hat`, `cymbal`, `perc`, `bass`, `lead` a
 | Answer | Distance | What to do |
 | --- | --- | --- |
 | Close | Up to 4 dB | Use it |
-| In doubt | 4 to 9 dB | Listen to the first five beside the piece |
-| Nothing close | Over 9 dB | Make a new one. It says what is missing: the brightness, the air, the length and the width of the piece |
+| In doubt | 4 to 7 dB | Listen to the first five beside the piece |
+| Nothing close | Over 7 dB | Make a new one. It says what is missing: the brightness, the air, the length and the width of the piece |
 
 **To ask well:**
 
@@ -114,7 +114,39 @@ The kinds are `kick`, `snare`, `clap`, `hat`, `cymbal`, `perc`, `bass`, `lead` a
 
 ### How often it is right
 
-{{results}}
+Measured on 2026-12-28 with sounds of ours whose name is known.
+
+**In three short songs of ours, mixed and then taken apart by `sm apart`** (`scripts/test-alike-mix.mjs`). It is the test that is most like a real song, and it is small: three songs of eight bars.
+
+| Kind | Right one first, from the parts | In the first five, from the parts | First, from the whole song |
+| --- | --- | --- | --- |
+| Kick | 9 of 9 | 9 of 9 | 5 of 9 |
+| Snare | 3 of 3 | 3 of 3 | 0 of 3 |
+| Clap | 3 of 6 | 6 of 6 | 3 of 6 |
+| Hat | 12 of 18 | 18 of 18 | 14 of 18 |
+| Bass | 4 of 9 | 7 of 9 | 0 of 9 |
+| Chord | 3 of 6 | 6 of 6 | 0 of 6 |
+| Lead | 0 of 9 | 3 of 9 | 0 of 9 |
+
+From the parts it said "close" 33 times, and 4 of them had another sound in the first place: three basses and a chord. A lead shares its part with the chords, and `sm apart` changes it too: **do not trust the first place for a lead.**
+
+**With each sound alone** (`scripts/test-alike.mjs`): as an MP3 of 128 kbps the right one is first 93 to 100 % of the times. Darker, with a room and with noise 20 dB under it, from 63 % (bass, chords) to 100 % (hats).
+
+**With the right one taken out of the library**, so that no answer is right:
+
+| Kind | Close | In doubt | Nothing close |
+| --- | --- | --- | --- |
+| Kick | 25 % | 32 % | 43 % |
+| Snare | 52 % | 38 % | 10 % |
+| Clap | 20 % | 68 % | 12 % |
+| Hat | 20 % | 55 % | 25 % |
+| Cymbal | 38 % | 42 % | 20 % |
+| Percussion | 30 % | 52 % | 18 % |
+| Bass | 23 % | 54 % | 23 % |
+| Lead | 11 % | 24 % | 65 % |
+| Chord | 9 % | 45 % | 46 % |
+
+"Close" there is a sound within 4 dB, and we have many snares that are almost the same. Whether it is close to the ear, no number says. So "in doubt" is the common answer for a sound that we do not have, and it means listen.
 
 ### How it works
 

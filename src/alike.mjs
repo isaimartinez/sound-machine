@@ -25,7 +25,7 @@ const PITCHED = ["bass", "lead", "chord"];
 /** What is under this many Hz is not of that kind: in a song it is the kick or the bass, so it is not compared. */
 const OVER = { snare: 200, clap: 350, hat: 2500, cymbal: 700, lead: 150, chord: 100 };
 /** Up to `close` dB it is close, up to `doubt` it has to be heard, and over it there is nothing close. Where they come from: scripts/test-alike.mjs. */
-export const LIMITS = { close: 4, doubt: 9 };
+export const LIMITS = { close: 4, doubt: 7 };
 export const verdict = (dB) => (dB <= LIMITS.close ? "close" : dB <= LIMITS.doubt ? "in doubt" : "nothing close");
 
 const SIZE = 2048, HOP = 240, BANDS = 28, LOW = 40, HIGH = 16000, FLOOR = -35;

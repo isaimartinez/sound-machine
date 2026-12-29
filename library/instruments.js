@@ -139,6 +139,8 @@ export function chord_rush(p) {
     p.sound("supersaw").unison(7).detune(0.35).spread(1).distort(0.7).hpf(350).lpf(3500),
     p.sound("pulse").pw(0.2).transpose(0.12).pan(0).hpf(2000).velocity(0.9),
     p.sound("pulse").pw(0.3).transpose(-0.12).pan(1).hpf(2000).velocity(0.9),
+    p.transpose(12.1).sound("sawtooth").pan(0).hpf(4000).velocity(1),
+    p.transpose(11.9).sound("sawtooth").pan(1).hpf(4000).velocity(1),
   ).penv(-2).pattack(0.05).pdecay(0.01).psustain(1).adsr(0.003, 0.15, 0.7, 0.05).gate(0.85).gain(0.35);
 }
 export function lead_wide(p) {

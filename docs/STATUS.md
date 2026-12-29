@@ -14,7 +14,7 @@
 | Round 9 | Three drops for that song: the chords, the bass or the drums move (`scores/practice/round-9-*.js`). "podemos mezclar acordes con bajo suena cabron!" |
 | Round 10 | The full song, version 2, with both, and the running bass coming in from before. Approved: "Ya quedó" (2026-12-28). Its title is No Lights, and its score goes to `0xisai`. What it taught is in [song-lessons.md](song-lessons.md). |
 
-**The library of sounds: `sm library`.** Steps 1 and 2 of four built (2026-12-28). See [library.md](library.md).
+**The library of sounds: `sm library`.** The four steps are built (2026-12-28). See [library.md](library.md).
 
 | Part | State |
 | --- | --- |
