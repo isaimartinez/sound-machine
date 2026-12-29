@@ -2554,6 +2554,406 @@
       "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr6.wav",
       "use": "final",
       "added": "2026-12-29"
+    },
+    {
+      "sha256": "c0a493380a5c12bff2e114882d90bd0844e14b9255ba2a4d1420475b75299fa8",
+      "title": "vcsl/folkharp/0",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C1_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "2ec64ce4e72ae5bdd9af11b4bb4dc01b93a451c5fc9d4236af747560a3bde5ec",
+      "title": "vcsl/folkharp/1",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D1_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "6f31f10f306049ce09246d51217577161518a4d850e2a738032969c6b5ccb4e3",
+      "title": "vcsl/folkharp/2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_E1_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "fe09d1ff1d6da6a77904e84b2edc9e17c80bdbb46e3648ed19eb63b745adf14d",
+      "title": "vcsl/folkharp/21",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%234_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bd48c4e67fc45ca92f3a29b7ac8727f8e2f53bf079dac553c6fce0768e19ce11",
+      "title": "vcsl/folkharp/22",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%234_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "1a1e41eed114648f4950ff2638475aedc85dea31ea0c924f4d392658dee78ee4",
+      "title": "vcsl/folkharp/23",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_A%234_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "75ce02fddc09d6c8c258a5c1ff79a901c5c60e434eaadc98b9dc67a741105c55",
+      "title": "vcsl/folkharp/24",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C5_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "42ecde4166669c643fb6939572e18ec3898af139c9966de3833bbd5e839454f1",
+      "title": "vcsl/folkharp/25",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_D5_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "1d9c5aa6b2f15c14b2582591c3d7384f9352686a1fed44ab70ba655a31b702ce",
+      "title": "vcsl/folkharp/26",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_E5_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "d66634ede6b512a90457f2b0b15585772af3768c22a776f55f3862f540c8e948",
+      "title": "vcsl/folkharp/27",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%235_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "b5ef446bef963ccf197162fcf40a940dfb84619005845061d6eefc91c0c5833e",
+      "title": "vcsl/folkharp/28",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%235_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "4d1274e275ea90a367e446da44c73eee7df517430c03121f318d4a3e309d18d1",
+      "title": "vcsl/folkharp/3",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_F%231_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "a4695f91324e87e41929503f76f1d70aedaf2fd200dba7a66ad3b0bb7c74ea42",
+      "title": "vcsl/folkharp/4",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_G%231_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "0d5ccbfc71b85e5724106f711be54e24315298f79a104bef4d494f1737edc287",
+      "title": "vcsl/folkharp/5",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_A%231_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "086c0b5fcc3e41bee173e53620d38f21a7dee4f59dfd75d8c8bbdf409ecbc5ee",
+      "title": "vcsl/folkharp/6",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Folk%20Harp/EWHarp_Normal_C2_v2_RR1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "fc19d5eb97cfed55cbfeee500c4fb4faa4aa181c897b542aa48cb6974e7f5a00",
+      "title": "grand-A1",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_A0_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ba63775fe45e7373b8a5e0e76943e6ff141b186871de9a595d8bbb9fa7b5eb33",
+      "title": "grand-A6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_A5_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e8fed673dc4a91209d986932355d8fb1f17f405831342f0589fd66b65dd691d9",
+      "title": "grand-As4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_A%233_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "137d5d784c31d7c605e2809e21f95d491cea760c3f53a274109dfe72eb04036b",
+      "title": "grand-As5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_A%234_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "51e4487373329b7e8fb92b19b26d638bea2937d90874b6fbd5bf524b0a79635e",
+      "title": "grand-C5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_C4_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e5fae27960892aee5f167baf03d2ebedad7cf2d9da0872e43561c3ab1c02a043",
+      "title": "grand-C6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_C5_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ae4dd0add50ea548cf4d358eb97cff268b7efd17b57e0d1edd1428bde299e909",
+      "title": "grand-D5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_D4_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ebef06fdad705e94c6bbe84e9864180322f075998bb81a761ebefe58e4d0a473",
+      "title": "grand-Ds2",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_D%231_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bc7b7233255eda902a864590f85173e97f7d647b7bd8397f2cb30a1204b5270c",
+      "title": "grand-Ds6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_D%235_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ae07a8c201636395e5366830c3549f92e1d8dc3fdca17194b0b67e6bc0283c20",
+      "title": "grand-E4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_E3_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "506a6c7d379b4e91a9baa119409202d547bf8e6180f0173de7ce920b1df90d8f",
+      "title": "grand-E5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_E4_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "2c00bb8752f4064b0c5202e44135c5f03f927d83143ef1a1985f94c84af304e9",
+      "title": "grand-Fs1",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_F%230_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "d26117358678e991b176cc0f0186a5b6aeb9eb769cdc42d34ed3f2e1323ada89",
+      "title": "grand-Fs4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_F%233_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "3301bf5e96fdec8d4ba91966ac43e46f048f7a078f962c0344432395efec9c1e",
+      "title": "grand-Fs5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_F%234_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "07b85b27cde5a4f5073ec94200d5a75807b251f5654784545b929aea7e62501f",
+      "title": "grand-Fs6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_F%235_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ffdae992a105ca79271ff7c628ee24cba9731ba708b67cc506aba43263cb4989",
+      "title": "grand-Gs4",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_G%233_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "dba4c3295327f35d404766a47bd61b0979ef764eead67e2b09e3a22111633a93",
+      "title": "grand-Gs5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Kawai/Sustains/GPiano_sus_G%234_v3_rr1_Player.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "5072344e6b0bedee1b6ebdd8ade5e720e22cda296802f5d65a35b9de6c82abb8",
+      "title": "harp-G1",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G1_f1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "a31f6cbdf9fa12848f60d8f7b3956d83d7178f776f75694c588880e38c95c7d8",
+      "title": "marimba-B5",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "0d1d55cea14f16e550dfd98cdcc7e5545ad98502423d4b35a8435f84a76f41e7",
+      "title": "marimba-C7",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "5d458a178f649ea91fcea167e703a1e51ac77926736966810b1fcfd0b54cea50",
+      "title": "marimba-F2",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F1_med_01.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "7ac3b45038db0897233d41a8d9b44575cb89aaab8b4eaa51f122fcc08daa5ab1",
+      "title": "marimba-F6",
+      "source": "Versilian Community Sample Library (VCSL), bundled with Walzer 0.2.0",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "4c2a8cdbfaa4ee77c9f948cae7b764ce9b316a4eb24ea58f17c45072bf12264f",
+      "title": "vcsl/vibraphone_bowed/0",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Bowed/Vibes_bowed_A2_rr1_Main.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bd41a203f16bf090677d8cc3ec0778c0f8865ae965cb0e5fe37c0a08ece8e09f",
+      "title": "vcsl/vibraphone_bowed/1",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Bowed/Vibes_bowed_E3_rr1_Main.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "da6ea2e49db457b30e7a72e0361f7da67863ed3077977e73ff45ec09b2a91c65",
+      "title": "vcsl/vibraphone_bowed/5",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Bowed/Vibes_bowed_E5_rr1_Main.wav",
+      "use": "final",
+      "added": "2026-12-29"
     }
   ]
 }
