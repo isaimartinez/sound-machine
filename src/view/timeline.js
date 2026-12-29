@@ -48,6 +48,25 @@ export const describe = (song, track, hit) => [
   ...(hit.note === undefined || track.group === "drums" ? [] : [`nota ${noteName(hit.note)}`]),
 ].filter(Boolean).join(" · ");
 
+/** What was sounding, in the fewest words: "solo Bajo", "sin Kick, Snare", or nothing when all of it was. `groups` gives the names of whole groups. */
+export function heardText(tracks, on, groups) {
+  const lists = { true: [], false: [] };
+  for (const group of new Set(tracks.map((track) => track.group))) {
+    const own = tracks.map((track, i) => [track, on[i]]).filter(([track]) => track.group === group);
+    if (own.every(([, sounds]) => sounds === own[0][1])) lists[own[0][1]].push(groups[group]);
+    else for (const [track, sounds] of own) lists[sounds].push(ownName(track) ? `${track.label} (${ownName(track)})` : track.label);
+  }
+  if (!lists.false.length) return "";
+  if (!lists.true.length) return "nada";
+  return lists.true.length <= lists.false.length ? `solo ${lists.true.join(", ")}` : `sin ${lists.false.join(", ")}`;
+}
+
+/** All the notes of the owner as one text for the chat. With several versions, each line says which file it is about. */
+export function notesText(notes, several) {
+  const lines = notes.map(({ name, place, text, heard }, i) => `${i + 1}. ${several ? `${name} · ` : ""}${place}: ${text}${heard ? ` [oía ${heard}]` : ""}`);
+  return [several ? "Apuntes" : `Apuntes de ${notes[0]?.name}`, ...lines].join("\n");
+}
+
 /**
  * The bars where a component does not play the rhythm it plays most in that section. When two rhythms
  * appear as often, the first one is the usual. Bars where it is silent do not count. Bars from 0.

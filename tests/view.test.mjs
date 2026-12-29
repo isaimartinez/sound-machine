@@ -11,7 +11,7 @@ import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { dataOf, misplaced, pack, songData, versionOf, viewScore } from "../src/view.mjs";
-import { clock, describe, oddBars, placeOf, positionAt, stretchOf, stretchText, switches, withEdge } from "../src/view/timeline.js";
+import { clock, describe, heardText, notesText, oddBars, placeOf, positionAt, stretchOf, stretchText, switches, withEdge } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 let folder;
@@ -156,6 +156,22 @@ test("a stretch is said in bars, with the last one inside, and with its seconds"
   assert.equal(stretchText({ from: 11.25, to: 11.5 }, song), "del compás 12, tiempo 2 al compás 12, tiempo 3 · 0:22.50 a 0:23.00");
   assert.equal(stretchText({ from: 0, to: 2 }, { ...song, first: 0.5 }), "compases 1 a 2 · 0:00.50 a 0:04.50");
   assert.equal(stretchText({ from: 0, to: 2 }, { ...song, loose: true }), "0:00.00 a 0:04.00");
+});
+
+test("a note says what was sounding in the fewest words", () => {
+  const tracks = [["drums", "Kick", "kick"], ["drums", "Hi-hats", "ticks"], ["bass", "Bajo", "bass"], ["bass", "Bajo", "sub"], ["melody", "Arpa", "arpa"]].map(([group, label, name]) => ({ group, label, name }));
+  const heard = (...on) => heardText(tracks, on.map(Boolean), { drums: "Batería", bass: "Bajo", melody: "Melodía" });
+  assert.equal(heard(1, 1, 1, 1, 1), "");
+  assert.equal(heard(0, 0, 0, 0, 0), "nada");
+  assert.equal(heard(1, 1, 0, 0, 0), "solo Batería");
+  assert.equal(heard(1, 0, 1, 1, 1), "sin Hi-hats (ticks)");
+  assert.equal(heard(0, 0, 0, 1, 0), "solo Bajo (sub)");
+});
+
+test("the notes go to the chat as one text, with the file of each when there are several versions", () => {
+  const notes = [{ name: "a", place: "compases 34 a 36", text: "le falta cuerpo", heard: "solo Bajo" }, { name: "b", place: "compás 2, tiempo 1", text: "ya quedó", heard: "" }];
+  assert.equal(notesText(notes.slice(0, 1), false), "Apuntes de a\n1. compases 34 a 36: le falta cuerpo [oía solo Bajo]");
+  assert.equal(notesText(notes, true), "Apuntes\n1. a · compases 34 a 36: le falta cuerpo [oía solo Bajo]\n2. b · compás 2, tiempo 1: ya quedó");
 });
 
 test("the playhead follows the passes that were sent, repeats included", () => {

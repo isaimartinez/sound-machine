@@ -31,11 +31,27 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Copy a hit | the hit | |
 | Open another version | its name, or its drawing | V, the next one |
 | Copy the moment that sounds | Copiar momento | C |
+| Write down what you hear, there | Apuntar, and Enter; all the notes are in Apuntes | A |
 
 A drag marks every bar that it touches; at 4 bars on the screen it goes by beats, and at 1 or 2 by sixteenths. The edges of the stretch can be dragged. A click outside stops the repeat, and Tramo brings it back.
 While it repeats, the arrows go around inside. Another version repeats the same bars. A finger scrolls and does not mark. All the keys are in the button Teclas.
 
 What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 19, tiempo 2.75`, and for a stretch `festival-zither-long · compases 26 a 34 · 0:46.88 a 1:03.75`, with bar 34 inside. Beat 2.75 is three quarters of the way from 2 to 3.
+
+## Notes
+
+Copiar momento copies one place at a time, and the owner often has five things to say. A note goes to the hit that was just chosen, or else to the stretch that repeats, or else to the moment that sounds; its place is shown before writing.
+The song keeps playing meanwhile. Each note has its number over the bars, and in Apuntes a click goes back there, with its version and its stretch.
+
+Saving one copies all of them, so that the last thing to do is always to paste. What was sounding goes too, if it was not everything:
+
+```
+Apuntes de festival-zither-long
+1. compases 3 a 5 · 0:03.75 a 0:09.38: le falta cuerpo grave
+2. Kick (thud) · 0:00.94 · compás 1, tiempo 3: este kick entra tarde [oía solo Bajo (drive)]
+```
+
+They are kept by the browser, by the names of the scores, so a page that is made again still has them. In the file pane of the Claude app they last until the tab is closed, also through a reload, and the page says so. Tried in both on 2026-12-29.
 
 ## Several versions
 

@@ -6,7 +6,7 @@
 <link rel="icon" href="data:,">
 <title>{{title}}</title>
 <style>
-:root{color-scheme:dark;--bg:#121417;--panel:#1b1f23;--line:#2c3238;--strong:#5d6871;--text:#eceeef;--dim:#a3acb4;--drums:#e9b84f;--bass:#f07f6e;--melody:#69c2d6;--voice:#8fce8a;--other:#69c2d6;--odd:#b592ff}
+:root{color-scheme:dark;--bg:#121417;--panel:#1b1f23;--line:#2c3238;--strong:#5d6871;--text:#eceeef;--dim:#a3acb4;--drums:#e9b84f;--bass:#f07f6e;--melody:#69c2d6;--voice:#8fce8a;--other:#69c2d6;--odd:#b592ff;--note:#ff9fc4}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.35 system-ui,sans-serif;padding:0 16px 52px}
@@ -62,7 +62,17 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 #said{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 footer{align-items:center}
 footer button{padding:2px 9px;flex:none}
-#keys{position:fixed;inset:auto 16px 50px auto;margin:0;background:var(--panel);color:var(--text);border:1px solid var(--strong);border-radius:8px;padding:12px 16px}
+.panel{position:fixed;inset:auto 16px 50px auto;margin:0;background:var(--panel);color:var(--text);border:1px solid var(--strong);border-radius:8px;padding:12px 16px}
+#writing{flex:1;display:flex;gap:8px;align-items:center;margin:0;min-width:0}
+#noteAt{color:var(--note);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+#noteText{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--strong);border-radius:6px;padding:2px 8px}
+#notes{width:min(560px,calc(100vw - 32px));max-height:60vh;overflow:auto}
+#notes ol{list-style:none;margin:0 0 10px;padding:0}
+#notes li{display:flex;gap:6px;align-items:start;border-bottom:1px solid var(--line)}
+#notes .go{flex:1;text-align:left;background:none;border:0;padding:7px 0;white-space:normal;overflow-wrap:anywhere}
+#notes .go small{display:block;color:var(--note)}
+#notes .drop{background:none;border:0;color:var(--dim)}
+#kept{color:var(--dim);margin:8px 0 0}
 #keys dl{display:grid;grid-template-columns:auto auto;gap:5px 14px;margin:0}
 #keys dt{font-weight:600}
 #keys dd{margin:0;color:var(--dim)}
@@ -80,7 +90,7 @@ footer button{padding:2px 9px;flex:none}
 <button id="play" disabled>Play</button><div id="time"></div>
 <button id="all" disabled>Oír todo</button>
 <span class="of">Repetir</span><button id="loopBar" aria-pressed="false" aria-label="Repetir compás">Compás</button><button id="loopSection" aria-pressed="false" aria-label="Repetir sección">Sección</button><button id="loopStretch" aria-pressed="false" aria-label="Repetir tramo" title="Arrastra sobre los compases para marcar el tramo">Tramo</button>
-<button id="here">Copiar momento</button>
+<button id="here">Copiar momento</button><button id="write" title="Escribe qué oyes en este momento, en el tramo que se repite o en el golpe que elegiste">Apuntar</button>
 <select id="zoom" aria-label="Compases a la vista"><option value="1">1 compás</option><option value="2">2 compases</option><option value="4">4 compases</option><option value="8" selected>8 compases</option><option value="16">16 compases</option><option value="0">Todo</option></select>
 </div>
 <canvas id="map" role="img" aria-label="Toda la canción. Un clic salta a ese punto."></canvas>
@@ -88,10 +98,13 @@ footer button{padding:2px 9px;flex:none}
 </header>
 <main id="grid"><div id="names"><div class="top"></div></div><div id="stage"><canvas id="view" role="img" aria-label="Los golpes y notas de cada componente"></canvas><canvas id="over" aria-hidden="true"></canvas></div></main>
 <p class="help" id="change" hidden>Un clic en otra versión cambia en ese mismo instante, y lo que apagaste o dejaste en solo sigue igual. Todas suenan igual de fuerte. Tecla V: la siguiente.</p>
-<p class="help">Un clic en un golpe lo copia. Un clic en un espacio vacío salta ahí. Arrastra sobre los compases, o sobre el dibujo de toda la canción, para marcar un tramo: se repite y se copia; sus orillas se pueden mover. <span id="odd"><span class="odd">Compás marcado en morado</span>: en ese compás la batería no repite el ritmo que más usa en esa sección.</span></p>
+<p class="help">Un clic en un golpe lo copia. Un clic en un espacio vacío salta ahí. Arrastra sobre los compases, o sobre el dibujo de toda la canción, para marcar un tramo: se repite y se copia; sus orillas se pueden mover. Apuntar guarda lo que escribas en ese lugar, y copia todos tus apuntes juntos para pegarlos en el chat. <span id="odd"><span class="odd">Compás marcado en morado</span>: en ese compás la batería no repite el ritmo que más usa en esa sección.</span></p>
 <p class="help" id="more" style="white-space:pre-line"></p>
-<footer><div id="said" role="status">Haz clic en el golpe que suene raro y pégalo en el chat.</div><button popovertarget="keys">Teclas</button></footer>
-<div id="keys" popover><dl><dt>Espacio</dt><dd>play y pausa</dd><dt>← →</dt><dd>un compás</dd><dt>↑ ↓</dt><dd>elegir renglón</dd><dt>S</dt><dd>oír solo ese renglón</dd><dt>M</dt><dd>callar ese renglón</dd><dt>1 2 3</dt><dd id="groupKeys">batería, bajo, melodía</dd><dt>0</dt><dd>oír todo</dd><dt>R</dt><dd>repetir el compás</dd><dt>T</dt><dd>repetir el tramo marcado</dd><dt>C</dt><dd>copiar el momento</dd></dl></div>
+<footer><div id="said" role="status">Haz clic en el golpe que suene raro y pégalo en el chat.</div>
+<form id="writing" hidden><label id="noteAt" for="noteText"></label><input id="noteText" autocomplete="off" placeholder="¿Qué oyes? Enter guarda, Esc cancela"><button>Guardar</button></form>
+<button id="notesButton" popovertarget="notes" disabled>Apuntes</button><button popovertarget="keys">Teclas</button></footer>
+<div id="notes" class="panel" popover><ol></ol><button id="copyNotes">Copiar todos</button><p id="kept"></p></div>
+<div id="keys" class="panel" popover><dl><dt>Espacio</dt><dd>play y pausa</dd><dt>← →</dt><dd>un compás</dd><dt>↑ ↓</dt><dd>elegir renglón</dd><dt>S</dt><dd>oír solo ese renglón</dd><dt>M</dt><dd>callar ese renglón</dd><dt>1 2 3</dt><dd id="groupKeys">batería, bajo, melodía</dd><dt>0</dt><dd>oír todo</dd><dt>R</dt><dd>repetir el compás</dd><dt>T</dt><dd>repetir el tramo marcado</dd><dt>C</dt><dd>copiar el momento</dd><dt>A</dt><dd>apuntar lo que oyes</dd></dl></div>
 <script id="data" type="application/json">{{data}}</script>
 {{audio}}
 <script>
