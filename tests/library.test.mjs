@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
-import { access } from "node:fs/promises";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { scoreHits } from "../src/beats.mjs";
 import { lacks } from "../src/catalogue.mjs";
 import { compileSource, recordings, render, soundList } from "../src/engines/walzer.mjs";
 import { build, inside, library, problem } from "../src/library.mjs";
 import { checkFinal, loadAssets } from "../src/licenses.mjs";
-import approved from "../library/approved.json" with { type: "json" };
 
 const score = (tracks, bars = 4) => compileSource(`import { note, song, sound } from "walzerjs";\nexport default song({ bpm: 120, bars: ${bars}, loop: false }, { ${tracks} });`);
 const take = (name, i) => ({ url: `library:${name}/${i}`, format: "library" });
@@ -82,7 +79,4 @@ test("the catalogue says what a sound lacks as a fact", () => {
     ["nothing over 12 kHz", "mono", "the file ends while it sounds", "quiet file: peak -20 dB", "one recording"]);
   assert.deepEqual(lacks({ ...fine, top: 300 }, { group: "kick", takes: 4, rate: 48000 }), []);
   assert.deepEqual(lacks(null, { group: "hat" }), ["silent"]);
-});
-test("the approved scores are there", async () => {
-  for (const name of approved.scores) await access(fileURLToPath(new URL(`../scores/${name}`, import.meta.url)));
 });

@@ -10,6 +10,7 @@ import { join, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { Worker } from "node:worker_threads";
+import { withInstruments } from "../instruments.mjs";
 import { build, inside, isOurs, sampleMap, settle } from "../library.mjs";
 import { AUDIO_URL, compileProgram, compileWithPacks, evaluate } from "walzerjs";
 
@@ -58,7 +59,8 @@ export async function compile(file) {
 
 /** Compiles the text of a score written by this repo. */
 export async function compileSource(text) {
-  const program = evaluate(text);
+  const whole = withInstruments(text), program = evaluate(whole, { maxLength: 1e5 + whole.length - text.length });
+  program.source = text;
   // Our own sounds only add names that Walzer does not have, so no score changes by their being there.
   if (OURS.test(text)) program.samples.push({ kind: "map", base: "", sounds: await sampleMap(), overwrite: false });
   const compiled = await settle(replaceRecordings(await compileWithPacks(() => compileProgram(program))));

@@ -33,7 +33,42 @@ sound("hat_air:2*8")      // always take 2
 
 The takes follow a fixed draw, so the same score gives the same audio. `.duck()` and `beats.json` know these kicks, snares and claps.
 
-`scores/practice/kit-1.js` is an approved song with only its drums changed for these. The owner has not judged them yet.
+`scores/practice/kit-1.js` is an approved song with only its drums changed for these. The owner prefers it to the kit it had (2026-12-28).
+
+## Our instruments
+
+What has a pitch is a function that takes the notes and gives them a sound. They are in [library/instruments.js](../library/instruments.js), and a score imports the ones that it needs:
+
+```js
+import { degree, song } from "walzerjs";
+import { bass_ladder, chord_wide } from "../../library/instruments.js";
+
+const line = bass_ladder(notes).lpf("<600 900>").gain(0.6).duck(0.9, 0.2);
+```
+
+What the score writes after it wins. An instrument holds only the sound: no notes, no ducking, no room, no bars.
+
+| Group | From approved scores | New, wider and brighter |
+| --- | --- | --- |
+| Basses | `bass_sub` `bass_tied` `bass_ladder` `bass_lean` `bass_roller` `bass_reese` `bass_talk` `bass_gallop` `bass_drive` `bass_answer` `bass_fall` `bass_tuba` `bass_engine` | `bass_wide` |
+| Leads | `lead_festival` `lead_square` `lead_bend` `lead_above` `lead_glide` `lead_soft` `lead_halo` `lead_hum` `lead_cells` | `lead_wide` `lead_slide` `lead_turns` `lead_drops` |
+| Chords | `chord_wall` `chord_haze` `chord_pad` `chord_breath` `chord_cuts` `chord_jabs` `chord_bed` `chord_wave` `chord_stabs` `chord_calm` `chord_glow` `chord_strings` | `chord_wide` `chord_air` `chord_rush` |
+
+- **The ones from approved scores are the same sound.** A test writes each score again with the instrument in place of its track, and the compiled score has to be equal, event by event.
+- `lead_slide(p).penv("[0 3 -5 2]")`: each note slides from the one before it. The numbers are how many semitones the line moves to get there.
+- `lead_turns(p, "1 1 0 0", "0 0 1 1")`: two instruments take turns in one line. The strings say who plays in each part of the bar.
+- `lead_drops(p)`: one tone that falls four semitones in every note.
+
+### Adding an instrument
+
+For a sound that was made for one song and is worth keeping:
+
+1. In `library/instruments.js`, write a function that starts with its group: `export function lead_name(p) { return p.sound(…)…; }`. It can call nothing else of the file: each one is copied alone into the score.
+2. Add its line in `about`: `group`, a `note` in Spanish for the page and, if it came from an approved score, `from` and `track`.
+3. If it has `from`, add its pair in `tests/instruments.test.mjs`.
+4. Run `npx sm library`.
+
+It has to be ours: written in code, or a recording whose licence is in `assets.json`. Nothing that was separated from a song of others.
 
 ## Adding a sound made of layers
 
@@ -79,9 +114,9 @@ Left out for their licence: `drum-machines` (none published), `dirt-samples` (mi
 
 | Field | Meaning |
 | --- | --- |
-| `call` | What a score writes |
+| `call` | What a score writes: `sound("cp:1")`, or the function of an instrument of ours |
 | `takes` | How many recordings of the same hit there are |
-| `uses` | In how many scores it plays |
+| `uses` | In how many scores it plays. For an instrument, the one that it came from and those that import it |
 | `licence`, `author`, `registered` | `registered: false` means that it is not in `assets.json` yet, and an export refuses it until it is |
 | `bright` | Centre of its frequencies, in Hz |
 | `air` | What it has from 4 to 14 kHz against the whole, in dB |
@@ -92,9 +127,9 @@ Left out for their licence: `drum-machines` (none published), `dirt-samples` (mi
 | `loud`, `peak` | Loudest 0.1 s in LUFS, and highest point in dB |
 | `cut` | The file ends while it still sounds |
 | `lacks` | What the measures say that is missing |
-| `score`, `track` | Where a synth of an approved score comes from |
+| `score`, `track` | The approved score that an instrument comes from |
 
-What has a pitch is measured on one of the three notes of the page.
+What has a pitch is measured on one of the three notes of the page, or on one of three chords for our instruments of chords.
 
 ## Before and after a change
 

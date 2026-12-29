@@ -2,24 +2,26 @@
 // listen to them, out/library/index.html, for the owner. `sm library` makes both again. See docs/library.md.
 import { spawn } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { format, readPcm } from "./audio.mjs";
 import { declaration } from "./beats.mjs";
 import { open } from "./engines/index.mjs";
-import { compile, compileSource, recordings, renderApart, renderPart, soundList } from "./engines/walzer.mjs";
+import { compile, compileSource, recordings, renderApart, soundList } from "./engines/walzer.mjs";
 import { ROOT } from "./export.mjs";
+import { instruments } from "./instruments.mjs";
 import { build, library } from "./library.mjs";
 import { loadAssets } from "./licenses.mjs";
-import { envelope, lowTone, measure, noteName, sounding } from "./measure.mjs";
-import { stemGroups } from "./stems.mjs";
+import { lowTone, measure, noteName, sounding } from "./measure.mjs";
 import { RATE } from "./synth.mjs";
 
 export const DATA = join(ROOT, "library/catalogue.json");
 export const PAGE = join(ROOT, "out/library/index.html");
 /** The groups of the page, in order. */
 export const GROUPS = { kick: "Bombos", snare: "Cajas y rims", clap: "Palmas", hat: "Hi-hats", cymbal: "Platillos", perc: "Percusión", bass: "Bajos", lead: "Melodías", chord: "Acordes y pads", acoustic: "Instrumentos acústicos", fx: "Efectos" };
-const OURS = "our library"; // on the page its sounds go first in their group
+export const OURS = "our library", INSTRUMENT = "our instruments"; // on the page they go first in their group
 const PHRASE = { bpm: 100, bars: 1.5 }; // three notes, one after another, for what has a pitch
+
+const mine = ({ from }) => Number(from === OURS || from === INSTRUMENT);
 
 /** Plain facts about what a sound lacks, never a verdict. */
 export function lacks(m, { group, takes, rate }) {
@@ -39,7 +41,7 @@ const slice = ({ left, right }, from, to) => ({ left: left.slice(from, to), righ
 /** What a score writes to get a sound of a list: `sound("cp:1")`. */
 const single = (name, count, i) => (count > 1 ? `${name}:${i}` : name);
 
-async function hits(entry, assets) {
+export async function hits(entry, assets) {
   const list = [];
   for (let i = 0; i < (entry.count ?? 1); i++) {
     const { sources } = await compileSource(`import { song, sound } from "walzerjs";\nexport default song({ bpm: 120, bars: 1, loop: false }, { a: sound("${entry.name}:${i}") });`);
@@ -58,9 +60,9 @@ const alike = (file) => file.replace(/_?rr\d+/i, "");
 const rateOf = async (path) => (await format(path)).sampleRate;
 
 /** Each take of a sound of ours, src/library.mjs. On the page a sound is one row, with its first take. */
-async function ours(assets) {
+export async function ours(assets, only = Object.keys(GROUPS)) {
   const list = [];
-  for (const [name, { group, note, takes }] of Object.entries(await library())) for (let i = 1; i <= takes.length; i++) {
+  for (const [name, { group, note, takes }] of Object.entries(await library())) if (only.includes(group)) for (let i = 1; i <= takes.length; i++) {
     const source = { url: `library:${name}/${i}`, format: "library" }, files = await recordings({ [name]: source });
     const audio = await build(source, Object.fromEntries(files.map((file) => [file.name, file.path])));
     list.push({ call: `${name}:${i}`, name, group, from: OURS, note, takes: takes.length, ids: [`library/${group}/${name}/${i}`], audio, repeat: i > 1, ...paper(files, assets) });
@@ -74,38 +76,35 @@ function paper(files, assets) {
   return { licence: [...new Set(files.map(({ licence }) => licence))].join(" + ") || "made by code", author: [...new Set(known.map((asset) => asset?.author).filter(Boolean))].join(", ") || null, registered: known.every(Boolean) };
 }
 
-/** Three notes of something that has a pitch, played by the engine as a score would hear it. */
+/** A score of one track that plays something with a pitch. `notation` is as in a score: "[c3 e3]", or "[[c3,e3,g3] [d3,f3,a3]]". */
+export const player = ({ name, from }, notation, { bars = 1, bpm = 120, tail = 1.2, slow = bars } = {}) => {
+  const ours = from === INSTRUMENT, part = `note("${notation}")${ours ? "" : `.sound("${name}").gate(0.95)`}.slow(${slow})`;
+  return compileSource(`${ours ? `import { ${name} } from "library/instruments.js"; ` : ""}import { note, song } from "walzerjs";\nexport default song({ bpm: ${bpm}, bars: ${bars}, loop: false, tail: ${tail} }, { a: ${ours ? `${name}(${part})` : part} });`);
+};
+
+/** Three notes of something that has a pitch, or three chords, played by the engine as a score would hear it. */
 async function phrase(entry, assets) {
   const { bpm, bars } = PHRASE, notes = entry.notes ?? [48, 55, 60];
-  const compiled = await compileSource(`import { note, song } from "walzerjs";\nexport default song({ bpm: ${bpm}, bars: ${bars}, loop: false, tail: 1.2 }, { a: note("[${notes.join(" ")}]").sound("${entry.name}").gate(0.95).slow(${bars}) });`);
+  const compiled = await player(entry, `[${(entry.chords ?? notes).join(" ")}]`, PHRASE);
   const files = await recordings(compiled.sources), audio = await renderApart(compiled).catch((error) => {
     if (!/Walzer engine/.test(error.message)) throw error;
     return { problem: error.message.split("\n")[0] };
   });
   if (audio.problem) return { ...entry, call: entry.name, ids: Object.keys(compiled.sources), audio: null, problem: audio.problem, ...paper(files, assets) };
-  const one = Math.round(((240 / bpm) * bars / 3) * RATE);
-  return { ...entry, call: entry.name, ids: entry.ids ?? Object.keys(compiled.sources), audio, heard: slice(audio, one, 2 * one), range: `${noteName(440 * 2 ** ((notes[0] - 69) / 12))} ${noteName(440 * 2 ** ((notes.at(-1) - 69) / 12))}`, ...paper(files, assets) };
+  const one = Math.round(((240 / bpm) * bars / 3) * RATE), said = (midi) => noteName(440 * 2 ** ((midi - 69) / 12));
+  return { ...entry, call: entry.name, ids: entry.ids ?? Object.keys(compiled.sources), audio, heard: slice(audio, one, 2 * one), ...(!entry.chords && { range: `${said(notes[0])} ${said(notes.at(-1))}` }), ...paper(files, assets) };
 }
 
-/** The synths of the approved scores: four seconds of each track that has no recordings, where it is loudest. */
-async function synths(names) {
-  const kinds = { bass: "bass", melody: "lead" }, list = [];
-  for (const name of names) {
-    const compiled = await compile(resolve(ROOT, "scores", name)), { score, program } = compiled;
-    const groups = stemGroups(program.source, score.tracks.map((track) => track.name));
-    for (const [stem, tracks] of Object.entries(groups)) for (const track of tracks) {
-      const index = score.tracks.findIndex((t) => t.name === track), events = score.events.filter((e) => e.track === index && e.p?.gain !== 0);
-      if (!kinds[stem] || !events.length || events.some((e) => e.src.sample)) continue;
-      const together = Math.max(...events.map((e) => new Set(events.filter((o) => Math.abs(o.t - e.t) < 0.001).map((o) => Math.round(o.note))).size));
-      const audio = await renderPart(compiled, [track]), level = envelope(audio, RATE / 10), four = 40;
-      const starts = [...new Set(events.map((e) => Math.floor(e.t * 10)))].map((at) => [at, level.subarray(at, at + four).reduce((a, b) => a + b, 0)]);
-      const [at] = starts.reduce((best, now) => (now[1] > best[1] * 1.02 ? now : best));
-      const cut = slice(audio, at * (RATE / 10), (at + four) * (RATE / 10));
-      list.push({ name: `${basename(name, ".js")} · ${track}`, call: `${basename(name, ".js")} · ${track}`, group: stem === "bass" ? "bass" : together >= 3 ? "chord" : "lead", from: "synth of an approved score", takes: null, ids: [], audio: cut, uses: 1, licence: "made by code", author: null, registered: true, part: { score: `scores/${name}`, track } });
-    }
-  }
-  return list;
+const TRY = { bass: { notes: [28, 33, 31] }, lead: { notes: [60, 67, 64] }, chord: { chords: ["[c3,g3,c4,d#4]", "[g#2,d#3,c4,g4]", "[a#2,f3,d4,f4]"] } };
+/** Our instruments, library/instruments.js, as entries like those of soundList(). `uses`: the scores that import it and the one it came from. */
+export async function instrumentList() {
+  const texts = await Promise.all((await scoreNames()).map((name) => readFile(join(ROOT, "scores", name), "utf8")));
+  return Object.entries(instruments()).map(([name, { group, note, from: score, track }]) => ({
+    name, group, note, from: INSTRUMENT, takes: null, ids: [], ...TRY[group], ...(score && { part: { score: `scores/${score}`, track } }),
+    uses: texts.filter((text) => new RegExp(`\\b${name}\\(`).test(text)).length + (score ? 1 : 0),
+  }));
 }
+const scoreNames = async () => (await readdir(join(ROOT, "scores"), { recursive: true })).filter((name) => name.endsWith(".js")).sort();
 
 async function effects() {
   const list = [], root = join(ROOT, "scores/sfx");
@@ -118,7 +117,7 @@ async function effects() {
 
 /** How many scores play each recording, and which: id to a set of scores. */
 async function usage() {
-  const used = new Map(), names = (await readdir(join(ROOT, "scores"), { recursive: true })).filter((name) => name.endsWith(".js")).sort();
+  const used = new Map(), names = await scoreNames();
   let scores = 0;
   for (const name of names) {
     const file = join(ROOT, "scores", name);
@@ -133,7 +132,7 @@ async function usage() {
 /** Every sound with its audio and its measures. `only` keeps some groups, for the tests. */
 export async function readSounds({ only = Object.keys(GROUPS), say = () => {} } = {}) {
   const assets = await loadAssets(), { used, scores } = await usage(), sounds = [];
-  const wanted = (await soundList()).filter(({ group }) => only.includes(group));
+  const wanted = [...await instrumentList(), ...await soundList()].filter(({ group }) => only.includes(group));
   const queue = wanted.map((entry, i) => [entry, i]), found = [];
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (queue.length) {
@@ -144,7 +143,6 @@ export async function readSounds({ only = Object.keys(GROUPS), say = () => {} } 
   }));
   sounds.push(...found.flat());
   sounds.push(...(await ours(assets)).filter(({ group }) => only.includes(group)));
-  if (["bass", "lead", "chord"].some((group) => only.includes(group))) sounds.push(...(await synths(JSON.parse(await readFile(join(ROOT, "library/approved.json"), "utf8")).scores)).filter(({ group }) => only.includes(group)));
   if (only.includes("fx")) sounds.push(...await effects());
   for (const sound of sounds) {
     sound.uses ??= sound.ids.length ? new Set(sound.ids.flatMap((id) => [...used.get(id) ?? []])).size : null;
@@ -155,7 +153,7 @@ export async function readSounds({ only = Object.keys(GROUPS), say = () => {} } 
     sound.lacks = lacks(sound.measures, sound);
   }
   const order = Object.keys(GROUPS);
-  return { scores, sounds: sounds.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || (b.from === OURS) - (a.from === OURS)) };
+  return { scores, sounds: sounds.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || mine(b) - mine(a)) };
 }
 
 /** The line of a sound in library/catalogue.json. */

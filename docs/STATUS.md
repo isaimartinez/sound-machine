@@ -19,8 +19,8 @@
 | Part | State |
 | --- | --- |
 | Catalogue | Every sound that a score may use, with its measures, in `library/catalogue.json` and on a private page. The owner has not marked any yet. |
-| Drums | 17 sounds of ours made of layers, from 116 new CC0 recordings. Nobody has judged them. |
-| New kit against the present one | `scores/practice/kit-1.js`: an approved song with only its drums changed. It waits for the owner's ear. |
+| Drums | 17 sounds of ours made of layers, from 116 new CC0 recordings. Heard as a kit in one song, and not one by one. |
+| New kit against the present one | `scores/practice/kit-1.js`: an approved song with only its drums changed. Asked which one sounds better, the owner chose "El nuevo" (2026-12-28). |
 | Instruments of ours | Not started. The approved scores to take them from are in `library/approved.json`. It needs a simple way to add an instrument made for one song, and not only a recording. |
 | Search by likeness | Not started. When nothing is close it has to say so, with what is missing, and not give the least bad one as if it were good. |
 

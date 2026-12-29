@@ -46,7 +46,7 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 <body>
 <header>
 <div class="bar"><h1>Nuestros sonidos</h1><label><input type="checkbox" id="even" checked> Todos igual de fuerte</label>
-<select id="show" aria-label="Cuáles se ven"><option value="all">Ver todos</option><option value="ours">Solo los nuevos, hechos aquí</option><option value="used">Los que ya usamos</option><option value="unused">Los que nunca usamos</option><option value="lacks">Los que tienen un pero medido</option><option value="unmarked">Los que faltan de marcar</option><option value="yes">Los que me gustan</option></select>
+<select id="show" aria-label="Cuáles se ven"><option value="all">Ver todos</option><option value="ours">Solo los nuestros</option><option value="used">Los que ya usamos</option><option value="unused">Los que nunca usamos</option><option value="lacks">Los que tienen un pero medido</option><option value="unmarked">Los que faltan de marcar</option><option value="yes">Los que me gustan</option></select>
 <input id="find" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre"></div>
 <div class="bar" id="groups" role="group" aria-label="Grupos"></div>
 </header>
@@ -58,7 +58,7 @@ footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px soli
 const $ = (id) => document.getElementById(id), data = JSON.parse($("data").textContent), sounds = data.sounds;
 const WORDS = { yes: "Me gusta", maybe: "Más o menos", no: "No" };
 const LACKS = [[/^file at (\S+) kHz: nothing over (\S+)$/, "archivo de $1 kHz: nada arriba de $2 kHz"], [/^nothing over 12 kHz$/, "nada arriba de 12 kHz"], [/^mono$/, "sin ancho (mono)"], [/^the file ends while it sounds$/, "el archivo se corta mientras suena"], [/^quiet file: peak (\S+) dB$/, "archivo bajito: pico de $1 dB"], [/^one recording$/, "una sola grabación"], [/^silent$/, "en silencio"], [/^the engine cannot play it.*$/, "el motor no lo puede tocar"]];
-const FROM = [[/^our library$/, "nuevo, hecho aquí"], [/^synth of an approved score$/, "sinte de una canción aprobada"], [/^synth of Walzer$/, "sinte de Walzer"], [/^our effects, general$/, "nuestros efectos, general"], [/^our effects, guardian$/, "nuestros efectos, guardián"]];
+const FROM = [[/^our library$/, "nuevo, hecho aquí"], [/^our instruments$/, "nuestro"], [/^synth of Walzer$/, "sinte de Walzer"], [/^our effects, general$/, "nuestros efectos, general"], [/^our effects, guardian$/, "nuestros efectos, guardián"]];
 const origin = (text) => FROM.reduce((out, [from, to]) => out.replace(from, to), text);
 const lack = (text) => LACKS.reduce((out, [from, to]) => out.replace(from, to), text);
 const KEY = "sound-machine-library";
@@ -98,13 +98,13 @@ function groups() {
 function draw() {
   const text = $("find").value.trim().toLowerCase(), show = $("show").value;
   list = sounds.filter((s) => (text ? `${s.call} ${s.from} ${s.note ?? ""}`.toLowerCase().includes(text) : s.group === group))
-    .filter((s) => ({ all: true, ours: s.from === "our library", used: s.uses > 0, unused: s.uses === 0, lacks: s.lacks.length > 0, unmarked: !marks[s.call], yes: marks[s.call] === "yes" })[show]);
+    .filter((s) => ({ all: true, ours: /^our (library|instruments)$/.test(s.from), used: s.uses > 0, unused: s.uses === 0, lacks: s.lacks.length > 0, unmarked: !marks[s.call], yes: marks[s.call] === "yes" })[show]);
   if (sort) list = list.toSorted((a, b) => ((a[sort.key] ?? -Infinity) - (b[sort.key] ?? -Infinity)) * (sort.down ? -1 : 1));
   groups(); heads();
   $("rows").replaceChildren(...list.map((sound) => {
     const row = make("tr", { onclick: () => play(sound) },
       make("td", {}, make("button", { ariaLabel: `Oír ${sound.call}` }, "▶")),
-      make("td", {}, sound.call, make("small", {}, [sound.note, origin(sound.from), sound.takes > 1 ? `${sound.takes} grabaciones` : ""].filter(Boolean).join(" · ")), ...(sound.lacks.length ? [make("small", { className: "lacks" }, sound.lacks.map(lack).join(" · "))] : [])),
+      make("td", {}, sound.call, make("small", {}, [sound.note, origin(sound.from), sound.score ? `de ${sound.score.replace(/^.*\/|\.js$/g, "")}` : "", sound.takes > 1 ? `${sound.takes} grabaciones` : ""].filter(Boolean).join(" · ")), ...(sound.lacks.length ? [make("small", { className: "lacks" }, sound.lacks.map(lack).join(" · "))] : [])),
       ...COLUMNS.map(([key, , shown]) => make("td", { className: ["air", "loud", "pitch"].includes(key) ? "wide" : "" }, String(shown(sound)))),
       make("td", {}, make("span", { className: "marks" }, ...Object.entries(WORDS).map(([mark, word]) => {
         const button = make("button", { onclick: (event) => { event.stopPropagation(); chosen = sound; give(mark); } }, word);

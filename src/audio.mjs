@@ -16,8 +16,8 @@ export async function readPcm(file) {
   return { left: side(0), right: side(1), sampleRate: 48000 };
 }
 
-export async function writeMp3(wav, mp3) {
-  await run("ffmpeg", ["-v", "error", "-y", "-i", wav, "-map_metadata", "-1", "-codec:a", "libmp3lame", "-b:a", "320k", mp3]);
+export async function writeMp3(wav, mp3, rate = "320k") {
+  await run("ffmpeg", ["-v", "error", "-y", "-i", wav, "-map_metadata", "-1", "-codec:a", "libmp3lame", "-b:a", rate, mp3]);
 }
 
 /** Codec, sample rate and channels, as ffprobe names them. */
