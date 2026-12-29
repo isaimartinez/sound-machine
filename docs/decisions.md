@@ -232,3 +232,14 @@ The owner, on two of the songs made again: "no le llegaste al sonido original. c
 - **The search measures and does not learn.** Bands of frequency by moments, compared in dB. No model, so the same piece gives the same answer.
 - **It has three answers: close, in doubt and nothing close.** The third one says what is missing. The least bad sound given as if it were good is how a remake ends far from its song.
 - **The vowels are pieces of our invented singers.** They are only on this machine, outside git and outside any worktree; `library/voices.json` has their note, their hash and where they came from.
+
+## 22. The page is for pointing, and not for editing (2026-12-29)
+
+The owner asked for the basic tools of Ableton and Blender that are worth it here. What was built, what waits and what was left out: [view-tools.md](view-tools.md).
+
+- **Chosen by the corrections that the owner had to type,** and not by what a studio program has: any stretch of bars, notes that go to the chat together, and a volume for each row.
+- **A volume in the page changes nothing in the score.** It is a way to say "3 dB more". Whoever edits the score decides how.
+- **No editing in the page.** Writing back to the score would need a server and two truths. It is not discarded for ever, but the owner decides it.
+- **A drag marks whole bars from far away,** because that is how the owner speaks, and beats or sixteenths from near.
+- **Saving a note copies all of them.** The pane of the Claude app forgets them when its tab closes, so the clipboard always has the last list.
+- **The page is in English,** because the owner asked for it on 2026-12-29. The text that it copies is too. The page of the library and the note beside the voice files of `sm apart` stay in Spanish: they were not part of it.

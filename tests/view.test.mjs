@@ -11,7 +11,7 @@ import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { dataOf, misplaced, pack, songData, versionOf, viewScore } from "../src/view.mjs";
-import { clock, describe, oddBars, placeOf, positionAt, switches } from "../src/view/timeline.js";
+import { clock, describe, heardText, notesText, oddBars, placeOf, positionAt, rounded, stretchOf, stretchText, switches, volumesText, withEdge } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 let folder;
@@ -135,8 +135,55 @@ test("the place of a hit, as it is copied", () => {
   assert.deepEqual(placeOf(29.9999999, 1.875), { bar: 17, beat: 1 });
   assert.equal(clock(59.999), "1:00.00");
   const song = { name: "x", bar: 1.875 };
-  assert.equal(describe(song, { name: "ticks", label: "Hi-hats", group: "drums" }, { t: 32.5 }), "x · Hi-hats (ticks) · 0:32.50 · compás 18, tiempo 2.33");
-  assert.equal(describe(song, { name: "wall", label: "wall", group: "melody" }, { t: 30, note: 61 }), "x · wall · 0:30.00 · compás 17, tiempo 1 · nota C#4");
+  assert.equal(describe(song, { name: "ticks", label: "Hi-hats", group: "drums" }, { t: 32.5 }), "x · Hi-hats (ticks) · 0:32.50 · bar 18, beat 2.33");
+  assert.equal(describe(song, { name: "wall", label: "wall", group: "melody" }, { t: 30, note: 61 }), "x · wall · 0:30.00 · bar 17, beat 1 · note C#4");
+});
+
+test("a drag marks every bar that it touches, in either direction, and its edges move by steps", () => {
+  assert.deepEqual(stretchOf(33.4, 35.2, 1), { from: 33, to: 36 });
+  assert.deepEqual(stretchOf(35.2, 33.4, 1), { from: 33, to: 36 });
+  assert.deepEqual(stretchOf(33, 36, 1), { from: 33, to: 36 }); // on the lines: no bar more
+  assert.deepEqual(stretchOf(33.4, 33.4, 1), { from: 33, to: 34 });
+  assert.deepEqual(stretchOf(-0.3, 1.5, 1), { from: -1, to: 2 }); // what sounds before bar 1
+  assert.deepEqual(withEdge({ from: 33, to: 36 }, "to", 37.6, 1), { from: 33, to: 38 });
+  assert.deepEqual(withEdge({ from: 33, to: 36 }, "from", 40, 1), { from: 35, to: 36 }); // it does not turn around
+});
+
+test("a stretch is said in bars, with the last one inside, and with its seconds", () => {
+  const song = { bar: 2, seconds: 71 };
+  assert.equal(stretchText({ from: 33, to: 36 }, song), "bars 34 to 36 · 1:06.00 to 1:11.00"); // the song ends before the bar does
+  assert.equal(stretchText({ from: 33, to: 34 }, song), "bar 34 · 1:06.00 to 1:08.00");
+  assert.equal(stretchText({ from: 11.25, to: 11.5 }, song), "from bar 12, beat 2 to bar 12, beat 3 · 0:22.50 to 0:23.00");
+  assert.equal(stretchText({ from: 0, to: 2 }, { ...song, first: 0.5 }), "bars 1 to 2 · 0:00.50 to 0:04.50");
+  assert.equal(stretchText({ from: 0, to: 2 }, { ...song, loose: true }), "0:00.00 to 0:04.00");
+});
+
+test("a note says what was sounding in the fewest words", () => {
+  const tracks = [["drums", "Kick", "kick"], ["drums", "Hi-hats", "ticks"], ["bass", "Bass", "bass"], ["bass", "Bass", "sub"], ["melody", "Harp", "arpa"]].map(([group, label, name]) => ({ group, label, name }));
+  const heard = (...on) => heardText(tracks, on.map(Boolean), { drums: "Drums", bass: "Bass", melody: "Melody" });
+  assert.equal(heard(1, 1, 1, 1, 1), "");
+  assert.equal(heard(0, 0, 0, 0, 0), "nothing");
+  assert.equal(heard(1, 1, 0, 0, 0), "only Drums");
+  assert.equal(heard(1, 0, 1, 1, 1), "without Hi-hats (ticks)");
+  assert.equal(heard(0, 0, 0, 1, 0), "only Bass (sub)");
+});
+
+test("the notes go to the chat as one text, with the file of each when there are several versions", () => {
+  const notes = [{ name: "a", place: "bars 34 to 36", text: "le falta cuerpo", heard: "only Bass" }, { name: "b", place: "bar 2, beat 1", text: "ya quedó", heard: "" }];
+  assert.equal(notesText(notes.slice(0, 1), false), "Comments on a\n1. bars 34 to 36: le falta cuerpo [heard: only Bass]");
+  assert.equal(notesText(notes, true), "Comments\n1. a · bars 34 to 36: le falta cuerpo [heard: only Bass]\n2. b · bar 2, beat 1: ya quedó");
+});
+
+test("only the volumes that were moved are said", () => {
+  const tracks = [{ label: "Kick", name: "kick" }, { label: "Bass", name: "drive" }, { label: "Harp", name: "arpa" }];
+  assert.equal(volumesText(tracks, [-2, 3, 0]), "Kick -2 dB, Bass (drive) +3 dB");
+  assert.equal(volumesText(tracks, [0, 0, 0]), "");
+});
+
+test("a volume that is turned up rounds the peaks and leaves the rest alone", () => {
+  for (const v of [0, 0.3, -0.9]) assert.equal(rounded(v), v);
+  assert.ok(rounded(1.5) <= 1 && rounded(-4) >= -1);
+  for (let v = 0; v < 1.2; v += 0.01) assert.ok(rounded(v + 0.01) > rounded(v), "it never goes back down");
 });
 
 test("the playhead follows the passes that were sent, repeats included", () => {

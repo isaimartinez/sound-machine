@@ -153,21 +153,21 @@ export function misplaced({ tracks }, { hits }) {
 }
 
 const LABELS = {
-  kick: "Kick", snare: "Snare", clap: "Clap", hats: "Hi-hats", open: "Hi-hat abierto", rims: "Rims", ride: "Ride", shaker: "Shaker", toms: "Toms",
-  crash: "Platillo", roll: "Redoble", fill: "Relleno", riser: "Subida", rise: "Subida", wind: "Viento", noise: "Ruido", air: "Aire", boom: "Golpe grave",
-  sub: "Sub", bass: "Bajo", lead: "Melodía principal", pad: "Acordes largos", wall: "Muro de acordes", arp: "Arpegio", hum: "Fondo", last: "Final",
+  kick: "Kick", snare: "Snare", clap: "Clap", hats: "Hi-hats", open: "Open hi-hat", rims: "Rims", ride: "Ride", shaker: "Shaker", toms: "Toms",
+  crash: "Crash", roll: "Roll", fill: "Fill", riser: "Riser", rise: "Riser", wind: "Wind", noise: "Noise", air: "Air", boom: "Boom",
+  sub: "Sub", bass: "Bass", lead: "Lead", pad: "Pad", wall: "Chord wall", arp: "Arpeggio", hum: "Hum", last: "Ending",
 };
 const SOUNDS = [
-  [/(^uzu\/bd|^sp-bd|^kick)/, "Kick"], [/(^uzu\/sd|^sp-sn|snare)/, "Snare"], [/(^uzu\/cp|clap)/, "Clap"], [/^uzu\/hh/, "Hi-hats"], [/^uzu\/oh/, "Hi-hat abierto"],
-  [/(^|\/)rim/, "Rims"], [/^uzu\/rd/, "Ride"], [/^uzu\/cr|crash/, "Platillo"], [/shaker/, "Shaker"], [/snap/, "Chasquido"], [/wood|claves/, "Madera"], [/tom|^uzu\/[lmh]t/, "Toms"],
-  [/^(white|pink|brown)/, "Ruido"], [/dantranh/, "Cítara"], [/harp/, "Arpa"], [/marimba/, "Marimba"], [/kalimba/, "Kalimba"], [/vibraphone/, "Vibráfono"],
-  [/tubular|^bells/, "Campanas"], [/piano|keys/, "Piano"], [/timpani/, "Timbal"], [/guitar/, "Guitarra"], [/^(super)?(saw|sine|square|triangle|pulse|tri)/, "Sinte"],
+  [/(^uzu\/bd|^sp-bd|^kick)/, "Kick"], [/(^uzu\/sd|^sp-sn|snare)/, "Snare"], [/(^uzu\/cp|clap)/, "Clap"], [/^uzu\/hh/, "Hi-hats"], [/^uzu\/oh/, "Open hi-hat"],
+  [/(^|\/)rim/, "Rims"], [/^uzu\/rd/, "Ride"], [/^uzu\/cr|crash/, "Crash"], [/shaker/, "Shaker"], [/snap/, "Snap"], [/wood|claves/, "Wood"], [/tom|^uzu\/[lmh]t/, "Toms"],
+  [/^(white|pink|brown)/, "Noise"], [/dantranh/, "Zither"], [/harp/, "Harp"], [/marimba/, "Marimba"], [/kalimba/, "Kalimba"], [/vibraphone/, "Vibraphone"],
+  [/tubular|^bells/, "Bells"], [/piano|keys/, "Piano"], [/timpani/, "Timpani"], [/guitar/, "Guitar"], [/^(super)?(saw|sine|square|triangle|pulse|tri)/, "Synth"],
 ];
 /** A name for the owner: from the name of the track, or from what sounds in it. The page shows the track's own name beside it. */
 function labelOf(name, group, sound) {
   if (LABELS[name]) return LABELS[name];
   const label = SOUNDS.find(([pattern]) => pattern.test(sound))?.[1];
-  return label === "Sinte" && group === "bass" ? "Bajo" : label ?? name;
+  return label === "Synth" && group === "bass" ? "Bass" : label ?? name;
 }
 
 function peakOf(side) {

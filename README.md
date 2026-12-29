@@ -8,7 +8,7 @@ One score, rendered: the stems, sections and hit times of [festival-zither-long.
 
 ![The live view of the same song, stopped in the first drop. On top, the whole song with its sections; below, bars 17 to 20 with one row per component, in three groups: drums, bass and melody. Every hit and note is a mark at its real time, and each row has a Solo button and a switch.](docs/images/viewer.png)
 
-The same song in the live view, `sm view`: one page to play it, turn each component on and off, and point at the sound that is wrong. The page is in Spanish.
+The same song in the live view, `sm view`: one page to play it, turn each component on and off, and point at the sound that is wrong. The page is in English.
 
 The name is provisional. What works today and what is next: [docs/STATUS.md](docs/STATUS.md).
 
@@ -23,11 +23,11 @@ A remake in the viewer: a tribute to "Carmen" by Airmow & Reiyo The Giant (8181 
 The music is written as code and judged by ear. Somebody listens in the viewer, points at the sound that is wrong, and the score changes. In one page you can:
 
 - See every hit and every note at its real time, one row for each part, and hear any part alone or without it.
-- Repeat a bar or a section, and copy the exact moment to say where something is wrong.
+- Repeat a bar, a section or any stretch that you mark, and copy the exact moment to say where something is wrong.
+- Pin comments to a moment, a stretch or a hit, and copy them all together.
+- Change the volume of each row, and copy the change in dB.
 - Change between versions of a song at the same bar, all equally loud.
 - Open a finished song taken apart with `sm apart`, and put a remake with other sounds beside the original.
-
-Being built now, and not in `main` yet: marking any stretch of bars, comments pinned to a moment, a volume for each row, and the page in English.
 
 Songs made this way, by 0xisai: [No Wall](https://soundcloud.com/0xisai/no-wall), [No Words](https://soundcloud.com/0xisai/no-words) and [No Lights](https://soundcloud.com/0xisai/no-lights).
 The score of the first one is here: [piano-wall-full.js](scores/edm/piano-wall-full.js).
