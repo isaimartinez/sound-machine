@@ -21,7 +21,7 @@ A score is JavaScript. Walzer runs it to get the notes, so a score from somebody
 | Permissions of Node | It reads Walzer and the file that compiles, and nothing else. No writing, no programs, no threads. Node 24 does not stop the network; from Node 25 on it does |
 | `sandbox-exec` of macOS | Forbids everything that is not on a short list: files, programs, signals to other processes and the network |
 | Empty environment | There are no variables to read, and trying is an error |
-| Limits | 10 seconds, 1 GB for JavaScript objects, 64 MB of answer |
+| Limits | 10 seconds (the time in which our program is too busy to read the answer does not count), 1 GB for JavaScript objects, 64 MB of answer |
 | Checking the answer | The score can write anything in the answer, so the main process checks it as Walzer's own validator does. Addresses and licences are written again from the lists of Walzer and of `library/`. Nothing else is downloaded |
 
 If `sandbox-exec` does not work, the scores of the program folder still compile, with a warning. Those of another work folder do not compile. It also fails inside another sandbox.

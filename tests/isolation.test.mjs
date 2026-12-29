@@ -134,6 +134,13 @@ describe("what a score cannot get around", { concurrency: 3 }, () => {
     for (const change of ["answer.score.seconds = 1e9;", "answer.bpm = 1e9;", "answer.score.events[0].t = -1;", "answer.score = null;", "answer.warnings = 3;", "answer.sources = {};", "answer.score.master = null;", 'answer.score.tracks[0].name = "a\\u001b[2Jb";'])
       await assert.rejects(compileSource(forge(change)), /The compiled score is not valid/, change);
   });
+
+  test("a program that is busy for longer than the limit does not blame the score", async () => {
+    const compiling = compileSource(song(""), { seconds: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 50)); // so that it has started
+    for (const start = performance.now(); performance.now() - start < 2000;);
+    assert.equal((await compiling).score.events.length, 4);
+  });
 });
 
 describe("without a sandbox", () => {

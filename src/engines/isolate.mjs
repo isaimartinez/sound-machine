@@ -53,14 +53,15 @@ export async function runApart(job, { own = false, layers = ["node", "sandbox"],
   const apart = spawn(command[0], command.slice(1), { cwd: "/", env: {}, stdio: ["pipe", "ignore", "pipe", "pipe"] });
   return new Promise((resolve, reject) => {
     const parts = [], said = [];
-    let size = 0, late = false;
-    const timer = setTimeout(() => { late = true; apart.kill("SIGKILL"); }, seconds * 1000);
+    let size = 0, late = false, ticks = 0;
+    // Counted in ticks, and not with one timer: while this program is busy with audio it reads no answer, and that time is not of the score.
+    const timer = setInterval(() => { if (++ticks >= seconds * 10) { late = true; apart.kill("SIGKILL"); } }, 100);
     apart.stdio[3].on("data", (part) => { if ((size += part.length) > MOST) apart.kill("SIGKILL"); else parts.push(part); });
     apart.stderr.on("data", (part) => { if (said.length < 20) said.push(part); });
     apart.stdin.on("error", () => {}); // it ended before reading: "close" says how
-    apart.once("error", (error) => { clearTimeout(timer); reject(error); });
+    apart.once("error", (error) => { clearInterval(timer); reject(error); });
     apart.once("close", (code, signal) => {
-      clearTimeout(timer);
+      clearInterval(timer);
       if (late) return reject(new Error(`The score did not finish compiling in ${seconds} seconds, so it was stopped. It probably has a loop that never ends.`));
       if (size > MOST) return reject(new Error(`The score gives more than ${MOST >> 20} MB of notes, so it was stopped.`));
       try {
