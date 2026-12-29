@@ -125,6 +125,21 @@ class Similar(unittest.TestCase):
         self.assertFalse("TOO CLOSE" in similar.told({"bass": other}))
 
 
+class FirstBar(unittest.TestCase):
+    def test_a_bar_that_starts_before_the_audio_is_read_from_its_start(self):
+        values = np.arange(400.0)[:, None]
+        out = taste.by_bar(values, [-17, 72, 161])
+        self.assertEqual(out[:, 0].tolist(), [values[:72].mean(), values[72:161].mean()])
+
+    def test_the_other_bars_do_not_change_and_the_last_one_can_be_past_the_end(self):
+        values = np.arange(100.0)[:, None]
+        self.assertEqual(taste.by_bar(values, [0.0, 40.7, 99.2, 140.0])[:, 0].tolist(), [values[:40].mean(), values[40:99].mean(), 99.0])
+
+    def test_what_could_not_be_measured_is_null_and_never_nan(self):
+        out = taste.rounded({"a": float("nan"), "b": [np.float32("inf"), 1.23456], "c": None, "d": np.array([np.nan])}, 3)
+        self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), {"a": None, "b": [None, 1.235], "c": None, "d": [None]})
+
+
 class Commit(unittest.TestCase):
     def test_bold_goes_past_the_references_and_spoiled_traits_stay_out(self):
         normal = study.usual
