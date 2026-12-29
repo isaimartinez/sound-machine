@@ -1,7 +1,7 @@
 # Blind test of the reverb
 
 Asked by the owner on 2026-12-29: is a better reverb worth it? They judge by ear, on one page, without knowing which one plays.
-**State: waiting for their answers.** The key is in `.engines/blind-key-reverb.json` of the main checkout. Nobody opens it before that.
+**Result, 2026-12-29: 0 of 3. They do not hear the difference, so nothing changes.** The present reverb stays, in new songs too.
 
 ## The rule, fixed before they listen
 
@@ -15,6 +15,18 @@ In each of the three stretches, A, B and C are three reverbs and D is an exact c
 
 "No distingo" counts as not found. Even when they hear it, something changes only if they prefer the same alternative with some
 consistency. If the present reverb wins, nothing changes. If an alternative wins, it is proposed for new songs only: the approved ones stay.
+
+## The answers
+
+| | A | B | C | D was | They said | They prefer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Piano | present | network | church | A, the present one | "No distingo" | no preference |
+| Hum | present | network | church | A, the present one | "No distingo" | no preference |
+| Drums | network | church | present | B, the church | "No distingo" | no preference |
+
+What it says: with the same loudness, tail and balance, the kind of reverb does not matter to this listener in these stretches.
+What it does not say: nothing here tried more or less reverb, or a longer or shorter one. Those were made equal on purpose.
+It is one listener and one sitting.
 
 ## The three reverbs
 
