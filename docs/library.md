@@ -64,7 +64,7 @@ What the score writes after it wins. An instrument holds only the sound: no note
 - `lead_pluck_open(p, apart)`: its two echoes are `apart` bars from each other, 3/16 if nothing is said.
 - `bass_drum(p)`: a drum that plays notes. `chord_hold(p)`: ends with its note and leaves no tail.
 
-`scores/practice/missing-1.js` is a short song with the last seven and with two drums, `kick_full` and `hat_short`.
+`scores/practice/missing-1.js` is a short song with these seven and with two drums, `kick_full` and `hat_short`.
 
 ### Adding an instrument
 
