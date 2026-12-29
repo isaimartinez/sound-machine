@@ -8,6 +8,10 @@ import { realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import info from "../package.json" with { type: "json" };
+
+/** The name of the program, from the only place that says it. */
+export const { name: NAME, version: VERSION } = info;
 
 /** The path without links, also when its last part does not exist yet. */
 const real = (path) => { try { return realpathSync(path); } catch { return path; } };
@@ -15,7 +19,7 @@ const real = (path) => { try { return realpathSync(path); } catch { return path;
 export const PROGRAM = fileURLToPath(new URL("..", import.meta.url)); // ends in a slash
 export const WORK = process.env.SM_WORK ? real(resolve(process.env.SM_WORK)) : PROGRAM;
 export const CACHE = process.env.SM_CACHE ? resolve(process.env.SM_CACHE)
-  : join(process.platform === "darwin" ? join(homedir(), "Library", "Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "sound-machine");
+  : join(process.platform === "darwin" ? join(homedir(), "Library", "Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), NAME);
 
 /** A file by its place in the work folder, which is how report.json names a score. */
 export const inWork = (file) => relative(WORK, join(real(dirname(file)), basename(file)));

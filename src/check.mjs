@@ -29,7 +29,7 @@ export const LIMITS = {
 };
 const scratch = async () => {
   await mkdir(join(WORK, ".cache"), { recursive: true });
-  return mkdtemp(join(WORK, ".cache", "check-"));
+  return mkdtemp(join(WORK, ".cache", `check-${process.pid}-`)); // whose it is, for who has to clean up after a process that was stopped;
 };
 const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
 
