@@ -9,7 +9,7 @@
     "sm": "bin/sm.mjs"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "sketch": "node scripts/render-sketches.mjs",

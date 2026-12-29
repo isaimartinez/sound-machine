@@ -250,7 +250,8 @@ The owner asked for the basic tools of Ableton and Blender that are worth it her
 The first step to use sound-machine from any session, as an MCP. The owner's plan: "Aísla solo la compilación". How it works and what it does not cover: [isolation.md](isolation.md).
 
 - **Every score, also ours.** One way to compile is easier to trust than two, and it costs about a tenth of a second.
-- **Two layers, because each one has a hole.** Node 24 does not stop the network, and `sandbox-exec` is only in macOS.
+- **Two layers, because each one has a hole.** The permissions of Node are not made against code that wants to break them, and `sandbox-exec` is only in macOS.
+- **Node 26 for everything, and not only to compile.** Node 24 does not stop the network. The three published songs give the same SHA-256 with both, so the owner chose to move the project ("Pasa a Node 26").
 - **The sandbox forbids everything and allows a short list.** Allowing everything and forbidding what is known to be bad would leave out what nobody thought of.
 - **The answer of a score is not trusted.** The addresses, the hashes and the licences come from the lists of Walzer and of `library/`. Before, the licence that came with the compiled score was what let a download start.
 - **An effect does not run outside this repo.** It is code during the render too, so isolating its compilation would not be enough.

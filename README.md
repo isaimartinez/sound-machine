@@ -36,7 +36,7 @@ For new songs there is [a library](docs/library.md): every sound that a score ma
 
 ## Try it
 
-Needs Node 24 and ffmpeg.
+Needs Node 26 and ffmpeg.
 
 ```bash
 npm ci --ignore-scripts

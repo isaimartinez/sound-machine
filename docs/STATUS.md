@@ -8,7 +8,7 @@
 | The three songs with the new code | The three WAV files are identical to the approved ones, by SHA-256, with Node 24.24.0 (2026-12-29). |
 | Folders | The program, the work and the cache of recordings are apart: `sm --work`. With nothing said, all is as before. |
 | Isolation | Every score compiles in a process without files, network, programs or environment, 10 seconds at most. See [isolation.md](isolation.md). The five bad scores fail, each with its message. |
-| Node 26 | Tried with 26.15.1 for everything (2026-12-29). The three songs give the same hashes, 77 of 78 scores compile the same (the other is random on purpose, for a test), and Node alone stops the network too. The project still uses Node 24.24.0, where only the sandbox stops it. Not done with 26: the whole test suite. |
+| Node 26 | The project uses 26.15.1 since 2026-12-29. With it the three songs give the same hashes, 77 of 78 scores compile the same as with 24.24.0 (the other is random on purpose, for a test), and Node alone stops the network too. The whole suite passes with it: 382 tests, none skipped, and the three slow ones of `scripts/`. |
 
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 
