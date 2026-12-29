@@ -184,3 +184,13 @@ The first spec said "Nada de imitar. Ni artistas, ni canciones, ni voces reales"
 - **`similar.py` runs against every song that they gave**, before anything is shown.
 - **A remix is another thing.** It does use the separated voice of the song, because the owner asks for it: "te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". It is for private use. Before one is published, tell them that it needs permission for the recording and for the song, unless it is ours.
 - **The title is the owner's.** "[Artist] type beat" uses the name of a real person. No session writes such a title by itself, and nothing may suggest that the artist took part.
+
+## 17. Our own sounds are made of layers when a score is read (2026-12-28)
+
+The owner, on two of the songs made again: "no le llegaste al sonido original. como que los assets faltan. no sé".
+
+- **A sound is a recipe and not a file.** The layers are joined each time from registered recordings and from code. So no audio is in git, and the licence gate sees every recording inside.
+- **A name of ours has a low line and only adds names.** A score without one compiles as before, and the hashes of the finished scores prove it.
+- **The takes follow a fixed draw.** A hat that repeats the same recording is what the old one does; one that changes at random would not give the same audio twice.
+- **A source is pinned to one revision, and its licence was read there.** Kits under CC-BY and those with terms of their own are left out, also when they are free.
+- **In a comparison, each drum is as loud as the one it replaces**, and so are the two mixes. Without that the louder one wins.

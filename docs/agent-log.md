@@ -195,3 +195,10 @@
 - In `ref-2` the voice of some bars is syllables and effects with no clear note. The synth is silent there and nothing was invented.
 - The owner, after hearing the three: "la que salió mejor fue ref-5", and of the other two "no le llegaste al sonido original. como que los assets faltan. no sé". What the numbers say about it is in the same document.
 - The picture of the viewer in the README is of a song of ours, taken with Chrome without a window. The page needs its audio decoded before the picture: with a virtual clock it was taken too soon.
+
+## 2026-12-28: the library of sounds, steps 1 and 2
+
+- The hat that 26 scores use, `hh:3`, is mono, is one recording and its file ends while it sounds. The clap that 24 use, `cp:0`, is mono and one recording too.
+- The first new kicks had less click than the old one: 4 to 14 kHz was at -44 dB of the whole, against -26. It was seen in the catalogue, and raised before the owner heard them.
+- A snare played backwards before the beat went on after it in the new kit, because the new recording is longer. Measured in steps of 50 ms, and cut where the old one ends.
+- One soundfont instrument, `gm_fx_goblins`, stopped the whole catalogue after five minutes with "Invalid sample loop". A sound that cannot be played is now a line that says so.

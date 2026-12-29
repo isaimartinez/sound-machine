@@ -1,0 +1,8 @@
+{
+  "about": "Scores that the owner approved, whose synths are worth keeping. The catalogue plays each synth of theirs, and library/instruments.js takes the ones that any score may use.",
+  "scores": [
+    "edm/festival-zither-long.js", "edm/big-room-2.js", "edm/drum-and-bass-2.js", "edm/future-bass-c-major.js", "edm/piano-wall-full.js",
+    "practice/round-7.js", "practice/round-9-a.js", "practice/round-9-b.js",
+    "beds/calm.js", "beds/curious.js", "beds/tense.js", "beds/playful.js", "beds/kitchen.js", "beds/technology.js"
+  ]
+}

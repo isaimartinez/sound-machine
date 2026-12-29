@@ -6,8 +6,8 @@ const SECTIONS = ["intro", "build", "drop", "break", "outro"];
 const SAME_HIT_MS = 20; // closer than this, two drum sounds are layers of one hit
 
 // Which sounds of a score count as a kick and as a snare or clap: recordings by id, synths by name.
-const KICK = /^(uzu\/bd|sp-bd-|kick$)/;
-const SNARE = /^(uzu\/(sd|cp)\/|sp-sn-|sp-drum-snare|vcsl\/handclap|(snare|clap)$)/;
+const KICK = /^(library\/kick\/|uzu\/bd|sp-bd-|kick$)/;
+const SNARE = /^(library\/(snare|clap)\/|uzu\/(sd|cp)\/|sp-sn-|sp-drum-snare|vcsl\/handclap|(snare|clap)$)/;
 
 /** Seconds to whole milliseconds. Going through microseconds makes x.5 ms always round up. */
 const ms = (seconds) => Math.round(Math.round(seconds * 1e6) / 1000);

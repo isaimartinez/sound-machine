@@ -1394,6 +1394,1166 @@
       "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Upright%20Piano%2C%20Knight/Sustains/Player_vl1_rr1_A4.wav",
       "use": "final",
       "added": "2026-12-28"
+    },
+    {
+      "sha256": "cce0b2d65bcde1c0444408cb7e6a4d34b3a42583d5dce24141e62671fb0cbba4",
+      "title": "fsa/claps/distkit-clap",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/claps/distkit-clap.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "2c2963df4d5f2d6dca10224812dc107c375811291f0721b7274bcd58b812dc00",
+      "title": "fsa/claps/sdbkit-clap",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/claps/sdbkit-clap.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "460a3df47807708de89e8f9a7f845993e05dfec9f16416b1f86603301067bd06",
+      "title": "fsa/claps/synthkit-clap",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/claps/synthkit-clap.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "dcd9ccb8d2f860deadd57f82206f9621d24ce1d0db8020842f609a889e236965",
+      "title": "fsa/claps/x0xproc1-clap",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/claps/x0xproc1-clap.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "0c7ae21c528fbabc7f45ea6d503f2944e8704674c767766a5993281bd412bef1",
+      "title": "fsa/claps/x0xproc2-clap",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/claps/x0xproc2-clap.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "21451524d334fae532d469b0babce0f642595738dec8bf8af2f17b254580ee8e",
+      "title": "fsa/cymbals/distkit-crash",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/cymbals/distkit-crash.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "4550ca9bb38c6517db5d9fed0a6a639b8b5c6f4824efa17e1c77b38703535a38",
+      "title": "fsa/cymbals/synthkit-crash",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/cymbals/synthkit-crash.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "df1f91e5bdc418a2d9441385ca12e9e1e9703992e5c3d1b1e9f9eca88878301f",
+      "title": "fsa/cymbals/x0xproc1-crash",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/cymbals/x0xproc1-crash.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "74077a134eb66bc4367f4b8a716956b16d724c5c21030c1d49fdabf0726b0895",
+      "title": "fsa/hihats/distkit-hatclsd",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/distkit-hatclsd.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "6f47aa3f5755f3c8ad486841760b956d43e7e4f12057c2d3fdb2def300aeb8d7",
+      "title": "fsa/hihats/distkit-hatopen",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/distkit-hatopen.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "f85a1a670067253f86bcd33a190242a95b474a9973f716d031e8a704cd40744a",
+      "title": "fsa/hihats/sdbkit-hatclsd",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/sdbkit-hatclsd.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ec460260b8f8ff8335788f0e3c9f1a1f2160327cfcd224053ae7d4321ea50171",
+      "title": "fsa/hihats/sdbkit-hatopen",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/sdbkit-hatopen.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "3ae9ebd65f2b4deb7a655be5a2bbcd6b4d43df7ee32efd635e864372e868e063",
+      "title": "fsa/hihats/synthkit-hatclsd",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/synthkit-hatclsd.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "8a0c8019c88fab848bfab5370331414b9372e3127e2867246ea756a42700cc5e",
+      "title": "fsa/hihats/synthkit-hatopen",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/synthkit-hatopen.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "a43d2df5a21845c5256fb09ff3f1b97105514ef18b2a57bbc33d80c8892efc11",
+      "title": "fsa/hihats/x0xproc1-hatclsd",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc1-hatclsd.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "c6a17e715380911a708f6a2ce9b15dea5eac78a3a2ffc89404dfd04aef9e1c05",
+      "title": "fsa/hihats/x0xproc1-hatopen",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc1-hatopen.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "49e1268f26e2a90c492049a5d89e85478e03419fb166bb11b751a8ba4c2c196e",
+      "title": "fsa/hihats/x0xproc2-hatclsd",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc2-hatclsd.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "2d60e6765c607af31a6e246c248f446cbefead8610be88a20bb61630584b8aa6",
+      "title": "fsa/hihats/x0xproc2-hatopen",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc2-hatopen.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "80f029e56cb0cf8e8df6b180f02af380e0410a43376e3c2d8f2efd81b9d1e8ab",
+      "title": "fsa/kicks/distkit-kick",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/kicks/distkit-kick.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ae1694fbba73717d459009283c1c942d07d3db46d84358282175ecec060d8fd1",
+      "title": "fsa/kicks/sdbkit-kick",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/kicks/sdbkit-kick.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "faef5e7dd5a08e70927ba3d1e45a8c6a825f187c9eea11d01d947f191ec4c331",
+      "title": "fsa/kicks/synthkit-kick",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/kicks/synthkit-kick.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "debd64498f2912701f9d7b1948a00840a5ca3ee424111945d2be5601c7cf735e",
+      "title": "fsa/kicks/x0xproc1-kick",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/kicks/x0xproc1-kick.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "1a60f67895ae09f6a7bef418d0ec6dfc2f4c5b25123d55988cef2195a90a4694",
+      "title": "fsa/kicks/x0xproc2-kick",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/kicks/x0xproc2-kick.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bca873444c1a07f1aaaa79ed304faf593d375a4330c73b2aaadb563947fe4422",
+      "title": "fsa/snares/distkit-snare",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/snares/distkit-snare.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "163d8942e804f5f81ed62d541fa1985332af891cc84b0e3bc6237374698a223f",
+      "title": "fsa/snares/sdbkit-snare",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/snares/sdbkit-snare.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "177549cd845ecccef1a4a8d89bfa0ff3df7279e1e6016ff05534db0b3e1f541e",
+      "title": "fsa/snares/synthkit-snare",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/snares/synthkit-snare.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "5c5b35d9565e53500a6bc5524ab1d4f249fe3d91878b1d1c103d95c87acdfe6b",
+      "title": "fsa/snares/x0xproc1-snare",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/snares/x0xproc1-snare.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "161cfe4121a2340edec75eb228a5754684c25a4999ca3477542e7d895e128246",
+      "title": "fsa/snares/x0xproc2-snare",
+      "source": "Fugue State Audio, in github.com/stargatedaw/stargate-sample-pack",
+      "author": "Kevin B., Fugue State Audio",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/snares/x0xproc2-snare.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "f6061d2a1bf845e3402c470e4770968d0d547d3e3dbb842c6f31b8eda250140a",
+      "title": "stargate/hats/hat-1",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/hats/hat-1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "edfcb199b105153cbef387f21ec3947c6fcae9b26c515266aec9c8946226baa0",
+      "title": "stargate/hats/hat-2",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/hats/hat-2.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "8e2beaa2f050289bdf925699a38d3ad63f1a57eb214daa1f06ab06a4b437aef6",
+      "title": "stargate/kicks/kick-1-A",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/kicks/kick-1-A.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "28b4b5c2100a1bf9f6dfc6452bef8a89844dad8a3a7fd890749050630e03eba4",
+      "title": "stargate/kicks/kick-1-B",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/kicks/kick-1-B.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "1136717fa425d84ddde652fa78180b9b9e087451164657e37f41d0869604b9a2",
+      "title": "stargate/kicks/kick-1-C",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/kicks/kick-1-C.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bc9bbdc544c75a031fd18b8ecf45b8bca7782e4447e771afe16d5d82ef43e4b0",
+      "title": "stargate/kicks/kick-2-A",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/kicks/kick-2-A.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "db4589cffbf7e71c04db67abd9390082d7f6930d97f83dbcd076ebbc710d5794",
+      "title": "stargate/kicks/kick-2-B",
+      "source": "github.com/stargatedaw/stargate-sample-pack",
+      "author": "Stargate DAW team",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/stargatedaw/stargate-sample-pack/dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/stargate/kicks/kick-2-B.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "b46b70b936d6828ba9898774926e0b0012f88721d792aea982866e0db030d544",
+      "title": "meadowlark/Deep/Kickmess Deep 1",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%201.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "f212ddb0d302e319a135d5067a813257a34a77d390ef5fb47cf068ff35072b6a",
+      "title": "meadowlark/Deep/Kickmess Deep 2",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%202.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "a4483ad6c7bf703baa548c09e08ac00c818a2e1fbdcbf6a1ee201e8f457c8dea",
+      "title": "meadowlark/Deep/Kickmess Deep 3",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%203.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "7d8af0c3369ff771b286041ef89ff1913d6256839a4a3c5537ea26f3dbf27c05",
+      "title": "meadowlark/Deep/Kickmess Deep 4",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%204.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "06196ebe5c2f8e86f71aa224536282a50777320b82049f029c2f005167d92151",
+      "title": "meadowlark/Deep/Kickmess Deep 5",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%205.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "cb6a78e40ae7882603e7762f3a2ec2bc5dbe03524f30c0c4739898b1b720e95a",
+      "title": "meadowlark/Deep/Kickmess Deep 6",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%206.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "1782f3f5afffed5c5af44af6051f19aac9d45aabab886d9b1938c0e25f9d4f26",
+      "title": "meadowlark/Deep/Kickmess Deep 7",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Deep/Kickmess%20Deep%207.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "c51c957d8b76eabdfb08fc1196618cd68c9cc4b446882d43429f86d1488a628a",
+      "title": "meadowlark/Distorted/Kickmess Distorted 1",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Distorted/Kickmess%20Distorted%201.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "fe03fb00571b09f6c01c118da5a41b9c6a572d56dc3b8afca91dee9b09da8674",
+      "title": "meadowlark/Distorted/Kickmess Distorted 2",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Distorted/Kickmess%20Distorted%202.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "6b17914933cea82c38a82517c6950af3369c698b88a83e7a284529093819d5ba",
+      "title": "meadowlark/Distorted/Kickmess Distorted 3",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Distorted/Kickmess%20Distorted%203.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "3c6ff4c75dfaedcc73addae4d68e1479e62dd4f2b4b226ff9ac796a64287e079",
+      "title": "meadowlark/Snappy/Kickmess Snappy 1",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%201.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "877b521cd8868e0c54a49fa40fa98e1e05173220f96a652e372e80de6458e130",
+      "title": "meadowlark/Snappy/Kickmess Snappy 2",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%202.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "cb9515d327982219555d73f076c0cf8cd62b9df9e16cf8a39202bd396565f0b7",
+      "title": "meadowlark/Snappy/Kickmess Snappy 3",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%203.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "2a9f77fcbfabe6773f00fe0c1249aee0c090557f2bb7be9165ffb60433d218ab",
+      "title": "meadowlark/Snappy/Kickmess Snappy 4",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%204.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "43d476dbfb90529c2e74717512555e9dbac55144ffee0fa4114fb9cf7d0e76f9",
+      "title": "meadowlark/Snappy/Kickmess Snappy 5",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%205.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "5ffaaf74b0a3f7ea3b15e7713b0c842556cfc26b9003646a91ec5815bdd8f678",
+      "title": "meadowlark/Snappy/Kickmess Snappy 6",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%206.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "93a301e7ed91c571dd8e5cc27878276f6e4637b95ee57b3f3bf126a8934b86c7",
+      "title": "meadowlark/Snappy/Kickmess Snappy 7",
+      "source": "github.com/BillyDM/meadowlark-factory-library",
+      "author": "Meadowlark factory library contributors",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/BillyDM/meadowlark-factory-library/9e99c929508cd6c59bffd8cd953525b712bf9af1/Drums%20-%20One%20Shot/Kicks/Snappy/Kickmess%20Snappy%207.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "eaf9025d6b879877add05f2314022f2c2b030c334780a0476a97ed1109f2755a",
+      "title": "virtuosity/mid/snare/mid_snare_center_vl32",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl32.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "846baf072181910762da1a9bbd172b3afc8b2b1a4747658617aafcf39725092e",
+      "title": "virtuosity/mid/snare/mid_snare_center_vl33",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl33.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bb619e82bfb6ddd3afc1c0a37c9fd1d4caab6202290aa3eb622516f13b549f64",
+      "title": "virtuosity/mid/snare/mid_snare_center_vl34",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl34.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "5df491351cd73a73de5919e6ed65882fa41e5ead8750796e4f3d81051fbbc9ff",
+      "title": "virtuosity/mid/snare/mid_snare_center_vl35",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl35.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "61bfa8b38925b5a39053b30ad5640297e5ed49da3bd275a94691fee8a6f752f5",
+      "title": "virtuosity/mid/snare/mid_snare_center_vl36",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_center_vl36.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "28ac4dc5c130175555ef54009f9186e418a664c544c1f996058b5acd3b85ccb9",
+      "title": "virtuosity/oh/crash/oh_crash_crash_vl3_rr1",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/crash/oh_crash_crash_vl3_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "a9a13b01c169505ade812614fbd5b929006884ac2fa9fc13be2c72028ba1779f",
+      "title": "virtuosity/oh/crash/oh_crash_crash_vl3_rr2",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/crash/oh_crash_crash_vl3_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "1edb996a8c4bd94407a1f1424945b39167223b11d497411c4026b33e69aa191c",
+      "title": "virtuosity/oh/crash/oh_crash_crash_vl3_rr3",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/crash/oh_crash_crash_vl3_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "fff75b0a705295953581b99d1d4ed59703324117fb1398a8d9b23dd0b6bf687d",
+      "title": "virtuosity/oh/crash/oh_crash_crash_vl3_rr4",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/crash/oh_crash_crash_vl3_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "163b306f52ebe55017e46a7b664b8438458bd7becc01553309a2f441c0bd452b",
+      "title": "virtuosity/oh/hh/oh_hh_closed_vl4_rr1",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_closed_vl4_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "32aa1fdbf7be06eb31a1665d5b6390fe3c6209d0abe4230351f07c1af9d4d0c2",
+      "title": "virtuosity/oh/hh/oh_hh_closed_vl4_rr2",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_closed_vl4_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "00774a044569a3ecf1fb29eccd6e862357aa14e136133fdd5ce55b87c3a24625",
+      "title": "virtuosity/oh/hh/oh_hh_closed_vl4_rr3",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_closed_vl4_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "bee8056c08b292a91121ecc25b9402f4df90602b821ee66a920c05b701e619ef",
+      "title": "virtuosity/oh/hh/oh_hh_closed_vl4_rr4",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_closed_vl4_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "8fcf0a7e727f374bb838a7490e18fa45eb7549eba526a3cc7911f11b4376a45d",
+      "title": "virtuosity/oh/hh/oh_hh_half_vl4_rr1",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_half_vl4_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "422d68769631c44241069569da946d7818c5366374ab4578de3829300298d32d",
+      "title": "virtuosity/oh/hh/oh_hh_half_vl4_rr2",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_half_vl4_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "736d7f3f6c0c25611de775bf44e651ed827e4a884e474b5e96bc83e793da341d",
+      "title": "virtuosity/oh/hh/oh_hh_half_vl4_rr3",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_half_vl4_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "589a392840c40ef559c8dbad24f2791bcb087e1fb12306df6defeaec14882492",
+      "title": "virtuosity/oh/hh/oh_hh_half_vl4_rr4",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_half_vl4_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "784687e70ed0adf17229a38f4347674ac4283a0dd85def26c556a5e9be3b1ffc",
+      "title": "virtuosity/oh/hh/oh_hh_open_vl4_rr1",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_open_vl4_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "29613222ea16060da00e33dc20624974e6a2812a397da316986d89b5b750d8d3",
+      "title": "virtuosity/oh/hh/oh_hh_open_vl4_rr2",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_open_vl4_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "292b45749113f9e7db301aa239f09c4a9d6e1792cbd0ff38e218141cce69293a",
+      "title": "virtuosity/oh/hh/oh_hh_open_vl4_rr3",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/hh/oh_hh_open_vl4_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e9d367cb70b15377fcec2299a15b6590a93e2b8b0d789511616bcb7b8345281d",
+      "title": "virtuosity/oh/ride/oh_ride_bell_vl3_rr1",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_bell_vl3_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "89f73fcf2c149f89c4cee3d904ad37d4e2d47aad6a5693f8386977009584e4dd",
+      "title": "virtuosity/oh/ride/oh_ride_bell_vl3_rr2",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_bell_vl3_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "edd9e99771d5dbfdfd49ceacb0c922d2a3575deeda7956328260ef5ad6dfd202",
+      "title": "virtuosity/oh/ride/oh_ride_bell_vl3_rr3",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_bell_vl3_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "855f22d2408439f7944c056dab306003b8fc172310c92b37b63a6aef21aa4f5c",
+      "title": "virtuosity/oh/ride/oh_ride_ride_vl3_rr1",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_ride_vl3_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "dc2abfafd76352382f94fe3e011315381ec324837ea2e08117f947bd2bdde694",
+      "title": "virtuosity/oh/ride/oh_ride_ride_vl3_rr2",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_ride_vl3_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "cec238d203f9f6b6e6204d56a424ea3fec51f353094984efebb361286135da79",
+      "title": "virtuosity/oh/ride/oh_ride_ride_vl3_rr3",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_ride_vl3_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "6dd72064557509bec247fc3b448eefcedfce097abab6154f34d3bb06e0e72f12",
+      "title": "virtuosity/oh/ride/oh_ride_ride_vl3_rr4",
+      "source": "Virtuosity Drums, github.com/sfzinstruments/virtuosity_drums",
+      "author": "Versilian Studios and Karoryfer Samples, played by Austin McMahon",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/oh/ride/oh_ride_ride_vl3_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "511907df68befff63a39df0693868ca8026f46bbd5d0c8e4d1b9cdfedea65504",
+      "title": "rusty/crash_17/cr/oh/cr_vl5_rr1",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/crash_17/cr/oh/cr_vl5_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "cdf24a74429f440e349dad04cdba58067906e6230da28c4b9e4338e74ceb012e",
+      "title": "rusty/crash_17/cr/oh/cr_vl5_rr2",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/crash_17/cr/oh/cr_vl5_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "8ff1f48e433e0a3355758adf73faae035aa9e573c7eb02d04599e34cc9e07280",
+      "title": "rusty/crash_17/cr/oh/cr_vl5_rr3",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/crash_17/cr/oh/cr_vl5_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "7c2da4c74f5f8b7286fd58a3dfcb04b2617cf622cbcb4d6a1c45fc3be622ddc9",
+      "title": "rusty/crash_17/cr/oh/cr_vl5_rr4",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/crash_17/cr/oh/cr_vl5_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "b2152ae623385001bf82e93902ac712f476c41a532d979fce340e1526dbd04bf",
+      "title": "rusty/hihat_14/tc/oh/ht_tc_vl6_rr1",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/hihat_14/tc/oh/ht_tc_vl6_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "c94db8f55430e2ea552fd768d664d1ee58c6c56deea1d154939b19d5cff7426c",
+      "title": "rusty/hihat_14/tc/oh/ht_tc_vl6_rr2",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/hihat_14/tc/oh/ht_tc_vl6_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "80fd8c702c57cd28858e69b0d78ea01ed4c8b461556b1bbdedb8205dc4dbf89b",
+      "title": "rusty/hihat_14/tc/oh/ht_tc_vl6_rr3",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/hihat_14/tc/oh/ht_tc_vl6_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "48c01c3d525f2892c2fa062461fe8c68438657bd9940dd823be4c895b425d2f9",
+      "title": "rusty/hihat_14/tc/oh/ht_tc_vl6_rr4",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/hihat_14/tc/oh/ht_tc_vl6_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "8bc8ee1c952b26b7cbde65cf6b96b3a6c31d6368ab4fe6c5caf728267ef8b2e4",
+      "title": "rusty/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr1",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "0c637e531e066eb43a4b06ba8c48963b97a9e8231b704d07f4cb486f2d48c554",
+      "title": "rusty/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr2",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "6594cca6222e41ef406c77f554c7b26e02ade65998578587567862282ae1758a",
+      "title": "rusty/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr3",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "cd47704aa6a7b55565cecf3e74e0b8dea112da789a58e79195f8f9f5201abff0",
+      "title": "rusty/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr4",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/kick_24_nodamp/kick/oh/k_nodamp_vl6_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "c69206fa16183379091fd55751692a6ad405dd9cbed8034f54eb24a8c5997cd1",
+      "title": "rusty/snare_14/rimshot/oh/sn_rims_vl6_rr1",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/snare_14/rimshot/oh/sn_rims_vl6_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e64fa16331a4ed9930c37d9be0bac8e04feb897cbcf4f1446bf42e15a0836605",
+      "title": "rusty/snare_14/rimshot/oh/sn_rims_vl6_rr2",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/snare_14/rimshot/oh/sn_rims_vl6_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "c9498c7a86fda23fea210ad42f6c4bf363010db47e9008c28612d62da219d9bb",
+      "title": "rusty/snare_14/rimshot/oh/sn_rims_vl6_rr3",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/snare_14/rimshot/oh/sn_rims_vl6_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "d5ee82211135e853b7e143e8b39a88e3c1a0b468235ac1263a91282af1d4fce2",
+      "title": "rusty/snare_14/rimshot/oh/sn_rims_vl6_rr4",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/snare_14/rimshot/oh/sn_rims_vl6_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "a8c209356e6b823ee2fc567845484fa8a02ed5cd34c2b35126551b1e7c4455e4",
+      "title": "rusty/tom_18/center/oh/t18_vl7_rr1",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/tom_18/center/oh/t18_vl7_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "74733c8e504c74c8ce6d464e85b03bbec445721744675bf87508b696c8c2be6d",
+      "title": "rusty/tom_18/center/oh/t18_vl7_rr2",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/tom_18/center/oh/t18_vl7_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "40fc49cc217e61c730eb99ed3a900d1271c2a30f104ca15396bfbf9274ed23ae",
+      "title": "rusty/tom_18/center/oh/t18_vl7_rr3",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/tom_18/center/oh/t18_vl7_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "46afaa8dc507226935beecd0eded087c89b4da1ac3da3e88f3b75670b4b23d5c",
+      "title": "rusty/tom_18/center/oh/t18_vl7_rr4",
+      "source": "Big Rusty Drums, github.com/sfzinstruments/karoryfer.big-rusty-drums",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.big-rusty-drums/f07ce00df34a46b6b08375be56fe116cf15782bc/Samples/tom_18/center/oh/t18_vl7_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e17cf2efd921fb4113c15f903dada0037cc8b326f4f28cb5c86b7afb987f786a",
+      "title": "frankensnare/13b_basic/oh/sn_vl6_rr1",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/13b_basic/oh/sn_vl6_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ca0cb85587181187419516453a66da347bf780dc3ddd954cbbad980a16aeb09f",
+      "title": "frankensnare/13b_basic/oh/sn_vl6_rr2",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/13b_basic/oh/sn_vl6_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ad6537e36cb75534c0b8e9656aeb319e1f37216600a2d3e8e08af433c2da54c7",
+      "title": "frankensnare/13b_basic/oh/sn_vl6_rr3",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/13b_basic/oh/sn_vl6_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "ed4771464c6f84f897d54eb9f45aaf8a27730fc093e4c23e597449a61af2df6d",
+      "title": "frankensnare/13b_basic/oh/sn_vl6_rr4",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/13b_basic/oh/sn_vl6_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "95d7de514747be872a34664cb44d9f8ca80280b68f6c217305f897baaf651cf1",
+      "title": "frankensnare/14a_rimshot/oh/sr_vl3_rr1",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/14a_rimshot/oh/sr_vl3_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e0b8745e570fecf1683c08432ec534348fae37bfc1b1a43d3c2220025bac2d00",
+      "title": "frankensnare/14a_rimshot/oh/sr_vl3_rr2",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/14a_rimshot/oh/sr_vl3_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e3d700ef403ea717946b2c3ad3c01d2737a4eab2c69e922b4425a16973b35bb4",
+      "title": "frankensnare/14a_rimshot/oh/sr_vl3_rr3",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/14a_rimshot/oh/sr_vl3_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "19152f85f35285728065bc1feaf18cd817ca1c1807ec32497fe5c2fbec371d33",
+      "title": "frankensnare/14a_rimshot/oh/sr_vl3_rr4",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/14a_rimshot/oh/sr_vl3_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "73a0ba71365518faa7145e57d5800847997e284268c9ab4d8a73fc59f2db34b3",
+      "title": "frankensnare/20_prep/oh/sn_vl6_rr1",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/20_prep/oh/sn_vl6_rr1.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "d0e7c93550fd7cf68fbbaecf2cd5b426a63908483c51537403a52fec6f269baf",
+      "title": "frankensnare/20_prep/oh/sn_vl6_rr2",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/20_prep/oh/sn_vl6_rr2.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "9b9596ec82d74cc0dcc0a178643ec24e7bb3857f92f46138236603e3e4118157",
+      "title": "frankensnare/20_prep/oh/sn_vl6_rr3",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/20_prep/oh/sn_vl6_rr3.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "305cba6ff4e09763490ad1c376bfcf5bd491416a1e8c4865dd3c1d063a4eacc6",
+      "title": "frankensnare/20_prep/oh/sn_vl6_rr4",
+      "source": "Frankensnare, github.com/sfzinstruments/karoryfer.frankensnare",
+      "author": "Karoryfer Samples",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.frankensnare/9151c2d79fcbb73c65d63f78918d4ba7abc91a81/Samples/20_prep/oh/sn_vl6_rr4.flac",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "4c9f3fe4a34733b9be6ed9ce5e5aad48b19c1029ae9c6dd1b96294a847539e3f",
+      "title": "vcsl/Clap_rr1",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr1.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "5ae64e838b76d0658cc541f07c3c7dcfd4b08815a915f32843a8279bf2c33b9a",
+      "title": "vcsl/Clap_rr2",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr2.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "e8c13dc41f31b479f8e3ec49e9dfc49c17d299cce36eedb657fe170f0e6fcb44",
+      "title": "vcsl/Clap_rr3",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr3.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "7117311949d6640fb0d016bfe780fe3351924c49f48e876433893f4287f692ba",
+      "title": "vcsl/Clap_rr5",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr5.wav",
+      "use": "final",
+      "added": "2026-12-29"
+    },
+    {
+      "sha256": "b48d77c53e31f251b4304cf68daec2a85260becd1a93b81010b93adb7cdcfb46",
+      "title": "vcsl/Clap_rr6",
+      "source": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios LLC",
+      "licence": "CC0-1.0",
+      "link": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr6.wav",
+      "use": "final",
+      "added": "2026-12-29"
     }
   ]
 }
