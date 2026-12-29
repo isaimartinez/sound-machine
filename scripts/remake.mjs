@@ -1,7 +1,7 @@
 // The remake of a finished song, to learn how it is made. Private: all of it stays in out/remake/. Method: docs/remake-method.md.
 //   node scripts/remake.mjs start references/ref-9.mp3          after sm apart: the folder of the remake, with one file for each row of the song
 //   node scripts/remake.mjs render ref-9 [component …]          the score to parts/; with names, only those and never the mix
-//   node scripts/remake.mjs page ref-9 [--cut 0.95]             one page with "Original" and "Rehecha"
+//   node scripts/remake.mjs page ref-9 [--cut 0.95]             one page with "Original" and "Remade"
 // --score sound.js uses another score than score.js, and --parts before another folder than parts. The checks are in scripts/remake.py.
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";

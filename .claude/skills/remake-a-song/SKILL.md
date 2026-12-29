@@ -5,7 +5,7 @@ description: Take a finished song apart, make it again with our own sounds besid
 
 # Remake a song
 
-One MP3 comes in. Four things come out: the song in parts, one page with "Original" and "Rehecha", its taste, and its entry in the index of `0xisai`.
+One MP3 comes in. Four things come out: the song in parts, one page with "Original" and "Remade", its taste, and its entry in the index of `0xisai`.
 The recipe is `docs/remake-method.md`: **read it whole before starting**, and follow its steps in order. This file is what to decide and when to stop. Why each step exists is in `docs/remake-record.md`.
 
 Speak Mexican Spanish with the owner, short and plain. They judge by ear, and you cannot hear: say what you measured and that you measured it.

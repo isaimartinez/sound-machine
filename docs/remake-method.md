@@ -159,7 +159,7 @@ With names, `render` writes only those components, and **the mix stays the old o
 
 ### 7. Make the page, and try it
 
-`node scripts/remake.mjs page ref-N` writes `out/remake/ref-N.html`: "Original" and "Rehecha", the same rows, the same bar. Under 20 MB, or the file pane of the app does not open it (`--cut 0.95`).
+`node scripts/remake.mjs page ref-N` writes `out/remake/ref-N.html`: "Original" and "Remade", the same rows, the same bar. Under 20 MB, or the file pane of the app does not open it (`--cut 0.95`).
 
 - Open a copy, change version, use the solo of each row, and look for errors in the console. Do not touch the tab in which the owner is listening.
 - Switch off a row in bars where it is silent: nothing may go down. The owner heard that once as a voice that took the body of the song with it.

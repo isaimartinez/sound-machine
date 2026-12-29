@@ -246,4 +246,4 @@
 - `under` looks for a line before the bar where it comes in. The first rule found the known line, and also one in 83 of 264 searches where there could be none. That was measured by looking for the lines of one song in another. The rule that stayed fails in 3, and finds the same bars of the known line.
 - It does not see the soft tune of `ref-2`, with any of the rules tried.
 - `put` first made the whole mix again, 23 dB away from the old one, also where nothing had changed. Now it only touches the moments where the part is different, so an approved bar stays as it is.
-- Left for later, because another branch is changing that file: the synth of the voice switched off at the start, and the English names of the page in the texts of the method.
+- Left for later: in the page, the synth of the voice switched off at the start. The original voice is there too.
