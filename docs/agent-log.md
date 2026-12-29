@@ -217,3 +217,10 @@
 - A lead that shares its part with chords is still not found. It is said in [library.md](library.md) and not hidden in an average.
 - The vowels of the invented singers were in the folder of another session, and would have been lost with it. They are copied, with their hashes, to a place that no worktree owns.
 - Asked if the 8 new instruments stay, the owner said "Sí, se quedan" (2026-12-29). The sung vowels were not part of the question.
+
+## 2026-12-29: tools from Ableton and Blender for the live view
+
+- Three were built: any stretch, notes and a volume for each row. The rest is in [view-tools.md](view-tools.md). The owner has not tried them yet.
+- The first message about notes said "they are kept in this browser", and in the pane of the Claude app it was false: they lasted through a reload and were gone after closing the tab. It was seen because it was tried, and the page now says which case it is.
+- Clicks of a test in the page write to the clipboard of the owner, and the measure of the playhead sounds in their headphones. Replace `navigator.clipboard` in the page before clicking, and use an `OfflineAudioContext` for levels.
+- A page that already exists can be tried with a new viewer without rendering again: take its data and its audio out and put them in the present `page.html`. It took a second, while the heavy lock was busy for 13 minutes.

@@ -133,6 +133,7 @@ function boundsOf(kind, t) {
 const sectionAt = (t) => song.sections.findLast(({ from }) => from <= t + 1e-4) ?? song.sections[0];
 function setLoop(kind) {
   if (kind === "stretch" && !stretch) return void ($("said").textContent = "Primero marca un tramo: arrastra sobre los compases.");
+  if (kind === "stretch" && lineOf(stretch.from) > song.seconds - 0.05) return void ($("said").textContent = "Esta versión termina antes de ese tramo.");
   repeat(loop?.kind === kind ? null : kind);
 }
 function repeat(kind) {
