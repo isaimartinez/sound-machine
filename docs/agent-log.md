@@ -198,5 +198,5 @@
 
 ## 2026-12-28: ready to be public
 
-- Read the whole history, every branch and the text of every pull request before opening the repository. What was looked for and what stays visible is in [decisions.md](decisions.md), section 17.
+- Read the whole history, every branch and the text of every pull request before opening the repository. What was looked for and what stays visible is in [decisions.md](decisions.md), section 18.
 - Ran the tests in a new clone, with no recordings and no demucs: two failed that never fail here. One needed demucs, and now it is skipped without it. The other was a fault of ours: two renders at once downloaded the same recording twice, and the second found its file gone. Now the second waits for the first.

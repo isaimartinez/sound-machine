@@ -185,7 +185,18 @@ The first spec said "Nada de imitar. Ni artistas, ni canciones, ni voces reales"
 - **A remix is another thing.** It does use the separated voice of the song, because the owner asks for it: "te pediré que extraigas la voz para hacer un remix, o que la quites de la pista". It is for private use. Before one is published, tell them that it needs permission for the recording and for the song, unless it is ours.
 - **The title is the owner's.** "[Artist] type beat" uses the name of a real person. No session writes such a title by itself, and nothing may suggest that the artist took part.
 
-## 17. The repository opens as it is, and the music keeps its rights (2026-12-28)
+## 17. A finished song can be made again, to learn from it and in private (2026-12-28)
+
+The owner asked for it: "esto es mas que nada no para copiar, sino para entender como hacer algo de esa calidad de nuestro lado", and then for a method: "la idea es pasar un mp3 y que rehaga la cancion como hicimos, y extraiga el taste de la cancion". See [remake-method.md](remake-method.md).
+
+- **It is an exception to 16, and only here.** A remake copies a melody and chords. So its score, its sounds and its page stay in `out/remake/`, which git ignores, and nothing of it goes into a song of ours.
+- **The voice of the original may be heard in the page,** in rows of its own that say so. The owner asked for it, to compare.
+- **What is general is in the repository; what is of one song is not.** The scripts read, compare and draw. The score of a remake would hold the tune, so not even its numbers are here.
+- **No language model in the code.** The scripts say where ours is different. Whether it matters, and what to do, is judged by whoever follows the skill `remake-a-song`, and by the owner's ear.
+- **The checks were run on the first versions too,** to know what they would have found: 11 of 19 corrections. It is written down because a check that finds what it was made for proves little.
+- **What is learned of an artist goes to `0xisai`,** which is private, with names. Here a song is `ref-N`.
+
+## 18. The repository opens as it is, and the music keeps its rights (2026-12-28)
 
 The owner: "siento que ya es momento de hacer publico el repo". A copy without history was offered; they chose to open this one: "no tengo problema, que se usen como sample".
 
