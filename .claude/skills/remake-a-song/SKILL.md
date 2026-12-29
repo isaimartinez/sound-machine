@@ -10,7 +10,7 @@ The recipe is `docs/remake-method.md`: **read it whole before starting**, and fo
 
 Speak Mexican Spanish with the owner, short and plain. They judge by ear, and you cannot hear: say what you measured and that you measured it.
 
-**Not proven yet.** It was written from three songs. Say so if they ask, and count the rounds of corrections of every new one.
+**Not proven yet.** It was written from three songs, and tried with two: one needed one correction, and the owner has not judged the other. Say so if they ask, and count the rounds of corrections of every new one.
 
 ## Limits
 
@@ -33,24 +33,25 @@ Speak Mexican Spanish with the owner, short and plain. They judge by ear, and yo
 | Step of the method | Command | You decide |
 | --- | --- | --- |
 | 1. Apart | `npx sm apart`, `scripts/remake.mjs start` | In which bars of the voice row nobody sings |
-| 2. Read it | `scripts/remake.py look` | Open every picture. One line for each section: every sound, and what it does |
+| 2. Read it | `scripts/remake.py look`, `under` | Open every picture. One line for each section: every sound, and what it does. Then each line, before the bar where it seems to come in |
 | 3. The core sound | `scripts/remake.py again ref-N BAR` | Which sound the song is built on, and the list of its bars |
-| 4. The palette | `palette.md`; the library, `scripts/vowel.py` or a synth | One sound of ours for each role, tried alone. The core first, and then **stop** |
-| 5. The score | `score.js`, `rows.json`, `scripts/remake.mjs render` | The order in which to write it: the core first |
+| 4. The palette | `palette.md`; the library, `scripts/vowel.py` or a synth; `scripts/remake.py bands` | One sound of ours for each role, tried alone. The core first, and then **stop** |
+| 5. The score | `score.js`, `rows.json`, `scripts/remake.mjs render`; `scripts/remake.py put` for sung audio | The order in which to write it: the core first |
 | 6. The checks | `scripts/remake.py check`, `picture` | Each line: mend it, or one sentence why not |
 | 7. The page | `scripts/remake.mjs page` | |
 
-**Stop at step 4, when the core sound is made,** and send that one bar, original and ours, in the page of the song. Go on when they say that it is that sound. It is the only stop before the first version, and it is there because the main line of one song was still wrong in the eighth round.
+**Stop at step 4, when the core sound is made,** look at the `picture` of its whole phrase, and send that one bar, original and ours, in the page of the song. Go on when they say that it is that sound. It is the only stop before the first version, and it is there because the main line of one song was still wrong in the eighth round.
 If they are away, go on with the rest and say clearly that this is not confirmed.
 
-While you work, ask of every sound the five questions of the method: does it slide, is it one or two, who comes in first, where does it come back, is it in its row.
+While you work, ask of every sound the five questions of the method: does it slide, is it one or two, who comes in first and was it there before, where does it come back, is it in its row.
 
 **Before showing the first version,** go through "Before the owner hears the first version" in the method, line by line, and write what did not pass. Do not call it finished with a line in silence.
+**In the message that goes with the page,** name every row that is empty in ours and not in the song. They will see it, and it can be a real fault.
 
 ## When the owner answers
 
 - Write their words and the bar before touching anything.
-- Look at the picture of that place, theirs and ours, **row against row**. If you cannot see what they hear, say so and ask for the second where it is clearest. Do not guess from the mix.
+- Look at the picture of that place, theirs and ours, **row against row**. If you cannot see what they hear, say so and ask for the second where it is clearest. Do not guess from the mix. **Do not answer that something is not there** before looking for it with `under`: once that answer was wrong and the owner was right.
 - Look for the same thing in every bar where it comes back, and mend all of them in the same round.
 - What they approved is closed: `scripts/remake.py keep` after each change, and render only what you touched.
 - Everything goes in the same `out/remake/ref-N.html`. Never another page for a trial. Do not reload or click the tab in which they are listening.

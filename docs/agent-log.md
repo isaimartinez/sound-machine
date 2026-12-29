@@ -239,3 +239,11 @@
 - Clicks of a test in the page write to the clipboard of the owner, and the measure of the playhead sounds in their headphones. Replace `navigator.clipboard` in the page before clicking, and use an `OfflineAudioContext` for levels.
 - A page that already exists can be tried with a new viewer without rendering again: take its data and its audio out and put them in the present `page.html`. It took a second, while the heavy lock was busy for 13 minutes.
 - The owner asked for the whole interface in English. `src/remake.mjs` looks for sentences of the finished page and changes them, so translating only the viewer would have broken that without an error. Both were changed together.
+
+## 2026-12-29: what the first test of the method changed
+
+- Another session made two new songs with the skill and left 11 proposals. The owner corrected one fault in one of them, and has not judged the other.
+- `under` looks for a line before the bar where it comes in. The first rule found the known line, and also one in 83 of 264 searches where there could be none. That was measured by looking for the lines of one song in another. The rule that stayed fails in 3, and finds the same bars of the known line.
+- It does not see the soft tune of `ref-2`, with any of the rules tried.
+- `put` first made the whole mix again, 23 dB away from the old one, also where nothing had changed. Now it only touches the moments where the part is different, so an approved bar stays as it is.
+- Left for later, because another branch is changing that file: the synth of the voice switched off at the start, and the English names of the page in the texts of the method.
