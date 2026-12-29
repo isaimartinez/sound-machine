@@ -8,7 +8,7 @@ import { after, before, describe, test } from "node:test";
 
 const work = await realpath(await mkdtemp(join(tmpdir(), "sm-mcp-")));
 process.env.SM_WORK = work; // before anything reads src/folders.mjs
-const { call, TOOLS, wrong } = await import("../src/mcp-tools.mjs"), { stopAll } = await import("../src/job.mjs");
+const { call, TOOLS, wrong } = await import("../src/mcp-tools.mjs"), { stopAll } = await import("../src/job.mjs"), { growthText } = await import("../src/part-levels.mjs");
 const { ffmpegPaths, withPrograms } = await import("../src/programs.mjs"), { compileSource } = await import("../src/engines/walzer.mjs"), { declared } = await import("../src/engines/code.mjs");
 after(async () => { stopAll(); await rm(work, { recursive: true }); });
 
@@ -100,9 +100,15 @@ describe("saving, reading and verdicts", () => {
     await fails("save_score", { song: "bad", score: score({ more: "const x = sound('bd').revreb(1);" }) }, /Line 4: .*revreb/);
     await fails("save_score", { song: "bad", score: score().replace("intro 0-1", "verse 0-1") }, /name must be one of intro, build, drop, break, outro/);
     await fails("save_score", { song: "bad", score: `// @type sfx\n${score()}` }, /Only songs are made here/);
-    await fails("save_score", { song: "bad", score: score({ kick: "brakedrum:12*4" }) }, /is not in assets\.json.*tool "sounds"/s);
+    await fails("save_score", { song: "bad", score: score({ kick: "brakedrum:12*4" }) }, /These have no registered licence: "brakedrum:12"\. .*tool "sounds"/);
+    await fails("save_score", { song: "bad", score: score({ more: 'const x = note("[c4 a5]").sound("glockenspiel");' }).replace("{ kick,", "{ x, kick,").replace("drums kick", "drums kick x") }, /: "glockenspiel" on C4 A5\. /);
     await fails("save_score", { song: "bad", score: " " }, /empty/);
     assert.equal(await there("scores/bad"), false);
+  });
+  test("every note of the acoustic instruments that sounds shows can be used", { timeout: 60000 }, async () => {
+    const names = [...(await ok("sounds", { role: "acoustic" })).matchAll(/\.sound\("(\w+)"\)/g)].map(([, name]) => name), notes = Array.from({ length: 88 }, (_, i) => 21 + i);
+    assert.ok(names.includes("grand"));
+    for (const name of names) await ok("save_score", { song: "notes", score: score({ more: `const x = note("[${notes.join(" ")}]").sound("${name}");` }).replace("{ kick,", "{ x, kick,").replace("drums kick", "drums kick x") });
   });
   test("the five bad scores are stopped here too", async () => {
     for (const name of ["reads-home", "uses-network", "starts-command", "reads-environment", "never-ends"])
@@ -137,6 +143,14 @@ describe("saving, reading and verdicts", () => {
   });
 });
 
+test("a drop that does not grow, or that is quiet, is said, and one like those of the approved songs is not", () => {
+  const song = (...lufs) => growthText(["build", "drop", "drop"].map((name, i) => ({ name, bars: `${i}-${i + 1}`, lufs: lufs[i] })));
+  assert.doesNotMatch(song(-15.1, -12.8, -12.8), /\n/);
+  assert.match(song(-13.8, -13.6, -13.6), /HARDLY GROWS: 1-2 is 0\.2 dB over the build\./);
+  assert.match(song(-18, -14.4, -13), /Quiet drop: 1-2\./);
+  assert.doesNotMatch(song(null, -13, -13), /\n/);
+});
+
 describe("audio", { concurrency: 1 }, () => {
   before(async () => { await ok("save_score", { song: "loud", score: score() }); await ok("save_score", { song: "loud", score: score({ title: "Other", lead: 0.004 }) }); });
   test("a job that is cancelled leaves nothing, and the next one works", async () => {
@@ -158,12 +172,18 @@ describe("audio", { concurrency: 1 }, () => {
   test("check says what fails, how loud each part is, and when the melody is covered", async () => {
     const [good, covered] = [await ok("check", { song: "loud", version: 1 }), await ok("check", { song: "loud" })];
     assert.match(good, /no technical faults in \d+ checks/);
+    assert.match(good, /Loudness of each section, in LUFS: intro 0-1: -\d+\.\d; drop 1-2: -\d/);
     assert.match(good, /Melody \(lead\).*\nNothing covers it\./);
     assert.match(covered, /COVERED in intro 0-1, drop 1-2/);
     assert.match(covered, /only the user's ear does/);
     await fails("check", { song: "loud", melody: ["flute"] }, /no track "flute"\. It has kick, lead, pad/);
     await fails("check", { song: "said" }, /not rendered yet/);
     assert.deepEqual(await readdir(join(work, ".cache")), []);
+  });
+  test("a short fill at the end of a section is not taken for a silent part", async () => {
+    await ok("save_score", { song: "fill", score: score({ more: 'const x = sound("<[~ ~ ~ [snare_dry snare_dry]] ~>");' }).replace("{ kick,", "{ x, kick,").replace("drums kick", "drums kick x") });
+    await ok("render", { song: "fill" });
+    assert.match(await ok("check", { song: "fill" }), /^x +-\d+ +-$/m);
   });
   test("view makes one page with both versions, and answers its path and never its contents", async () => {
     const text = await ok("view", { song: "loud", versions: [1, 2] }), html = await readFile(join(work, "out/view/loud/v1-v2.html"), "utf8");
