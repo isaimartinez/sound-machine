@@ -204,3 +204,11 @@ The owner: "siento que ya es momento de hacer publico el repo". A copy without h
 - **Checked before:** no keys, no email addresses, no audio in any commit, and no title or artist of the references in the history or in the pull requests.
 - **MIT for the code, rights reserved for `scores/`.** A licence cannot be taken back from who already has it, so the music starts closed. It can be opened later.
 - **Songs that are not published stay out**, on branches too: a branch of a public repository is public.
+
+## 19. Versions are few, and not for each change (2026-12-29)
+
+The owner asked if versions were too much. A full practice would be: nobody depends on this yet. So there is one from time to time.
+
+- **0.1.0 is the first one.** The next comes with something big, like the sound library once it is approved. It stays at 0.x while the scores or the output may still change.
+- **No npm package, no changelog file and no new number for each pull request.** What changed goes in the release on GitHub.
+- **A song does not need it:** its recipe keeps the exact commit that made it.
