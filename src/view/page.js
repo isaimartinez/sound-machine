@@ -6,7 +6,7 @@ const [LINE, STRONG, TEXT, DIM, ODD] = ["line", "strong", "text", "dim", "odd"].
 const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Melodía y acordes" };
 const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
-const GROUP = 30, STEP = 0.02, CHORDS = 20;
+const GROUP = 30, STEP = 0.02, RULER = 22, LANE = 18, CHORDS = 20; // pixels, but for STEP: seconds
 const taken = () => song.type === "apart"; // a finished song that sm apart took apart: its marks are estimates
 const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of a row: a finger needs more
 // A component is on or off in all the versions at once, so the switches are for every component of any of them.
@@ -108,7 +108,9 @@ async function toggle() {
 }
 function jump(t) {
   t = Math.min(song.seconds - 0.05, Math.max(0, t));
-  if (loop && (t < loop.from || t >= loop.to)) loop = { ...boundsOf(loop.kind, t), kind: loop.kind };
+  // Out of a bar or a section, the repeat goes along. Out of a stretch it stops: the button brings the stretch back.
+  if (loop && (t < loop.from || t >= loop.to)) loop = loop.kind === "stretch" ? null : { ...boundsOf(loop.kind, t), kind: loop.kind };
+  showLoop();
   if (playing) restart(t);
   else resting = t;
   follow(t);
@@ -116,17 +118,30 @@ function jump(t) {
 }
 
 // ---- Repeat
+let stretch = null; // the last stretch that was marked, in bars from 0, so that every version has it in its place
 function boundsOf(kind, t) {
+  if (kind === "stretch") return { from: Math.max(0, lineOf(stretch.from)), to: Math.min(lineOf(stretch.to), song.seconds) };
   const b = barAt(t), section = sectionAt(t);
   return kind === "bar" ? { from: Math.max(0, lineOf(b)), to: Math.min(lineOf(b + 1), song.seconds) } : { from: section.from, to: section.to };
 }
 const sectionAt = (t) => song.sections.findLast(({ from }) => from <= t + 1e-4) ?? song.sections[0];
 function setLoop(kind) {
-  loop = loop?.kind === kind ? null : { ...boundsOf(kind, position()), kind };
-  $("loopBar").ariaPressed = loop?.kind === "bar";
-  $("loopSection").ariaPressed = loop?.kind === "section";
+  if (kind === "stretch" && !stretch) return void ($("said").textContent = "Primero marca un tramo: arrastra sobre los compases.");
+  repeat(loop?.kind === kind ? null : kind);
+}
+function repeat(kind) {
+  const t = position();
+  loop = kind && { ...boundsOf(kind, t), kind };
+  if (loop && (t < loop.from - 1e-4 || t >= loop.to)) return jump(loop.from);
+  showLoop();
   if (playing) restart();
   drawAll();
+}
+const showLoop = () => { for (const [id, kind] of [["loopBar", "bar"], ["loopSection", "section"], ["loopStretch", "stretch"]]) $(id).ariaPressed = loop?.kind === kind; };
+/** An arrow moves one bar. In a stretch that repeats it goes around, and does not leave it. */
+function step(bars) {
+  const t = position() + bars * song.bar, size = loop?.to - loop?.from;
+  jump(loop?.kind === "stretch" ? loop.from + ((((t - loop.from) % size) + size) % size) : t);
 }
 
 // ---- Rows
@@ -135,7 +150,7 @@ let chosen = 0, first = 0, row = 24, marks = [], picked = null;
 const lineOf = (b) => (song.first ?? 0) + b * song.bar, barAt = (t) => Math.floor((t - (song.first ?? 0)) / song.bar + 1e-4);
 const lowest = () => ((song.first ?? 0) > song.bar / 50 ? -1 : 0), bars = () => Math.ceil((song.seconds - (song.first ?? 0)) / song.bar - 1e-4);
 const count = () => +$("zoom").value || bars() - lowest();
-const rowsAt = () => 22 + (song.chords ? CHORDS : 0);
+const rowsAt = () => RULER + LANE + (song.chords ? CHORDS : 0);
 const struck = (track) => track.group === "drums" || track.struck; // its marks are hits, with no length and no pitch
 const controls = []; // a switch and a Solo button for each group and each row
 /** `key` is the id of a component for a row and the name for a group. A group is also the components that only other versions have. */
@@ -259,7 +274,8 @@ function drawOneMap({ canvas, song: { level, seconds, sections }, song: drawn })
     g.fillStyle = TEXT;
     if (g.measureText(name).width + 8 < x(to - from)) g.fillText(name, x(from) + 5, 12);
   }
-  if (loop && now) { g.strokeStyle = TEXT; g.strokeRect(x(loop.from) + 0.5, 0.5, Math.max(3, x(loop.to - loop.from) - 1), tall - 1); }
+  const marked = drag?.now ?? loop;
+  if (marked && now) { g.strokeStyle = TEXT; g.strokeRect(x(marked.from) + 0.5, 0.5, Math.max(3, x(marked.to - marked.from) - 1), tall - 1); }
 }
 
 function drawView() {
@@ -286,6 +302,8 @@ function drawView() {
   }
   for (const s of song.sections) if (s.from >= from && s.from < from + width()) { g.fillStyle = TEXT; g.fillRect(x(s.from), 0, 2, height); }
 
+  g.fillStyle = "#1b1f23";
+  g.fillRect(0, RULER, w, LANE - 2);
   for (const { name, from: a, to } of song.chords ?? []) if (to > from && a < from + width()) {
     const left = Math.max(0, x(a)), wide = Math.min(w, x(to)) - left;
     g.fillStyle = "#252b30";
@@ -323,11 +341,20 @@ function drawView() {
 
 function drawOver() {
   const t = position(), height = tracks.at(-1).y + tracks.at(-1).h, [g, w] = fit($("over"), height), x = ((t - start()) / width()) * w;
-  if (loop) {
-    const [a, b] = [loop.from, loop.to].map((s) => Math.max(0, Math.min(w, ((s - start()) / width()) * w)));
-    g.fillStyle = "rgba(0,0,0,.38)";
-    g.fillRect(0, 0, a, height);
-    g.fillRect(b, 0, w - b, height);
+  const marked = drag?.now ?? loop, kept = marked ?? (stretch && boundsOf("stretch"));
+  if (kept && kept.to > kept.from) {
+    const [a, b] = [kept.from, kept.to].map((s) => Math.max(0, Math.min(w, ((s - start()) / width()) * w)));
+    if (marked) {
+      g.fillStyle = "rgba(0,0,0,.38)";
+      g.fillRect(0, RULER + LANE, a, height);
+      g.fillRect(b, RULER + LANE, w - b, height);
+    }
+    if (b > a) { // the brace of what repeats, or of the stretch that can be repeated again
+      g.fillStyle = marked ? TEXT : STRONG;
+      g.fillRect(a, RULER + 5, b - a, 5);
+      if (kept.from >= start() - 1e-4) g.fillRect(a, RULER, 4, LANE - 2);
+      if (kept.to <= start() + width() + 1e-4) g.fillRect(b - 4, RULER, 4, LANE - 2);
+    }
   }
   g.fillStyle = "#fff";
   if (playing) for (const { track, hit, ...m } of marks) if (heard(track) && t >= hit.t && t < hit.t + Math.max(hit.d, 0.09)) g.fillRect(m.x - 1, m.y - 1, m.w + 2, m.h + 2);
@@ -388,8 +415,54 @@ $("stage").onclick = (event) => {
 $("stage").onmousemove = (event) => {
   const mark = markAt(event);
   $("stage").title = mark ? describe(song, mark.track, mark.hit) : "";
-  $("stage").style.cursor = mark ? "copy" : "pointer";
+  $("stage").style.cursor = drag?.moved || edgeAt(event, $("stage"), start(), width()) ? "ew-resize" : mark ? "copy" : "pointer";
 };
+
+// ---- A stretch: a drag marks it, and its edges can be dragged. A finger scrolls the page instead.
+const DRAG = 6; // pixels: less than that is a click
+let drag = null, dragged = false;
+/** What a drag holds on to: whole bars from far away, beats at 4 bars, sixteenths at 1 or 2. */
+const gridStep = () => (count() > 4 ? 1 : count() > 2 ? 1 / 4 : 1 / 16);
+const barOf = (t) => (t - lineOf(0)) / song.bar;
+/** The edge of the stretch that repeats under the mouse, on an element that shows `seconds` of the song from `from`. */
+function edgeAt({ clientX }, element, from, seconds) {
+  if (loop?.kind !== "stretch") return null;
+  const { left, width: wide } = element.getBoundingClientRect(), far = (edge) => Math.abs(left + ((loop[edge] - from) / seconds) * wide - clientX);
+  const edge = far("from") < far("to") ? "from" : "to";
+  return far(edge) < DRAG ? edge : null;
+}
+function markOn(element, from, seconds, grid, open = () => true) {
+  const at = ({ clientX }) => { const { left, width: wide } = element.getBoundingClientRect(); return barOf(from() + Math.max(0, Math.min(1, (clientX - left) / wide)) * seconds()); };
+  element.addEventListener("pointerdown", (event) => {
+    dragged = false;
+    if (event.button || event.pointerType === "touch" || !open()) return;
+    drag = { element, x: event.clientX, at: at(event), edge: edgeAt(event, element, from(), seconds()) };
+  });
+  element.addEventListener("pointermove", (event) => {
+    if (drag?.element !== element || (!drag.moved && Math.abs(event.clientX - drag.x) < DRAG)) return;
+    if (!drag.moved) element.setPointerCapture(event.pointerId);
+    drag.moved = true;
+    const wanted = drag.edge ? withEdge(stretch, drag.edge, at(event), grid()) : stretchOf(drag.at, at(event), grid());
+    drag.stretch = { from: Math.max(lowest(), Math.min(wanted.from, bars() - grid())), to: Math.min(bars(), wanted.to) };
+    drag.now = { from: Math.max(0, lineOf(drag.stretch.from)), to: Math.min(song.seconds, lineOf(drag.stretch.to)) };
+    $("said").textContent = stretchText(drag.stretch, song);
+    drawMap();
+    drawOver();
+  });
+  element.addEventListener("pointerup", () => {
+    const { moved, stretch: made } = drag ?? {};
+    drag = null;
+    if (!moved) return;
+    dragged = true; // the click that comes now is the end of the drag
+    stretch = made;
+    repeat("stretch");
+    copy([song.name, stretchText(stretch, song)].join(" · "));
+  });
+  element.addEventListener("pointercancel", () => { drag = null; drawAll(); });
+  element.addEventListener("click", (event) => { if (dragged) event.stopImmediatePropagation(); dragged = false; }, true);
+}
+markOn($("stage"), start, width, gridStep);
+markOn($("map"), () => 0, () => song.seconds, () => 1);
 $("map").onclick = (event) => jump((event.offsetX / $("map").clientWidth) * song.seconds);
 
 // ---- Versions
@@ -401,6 +474,8 @@ function change(next) {
   show(next);
   const t = Math.max(0, Math.min(song.seconds - 0.05, lineOf(bar)));
   if (loop) loop = { ...boundsOf(loop.kind, t), kind: loop.kind };
+  if (loop && loop.to - loop.from < 0.05) loop = null; // a shorter version may not have those bars
+  showLoop();
   choose(tracks.findIndex((track) => idOf(track) === name));
   if (ctx) route(true); // before anything of this version sounds
   if (playing) restart(t, when);
@@ -418,20 +493,21 @@ function show(next) {
     line.firstChild.ariaPressed = own === song;
   }
   $("names").firstElementChild.style.height = `${rowsAt()}px`;
-  $("names").firstElementChild.textContent = song.chords ? "Acordes (estimados)" : "";
+  $("names").firstElementChild.replaceChildren(...["Tramo: arrastra aquí", ...(song.chords ? ["Acordes (estimados)"] : [])].map((textContent) => Object.assign(document.createElement("span"), { textContent })));
   $("odd").hidden = taken();
   $("more").textContent = song.about ?? (song.silent.length ? `No suenan en esta versión: ${song.silent.join(", ")}.` : "");
 }
 if (versions.length > 1) {
   $("map").hidden = true;
   $("change").hidden = false;
-  $("hint").append(" · V versión");
+  $("keys").firstElementChild.append(Object.assign(document.createElement("dt"), { textContent: "V" }), Object.assign(document.createElement("dd"), { textContent: "la siguiente versión" }));
   maps = versions.map((version, i) => {
     const line = document.createElement("div"), button = Object.assign(document.createElement("button"), { textContent: `${i + 1}. ${version.label}`, title: version.label });
     const canvas = Object.assign(document.createElement("canvas"), { role: "img", ariaLabel: `Toda la versión ${version.label}. Un clic la abre; si ya está abierta, salta a ese punto.` });
     line.className = "version";
     button.onclick = () => change(version);
     canvas.onclick = (event) => (version === song ? jump((event.offsetX / canvas.clientWidth) * song.seconds) : change(version));
+    markOn(canvas, () => 0, () => song.seconds, () => 1, () => version === song);
     line.append(button, canvas);
     $("versions").append(line);
     return { canvas, song: version, line };
@@ -441,14 +517,15 @@ $("play").onclick = toggle;
 $("all").onclick = hearAll;
 $("loopBar").onclick = () => setLoop("bar");
 $("loopSection").onclick = () => setLoop("section");
+$("loopStretch").onclick = () => setLoop("stretch");
 $("here").onclick = copyMoment;
 $("zoom").onchange = () => { first = -count(); follow(position()); drawAll(); };
 
 const KEYS = {
-  Space: toggle, ArrowRight: () => jump(position() + song.bar), ArrowLeft: () => jump(position() - song.bar),
+  Space: toggle, ArrowRight: () => step(1), ArrowLeft: () => step(-1),
   ArrowDown: () => choose(chosen + 1), ArrowUp: () => choose(chosen - 1),
   KeyS: () => press(chosen, "solo"), KeyM: () => press(chosen, "flip"),
-  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyC: copyMoment,
+  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyT: () => setLoop("stretch"), KeyC: copyMoment,
   KeyV: () => change(versions[(versions.indexOf(song) + 1) % versions.length]),
 };
 addEventListener("keydown", (event) => {
@@ -486,7 +563,10 @@ async function load() {
 }
 show(song);
 document.body.classList.toggle("taken", taken());
-if (taken()) $("hint").textContent = $("hint").textContent.replace("3 melodía", "3 voz · 4 melodía");
+if (taken()) {
+  $("groupKeys").previousElementSibling.textContent = "1 2 3 4";
+  $("groupKeys").textContent = "batería, bajo, voz, melodía y acordes";
+}
 choose(0);
 follow(0);
 layout();

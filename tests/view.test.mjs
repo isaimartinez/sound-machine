@@ -11,7 +11,7 @@ import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { dataOf, misplaced, pack, songData, versionOf, viewScore } from "../src/view.mjs";
-import { clock, describe, oddBars, placeOf, positionAt, switches } from "../src/view/timeline.js";
+import { clock, describe, oddBars, placeOf, positionAt, stretchOf, stretchText, switches, withEdge } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 let folder;
@@ -137,6 +137,25 @@ test("the place of a hit, as it is copied", () => {
   const song = { name: "x", bar: 1.875 };
   assert.equal(describe(song, { name: "ticks", label: "Hi-hats", group: "drums" }, { t: 32.5 }), "x · Hi-hats (ticks) · 0:32.50 · compás 18, tiempo 2.33");
   assert.equal(describe(song, { name: "wall", label: "wall", group: "melody" }, { t: 30, note: 61 }), "x · wall · 0:30.00 · compás 17, tiempo 1 · nota C#4");
+});
+
+test("a drag marks every bar that it touches, in either direction, and its edges move by steps", () => {
+  assert.deepEqual(stretchOf(33.4, 35.2, 1), { from: 33, to: 36 });
+  assert.deepEqual(stretchOf(35.2, 33.4, 1), { from: 33, to: 36 });
+  assert.deepEqual(stretchOf(33, 36, 1), { from: 33, to: 36 }); // on the lines: no bar more
+  assert.deepEqual(stretchOf(33.4, 33.4, 1), { from: 33, to: 34 });
+  assert.deepEqual(stretchOf(-0.3, 1.5, 1), { from: -1, to: 2 }); // what sounds before bar 1
+  assert.deepEqual(withEdge({ from: 33, to: 36 }, "to", 37.6, 1), { from: 33, to: 38 });
+  assert.deepEqual(withEdge({ from: 33, to: 36 }, "from", 40, 1), { from: 35, to: 36 }); // it does not turn around
+});
+
+test("a stretch is said in bars, with the last one inside, and with its seconds", () => {
+  const song = { bar: 2, seconds: 71 };
+  assert.equal(stretchText({ from: 33, to: 36 }, song), "compases 34 a 36 · 1:06.00 a 1:11.00"); // the song ends before the bar does
+  assert.equal(stretchText({ from: 33, to: 34 }, song), "compás 34 · 1:06.00 a 1:08.00");
+  assert.equal(stretchText({ from: 11.25, to: 11.5 }, song), "del compás 12, tiempo 2 al compás 12, tiempo 3 · 0:22.50 a 0:23.00");
+  assert.equal(stretchText({ from: 0, to: 2 }, { ...song, first: 0.5 }), "compases 1 a 2 · 0:00.50 a 0:04.50");
+  assert.equal(stretchText({ from: 0, to: 2 }, { ...song, loose: true }), "0:00.00 a 0:04.00");
 });
 
 test("the playhead follows the passes that were sent, repeats included", () => {

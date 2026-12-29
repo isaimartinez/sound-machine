@@ -23,7 +23,8 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | --- | --- | --- |
 | Play and pause | Play | space |
 | Jump | an empty place, or the drawing of the whole song | ← → one bar |
-| Repeat | Repetir compás, Repetir sección | R, the bar |
+| Repeat a bar or a section | Repetir: Compás, Sección | R, the bar |
+| Mark any stretch, repeat it and copy it | drag over the bars, or over the drawing of the whole song | T, stop and repeat again |
 | Silence one, or a whole group | its switch; a group with some on goes to all on first | ↑ ↓ to choose the row, then M; 1 drums, 2 bass, 3 melody |
 | Hear only one, or only a group | Solo; again to go back to what there was | ↑ ↓, then S |
 | Hear everything again | Oír todo | 0 |
@@ -31,7 +32,10 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Open another version | its name, or its drawing | V, the next one |
 | Copy the moment that sounds | Copiar momento | C |
 
-What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 19, tiempo 2.75`. Beat 2.75 is three quarters of the way from 2 to 3.
+A drag marks every bar that it touches; at 4 bars on the screen it goes by beats, and at 1 or 2 by sixteenths. The edges of the stretch can be dragged. A click outside stops the repeat, and Tramo brings it back.
+While it repeats, the arrows go around inside. Another version repeats the same bars. A finger scrolls and does not mark. All the keys are in the button Teclas.
+
+What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 19, tiempo 2.75`, and for a stretch `festival-zither-long · compases 26 a 34 · 0:46.88 a 1:03.75`, with bar 34 inside. Beat 2.75 is three quarters of the way from 2 to 3.
 
 ## Several versions
 

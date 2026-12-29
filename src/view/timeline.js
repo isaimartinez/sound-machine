@@ -18,6 +18,24 @@ export const placeText = (t, { bar, first = 0, loose }) => {
   return `compás ${place.bar}, tiempo ${+place.beat.toFixed(2)}`;
 };
 
+/** The stretch that a drag from `a` to `b` marks, in bars from 0: every step of the grid that it touches, and one at least. */
+export function stretchOf(a, b, step) {
+  const from = Math.floor(Math.min(a, b) / step + 1e-6) * step, to = Math.ceil(Math.max(a, b) / step - 1e-6) * step;
+  return { from, to: Math.max(to, from + step) };
+}
+/** A stretch with its start ("from") or its end ("to") at the step closest to `at`, and never shorter than a step. */
+export const withEdge = ({ from, to }, edge, at, step) => {
+  const near = Math.round(at / step) * step;
+  return edge === "from" ? { from: Math.min(near, to - step), to } : { from, to: Math.max(near, from + step) };
+};
+/** Whole bars are said as people do: bars 34 to 36 are three, with the last one inside. */
+export function stretchText({ from, to }, song) {
+  const [a, b] = [from, to].map((at) => (song.first ?? 0) + at * song.bar), times = `${clock(Math.max(0, a))} a ${clock(Math.min(song.seconds ?? b, b))}`;
+  if (song.loose) return times;
+  if (Number.isInteger(from) && Number.isInteger(to)) return `${to - from === 1 ? `compás ${to}` : `compases ${from + 1} a ${to}`} · ${times}`;
+  return `del ${placeText(a, song)} al ${placeText(b, song)} · ${times}`;
+}
+
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 export const noteName = (note) => `${NOTES[Math.round(note) % 12]}${Math.floor(Math.round(note) / 12) - 1}`;
 
