@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -89,26 +89,26 @@ footer button{padding:2px 9px;flex:none}
 </head>
 <body>
 <header>
-<div class="bar"><h1>{{title}}</h1><span id="note" role="status">Cargando…</span></div>
+<div class="bar"><h1>{{title}}</h1><span id="note" role="status">Loading…</span></div>
 <div class="bar">
 <button id="play" disabled>Play</button><div id="time"></div>
-<button id="all" disabled>Oír todo</button>
-<span class="of">Repetir</span><button id="loopBar" aria-pressed="false" aria-label="Repetir compás">Compás</button><button id="loopSection" aria-pressed="false" aria-label="Repetir sección">Sección</button><button id="loopStretch" aria-pressed="false" aria-label="Repetir tramo" title="Arrastra sobre los compases para marcar el tramo">Tramo</button>
-<button id="here">Copiar momento</button><button id="write" title="Escribe qué oyes en este momento, en el tramo que se repite o en el golpe que elegiste">Apuntar</button>
-<select id="zoom" aria-label="Compases a la vista"><option value="1">1 compás</option><option value="2">2 compases</option><option value="4">4 compases</option><option value="8" selected>8 compases</option><option value="16">16 compases</option><option value="0">Todo</option></select>
+<button id="all" disabled>Hear all</button>
+<span class="of">Loop</span><button id="loopBar" aria-pressed="false" aria-label="Loop bar">Bar</button><button id="loopSection" aria-pressed="false" aria-label="Loop section">Section</button><button id="loopStretch" aria-pressed="false" aria-label="Loop range" title="Drag over the bars to mark the range">Range</button>
+<button id="here">Copy moment</button><button id="write" title="Write what you hear at this moment, in the range that loops or on the hit you picked">Comment</button>
+<select id="zoom" aria-label="Bars in view"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option><option value="0">All</option></select>
 </div>
-<canvas id="map" role="img" aria-label="Toda la canción. Un clic salta a ese punto."></canvas>
-<div id="versions" role="group" aria-label="Versiones"></div>
+<canvas id="map" role="img" aria-label="The whole song. A click jumps to that point."></canvas>
+<div id="versions" role="group" aria-label="Versions"></div>
 </header>
-<main id="grid"><div id="names"><div class="top"></div></div><div id="stage"><canvas id="view" role="img" aria-label="Los golpes y notas de cada componente"></canvas><canvas id="over" aria-hidden="true"></canvas></div></main>
-<p class="help" id="change" hidden>Un clic en otra versión cambia en ese mismo instante, y lo que apagaste o dejaste en solo sigue igual. Todas suenan igual de fuerte. Tecla V: la siguiente.</p>
-<p class="help">Un clic en un golpe lo copia. Un clic en un espacio vacío salta ahí. Arrastra sobre los compases, o sobre el dibujo de toda la canción, para marcar un tramo: se repite y se copia; sus orillas se pueden mover. Apuntar guarda lo que escribas en ese lugar, y copia todos tus apuntes juntos para pegarlos en el chat. El número junto a cada nombre es su volumen: arrástralo para subirlo o bajarlo, y doble clic lo regresa a 0. <span id="odd"><span class="odd">Compás marcado en morado</span>: en ese compás la batería no repite el ritmo que más usa en esa sección.</span></p>
+<main id="grid"><div id="names"><div class="top"></div></div><div id="stage"><canvas id="view" role="img" aria-label="The hits and notes of each component"></canvas><canvas id="over" aria-hidden="true"></canvas></div></main>
+<p class="help" id="change" hidden>A click on another version switches at that same moment, and what you muted or soloed stays that way. They all play equally loud. Key V: the next one.</p>
+<p class="help">Click a hit to copy it. Click an empty space to jump there. Drag over the bars, or over the drawing of the whole song, to mark a range: it loops and is copied, and you can move its edges. Comment saves what you write in that place, and copies all your comments together to paste in the chat. The number beside each name is its volume: drag it to turn it up or down, and double-click to put it back to 0. <span id="odd"><span class="odd">Bar marked in purple</span>: there the drums do not repeat the rhythm they play most in that section.</span></p>
 <p class="help" id="more" style="white-space:pre-line"></p>
-<footer><div id="said" role="status">Haz clic en el golpe que suene raro y pégalo en el chat.</div>
-<form id="writing" hidden><label id="noteAt" for="noteText"></label><input id="noteText" autocomplete="off" placeholder="¿Qué oyes? Enter guarda, Esc cancela"><button>Guardar</button></form>
-<button id="notesButton" popovertarget="notes" disabled>Apuntes</button><button popovertarget="keys">Teclas</button></footer>
-<div id="notes" class="panel" popover><ol></ol><button id="copyNotes">Copiar todos</button><p id="kept"></p></div>
-<div id="keys" class="panel" popover><dl><dt>Espacio</dt><dd>play y pausa</dd><dt>← →</dt><dd>un compás</dd><dt>↑ ↓</dt><dd>elegir renglón</dd><dt>S</dt><dd>oír solo ese renglón</dd><dt>M</dt><dd>callar ese renglón</dd><dt>+ −</dt><dd>volumen de ese renglón</dd><dt>1 2 3</dt><dd id="groupKeys">batería, bajo, melodía</dd><dt>0</dt><dd>oír todo</dd><dt>R</dt><dd>repetir el compás</dd><dt>T</dt><dd>repetir el tramo marcado</dd><dt>C</dt><dd>copiar el momento</dd><dt>A</dt><dd>apuntar lo que oyes</dd></dl></div>
+<footer><div id="said" role="status">Click the hit that sounds wrong and paste it in the chat.</div>
+<form id="writing" hidden><label id="noteAt" for="noteText"></label><input id="noteText" autocomplete="off" placeholder="What do you hear? Enter saves, Esc cancels"><button>Save</button></form>
+<button id="notesButton" popovertarget="notes" disabled>Comments</button><button popovertarget="keys">Keys</button></footer>
+<div id="notes" class="panel" popover><ol></ol><button id="copyNotes">Copy all</button><p id="kept"></p></div>
+<div id="keys" class="panel" popover><dl><dt>Space</dt><dd>play and pause</dd><dt>← →</dt><dd>one bar</dd><dt>↑ ↓</dt><dd>choose a row</dd><dt>S</dt><dd>solo that row</dd><dt>M</dt><dd>mute that row</dd><dt>+ −</dt><dd>volume of that row</dd><dt>1 2 3</dt><dd id="groupKeys">drums, bass, melody</dd><dt>0</dt><dd>hear all</dd><dt>R</dt><dd>loop the bar</dd><dt>T</dt><dd>loop the marked range</dd><dt>C</dt><dd>copy the moment</dd><dt>A</dt><dd>comment on what you hear</dd></dl></div>
 <script id="data" type="application/json">{{data}}</script>
 {{audio}}
 <script>

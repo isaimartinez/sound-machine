@@ -16,20 +16,22 @@ No separated audio goes into a song of ours. See decisions 15 and 16 in [decisio
 
 ## What the page shows
 
+The rows had Spanish names until 2026-12-29, and the older records use them: "Lo que sobra" is Leftovers, "Línea principal" is Main line, "Segunda línea" is Second line, "Acordes" is Chords, "Fondo" is Background and "Lo demás" was Melody and chords.
+
 | Row | Where it comes from | Marks |
 | --- | --- | --- |
-| Kick, Snare o clap, Hats y agudos | A **split** of the drums | Each hit |
-| Otro golpe grave | A split, only when there is one | Hits of a low drum that is higher than the kick. Which drum it is, nobody knows |
-| Lo que sobra | What no hit explains: toms, noise, hand drums, leftovers | None |
-| Bajo | **Separated** by the model | Estimated notes, with their names |
-| Voz | Separated | Where something sounds, not the words or the notes. A phrase 24 dB or more under the song is a leftover and is not marked |
-| Línea principal | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
-| Segunda línea | A split, only when two tunes sound at once: the lower of the two, or the arpeggio under a long note | Its notes |
-| Acordes | The other notes of the rest: chords and whatever else plays at once. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
-| Fondo | What no written note explains: air, noise, tails of reverb, effects, and some of the body of the chords | None |
+| Kick, Snare or clap, Hats and highs | A **split** of the drums | Each hit |
+| Other low hit | A split, only when there is one | Hits of a low drum that is higher than the kick. Which drum it is, nobody knows |
+| Leftovers | What no hit explains: toms, noise, hand drums, leftovers | None |
+| Bass | **Separated** by the model | Estimated notes, with their names |
+| Voice | Separated | Where something sounds, not the words or the notes. A phrase 24 dB or more under the song is a leftover and is not marked |
+| Main line | A **split** of the rest: the note that is heard most, with its overtones | Its notes. The octave can be wrong |
+| Second line | A split, only when two tunes sound at once: the lower of the two, or the arpeggio under a long note | Its notes |
+| Chords | The other notes of the rest: chords and whatever else plays at once. The row is 2.5 times as tall | Its notes, several at once: long for a held chord, short for an arpeggio or a stab. Some are missing and some are not there |
+| Background | What no written note explains: air, noise, tails of reverb, effects, and some of the body of the chords | None |
 
-Each row says "separado", "división", or "casi nada" when it is 30 dB or more under the song. Above them, an estimated chord for each stretch, and the sections by how full they are: a computer hears that, not which one is the hook.
-With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest, which the page calls "Melodía y acordes" (until 2026-12-28, "Lo demás").
+Each row says "separated", "split", or "almost nothing" when it is 30 dB or more under the song. Above them, an estimated chord for each stretch, and the sections by how full they are: a computer hears that, not which one is the hook.
+With everything on, it plays the original file. With anything off, it plays the parts, in mono. The controls are the ones of the live view, with 3 for the voice and 4 for the rest, which the page calls "Melody and chords".
 
 A song without a steady beat of four gets a line every few seconds, and no bars or chords.
 
@@ -44,11 +46,11 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
    Each passage counts against its own loudness. The row takes the sound around that note and its overtones.
    Where that line leaps ten semitones or more all the time, two tunes are playing: then two are followed at once, and the upper one is the main one. Where only one of them really sounds, it is the main one.
    A long note over an arpeggio is found in another way: what stays for half a second is followed apart from what comes and goes. The long one is the main one.
-7. The notes of "Acordes" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
-   A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. Those under 130 ms are left out when they are soft or come two or more at once: they are the attack of a sound. The notes that "Línea principal" already has are left out.
-8. In what the line leaves, what is around those notes or stands out of its surroundings while they sound is "Acordes", and what is spread is "Fondo". The rows add up to the separated part.
+7. The notes of "Chords" come from the whole separated rest. Each note is one fixed sound, itself and its overtones, and the spectrum is explained as a sum of them (non-negative factorisation, 50 rounds, no chance).
+   A note is written when it has 42 % or more of the loudest one of its moment, for 90 ms or more. Those under 130 ms are left out when they are soft or come two or more at once: they are the attack of a sound. The notes that "Main line" already has are left out.
+8. In what the line leaves, what is around those notes or stands out of its surroundings while they sound is "Chords", and what is spread is "Background". The rows add up to the separated part.
 
-**When the model takes a synth for a voice**, say so: `sm apart song.mp3 --not-voice 1-10,94-103`. What it had put in "Voz" in those bars goes to the rest and is split like it. The folder of the song remembers it, `--not-voice none` forgets it, and the page says that it was corrected by hand.
+**When the model takes a synth for a voice**, say so: `sm apart song.mp3 --not-voice 1-10,94-103`. What it had put in "Voice" in those bars goes to the rest and is split like it. The folder of the song remembers it, `--not-voice none` forgets it, and the page says that it was corrected by hand.
 Nothing in the sound tells them apart for sure: in `ref-1` a hum that the owner hears as a synth is separated as a voice every time that it plays.
 
 What stays on disk is the page, `apart.json`, and the four separated parts in FLAC, so that a second run does not separate again. The rows are inside the page.
@@ -63,7 +65,7 @@ The limits of the hits were chosen while looking at the first five songs, and th
 
 **The audio of each row.** First, how much of what sounds in the row belongs there; then, how much of the true part is in it, and not in other rows. In brackets, a row for a part that the song does not have: its level under the song.
 
-| Song | drums | kick | snare | hats | lo que sobra + otro golpe grave | bass | other | vocals |
+| Song | drums | kick | snare | hats | leftovers + other low hit | bass | other | vocals |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | big-room-2 | 82%, 84% | 79%, 88% | 73%, 58% | 78%, 80% | 47%, 23% | 70%, 77% | 86%, 90% | (-61 dB) |
 | drum-and-bass-2 | 95%, 96% | 95%, 96% | 81%, 72% | 52%, 48% | (-18 dB) | 84%, 83% | 80%, 87% | (-60 dB) |
@@ -106,7 +108,7 @@ In `festival-zither-long-voice`, with two sung takes on top, the voice sounds in
 The owner asked for it in two steps: "veo mucho valor en que desmenuzes 'Lo demás' tambien", and then, with "Acordes y fondo" as one row, "me gustaría que se separara acordes de fondo". Measured against each synth rendered alone (`node scripts/apart_tracks.mjs scores/…`).
 "Before" is how much of the separated rest was tune, chords or noise: a row has to be purer than that to be worth something. The method was chosen on these songs, and looking at `ref-1` and `ref-5`.
 
-| Song | there is a tune | before: tune, chords, noise | Línea principal: right, caught | Acordes: right, caught | Fondo: right, caught | a note is written | right note | right octave | written with no tune |
+| Song | there is a tune | before: tune, chords, noise | Main line: right, caught | Chords: right, caught | Background: right, caught | a note is written | right note | right octave | written with no tune |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | round-7 | 94% | 8%, 89%, 0% | 8%, 45% | 69%, 57% | 1%, 39% | 95% | 42% | 26% | 28% |
 | piano-wall-full | 89% | 31%, 58%, 0% | 24%, 42% | 46%, 54% | 0%, 25% | 96% | 85% | 80% | 83% |
@@ -122,8 +124,8 @@ The owner asked for it in two steps: "veo mucho valor en que desmenuzes 'Lo dem�
 
 - **When the tune leads, it works:** in nine of the eleven songs the note is right 78 to 98 % of the time, without counting the octave.
 - **When the tune is buried, it does not:** in `round-7` the note is right 42 % of the time and the row holds 8 % of tune.
-- **It still writes notes where there is no tune**, in 28 to 83 % of that time. That is why the row is called "Línea principal" and not "Melodía".
-- **"Fondo" cannot be judged with these songs:** noise is less than 1 % of the rest in all of them. With a noise sweep added 9 dB under the rest of six songs, 26 % of the row was that sweep and it held 34 % of it; the remainder was the body of the chords. So it is where air, noise and tails go, and not a clean part. Its column is from before the second line.
+- **It still writes notes where there is no tune**, in 28 to 83 % of that time. That is why the row is called "Main line" and not "Melody".
+- **"Background" cannot be judged with these songs:** noise is less than 1 % of the rest in all of them. With a noise sweep added 9 dB under the rest of six songs, 26 % of the row was that sweep and it held 34 % of it; the remainder was the body of the chords. So it is where air, noise and tails go, and not a clean part. Its column is from before the second line.
 
 What changed on 2026-12-28 with the feedback on `ref-1` and `ref-5`, on the same eleven songs:
 
@@ -154,7 +156,7 @@ Tried and left out: splitting by how long a sound stays, or by how much it stand
 
 **A tune that takes turns with the chords.** In the full parts of `ref-1` the chords have the first half of each bar and the tune the second half. The line went on through the chords, on their top or lowest note, and left holes in the tune.
 
-- Where a passage may have two lines and only one sounds, its note has to be heard 1.35 times as clearly as any other, and not nine semitones or more under the rest of the tune. If not, it goes to "Acordes".
+- Where a passage may have two lines and only one sounds, its note has to be heard 1.35 times as clearly as any other, and not nine semitones or more under the rest of the tune. If not, it goes to "Chords".
 - In the 32 full bars of `ref-1`, the notes of the line in the first half of the bar went from 49 to 25, and in the second half from 89 to 106. Bars 41, 45 and 87 have their first notes and the right octave now.
 - **The holes that are left are where the chords play alone.** Some notes of the chords are still in the line.
 - The limits were chosen on `ref-1`, so it has no measure of its own. `ref-5` did not change in any note. In `ref-2` the line of bars 5 to 12, which is weak, lost 18 notes and has 9 new ones. In our songs no figure moved more than one point.
@@ -197,7 +199,7 @@ Both rows of the rest against the notes of the score, every 10 ms, without the o
 Tried on the same feedback, and left out:
 
 - **Its audio in two, long notes and short ones.** In `melodic-house` the short row was 57 % pure, from 18 %. In the other four songs it was less pure than the part it came from.
-- **A row for the rises.** In eight songs of ours with a noise sweep, half of them keep nearly all of it in the drums. What stays held in the drums and gets louder little by little was at best 26 % sweep on average, with 23 % of the sweep in it. The other three quarters would be cymbals and hats under a wrong name. So a rise is still shared between "Hats y agudos", "Lo que sobra" and the rest.
+- **A row for the rises.** In eight songs of ours with a noise sweep, half of them keep nearly all of it in the drums. What stays held in the drums and gets louder little by little was at best 26 % sweep on average, with 23 % of the sweep in it. The other three quarters would be cymbals and hats under a wrong name. So a rise is still shared between "Hats and highs", "Leftovers" and the rest.
 - **Cleaning the voice with a second model**, so that the synths behind it go back to the rest. On our songs the voice gains 0.2 dB. In `ref-2` and `ref-5` what would move is 13 to 36 dB under the rest. The voice stays as the owner liked it.
 - **Filling what the voice covers from other bars**, where nobody sings: no gain, and the notes of the line came out worse.
 
@@ -232,7 +234,7 @@ Measured on 37 s of five songs of ours, with a sung take on top, 4 dB under the 
 - **A voice that is not there.** Without a singer, the loud lead of `festival-zither-long` and the supersaws of both future bass songs land in the voice row, only 14 to 16 dB under the song. The page warns about it, but cannot tell.
 - **The snare.** Soft ghost hits and rolls are missed, and what the row holds is often half other drums.
 - **The hats.** Those on top of a kick or a snare are missed, and a guiro or a noise sweep gives extra ones.
-- **Lo que sobra** rarely holds the true percussion. It is a row for leftovers.
+- **Leftovers** rarely holds the true percussion. It is a row for leftovers.
 - **A rise of noise** has no row: see "The notes of the rest".
 - **Short bass notes.** Notes of 50 ms and quick repeats of one note are lost. In `drum-and-bass-2` and `future-bass-b-aggressive`, more than half.
 - **The key** was given as sure and wrong: E major for C# minor, which has the same notes. Now it is sure only when the chord of its home lasts half as long again as that of the other home. The three that are still sure are right (A minor, D minor, E minor). This rule was chosen after seeing that song fail.

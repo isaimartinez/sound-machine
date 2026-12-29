@@ -18,40 +18,40 @@ export function idOf(file, bytes) {
   return /^ref-\d+$/.test(name) ? name : `song-${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}`;
 }
 
-const ROWS = { kick: "Kick", low: "Otro golpe grave", snare: "Snare o clap", hats: "Hats y agudos", percussion: "Lo que sobra", bass: "Bajo", vocals: "Voz", tune: "Línea principal", second: "Segunda línea", back: "Acordes", air: "Fondo", other: "Melodía y acordes" };
-const KINDS = { full: "Con todo", light: "Ligera", rising: "Subiendo", beat: "Solo ritmo" };
-const KIND = { separated: "separado", split: "división" };
+const ROWS = { kick: "Kick", low: "Other low hit", snare: "Snare or clap", hats: "Hats and highs", percussion: "Leftovers", bass: "Bass", vocals: "Voice", tune: "Main line", second: "Second line", back: "Chords", air: "Background", other: "Melody and chords" };
+const KINDS = { full: "Full", light: "Light", rising: "Rising", beat: "Beat only" };
+const KIND = { separated: "separated", split: "split" };
 const LOOSE = 4; // seconds that stand for a bar when the bars could not be found
-const lists = new Intl.ListFormat("es", { type: "conjunction" });
-const spanish = (key) => { const [note, mode] = key.split(" "); return `${note}${mode === "minor" ? "m" : ""}`; };
+const lists = new Intl.ListFormat("en", { type: "conjunction" });
+const chordOf = (key) => { const [note, mode] = key.split(" "); return `${note}${mode === "minor" ? "m" : ""}`; };
 
 /** What the page draws, from the contents of apart.json. */
 export function apartData(id, { seconds, bpm, bar, first, problems, quality, harmony, sections, chords, rows, not_voice = [] }) {
-  const loose = !bar, key = `${spanish(harmony.key)}${harmony.sure ? "" : ` (o ${spanish(harmony.runner_up)}, no es seguro)`}`;
+  const loose = !bar, key = `${chordOf(harmony.key)}${harmony.sure ? "" : ` (or ${chordOf(harmony.runner_up)}, not sure)`}`;
   const present = rows.filter(({ share_db }) => share_db > -90), missing = rows.filter((row) => !present.includes(row)).map(({ name }) => ROWS[name]);
   const tracks = present.map(({ name, group, kind, faint, share_db, hits }) => ({
-    name, group, label: ROWS[name], tag: faint ? "casi nada" : KIND[kind], sounds: [], hits, struck: name === "other", tall: { tune: 1.8, second: 1.8, back: 2.5 }[name], // rows that have to show how high each note is
-    about: `${kind === "separated" ? "Parte separada por el modelo" : group === "drums" ? "División de la batería por golpes y bandas: menos segura" : "División nuestra de lo que no es batería, bajo ni voz: menos segura"}. Suena ${Math.abs(share_db).toFixed(0)} dB por debajo de la canción completa.${name === "percussion" ? " Es lo que ningún golpe explica: toms, ruido, percusión de mano o restos." : ""}${name === "low" ? " Otro tambor grave, de tono más alto que el kick: no se sabe cuál." : ""}${name === "tune" ? " Sigue la nota que más se oye, con sus armónicos. Si la melodía va al frente, es la melodía; si va enterrada, puede ser una nota de los acordes. La octava puede fallar." : ""}${name === "back" ? " Las demás notas que suenan a la vez. Cada marca es una nota: larga, un acorde sostenido; corta, un arpegio o un golpe. Faltan algunas y sobran otras." : ""}${name === "air" ? " Lo que no es ninguna nota escrita: aire, ruido, colas de reverb, efectos, y algo del cuerpo de los acordes." : ""}${name === "vocals" ? " Si la canción no tiene voz, aquí suena un sinte que el modelo confundió con una." : ""}${faint ? " Es tan poco que pueden ser restos de otras partes." : ""}`,
+    name, group, label: ROWS[name], tag: faint ? "almost nothing" : KIND[kind], sounds: [], hits, struck: name === "other", tall: { tune: 1.8, second: 1.8, back: 2.5 }[name], // rows that have to show how high each note is
+    about: `${kind === "separated" ? "Part separated by the model" : group === "drums" ? "Split of the drums by hits and bands: less certain" : "Our split of what is not drums, bass or voice: less certain"}. It plays ${Math.abs(share_db).toFixed(0)} dB under the whole song.${name === "percussion" ? " It is what no hit explains: toms, noise, hand percussion or remains." : ""}${name === "low" ? " Another low drum, higher in pitch than the kick: nobody knows which." : ""}${name === "tune" ? " It follows the note that is heard most, with its overtones. If the melody is in front, it is the melody; if it is buried, it can be a note of the chords. The octave can be wrong." : ""}${name === "back" ? " The other notes that play at once. Each mark is a note: a long one, a held chord; a short one, an arpeggio or a stab. Some are missing and some should not be there." : ""}${name === "air" ? " What is no written note: air, noise, reverb tails, effects, and some of the body of the chords." : ""}${name === "vocals" ? " If the song has no voice, what plays here is a synth that the model took for one." : ""}${faint ? " It is so little that it can be remains of other parts." : ""}`,
   }));
   const about = [
-    `Todo lo que se marca aquí es estimado del audio. Separado: el bajo, la voz, la melodía con los acordes y la batería completa los separa un modelo, y en cada uno quedan restos de los otros. División: esas filas se parten después y son menos seguras; la batería, por golpes y bandas, y la melodía, siguiendo la nota que más se oye. "Lo que sobra" es lo que ningún golpe explica: toms, ruido, percusión de mano o restos. Las filas de un grupo, juntas, suenan igual que la parte separada.`,
-    `Una mezcla terminada no se puede partir en cada instrumento que se grabó: dos sintes que tocan los mismos acordes se quedan juntos en "Acordes". Las notas y los acordes son la mejor aproximación, no la partitura. Y si la canción no tiene voz, la fila Voz puede traer un sinte que el modelo confundió con una.`,
-    present.some(({ name }) => name === "second") && `"Segunda línea": donde suenan dos melodías a la vez, la de arriba va en "Línea principal" y la de abajo en esta fila. Si es una nota larga sobre un arpegio, la larga va en "Línea principal" y el arpegio aquí.`,
-    not_voice.length && `Corregido a mano: nadie canta en ${not_voice.length > 1 || not_voice[0][0] !== not_voice[0][1] ? "los compases" : "el compás"} ${lists.format(not_voice.map(([a, b]) => (a === b ? `${a}` : `${a} a ${b}`)))}, y lo que el modelo tomó por voz está en "Melodía y acordes".`,
-    loose && `No se marcaron compases ni acordes, porque no se encontró un pulso fijo de cuatro tiempos. Las líneas van cada ${LOOSE} segundos.`,
-    missing.length && `No se encontró: ${lists.format(missing)}.`,
-    quality.faults.length && `El archivo es ${quality.codec} a ${quality.kbps} kbps. Uno mejor puede separar más limpio.`,
+    `Everything marked here is estimated from the audio. Separated: a model separates the bass, the voice, the melody with the chords and the whole drums, and each keeps remains of the others. Split: those rows are divided afterwards and are less certain; the drums, by hits and bands, and the melody, by following the note that is heard most. "Leftovers" is what no hit explains: toms, noise, hand percussion or remains. The rows of a group, together, sound the same as the separated part.`,
+    `A finished mix cannot be divided into each instrument that was recorded: two synths that play the same chords stay together in "Chords". The notes and the chords are the best guess, not the score. And if the song has no voice, the row Voice can hold a synth that the model took for one.`,
+    present.some(({ name }) => name === "second") && `"Second line": where two melodies play at once, the upper one goes in "Main line" and the lower one in this row. If it is a long note over an arpeggio, the long one goes in "Main line" and the arpeggio here.`,
+    not_voice.length && `Corrected by hand: nobody sings in ${not_voice.length > 1 || not_voice[0][0] !== not_voice[0][1] ? "bars" : "bar"} ${lists.format(not_voice.map(([a, b]) => (a === b ? `${a}` : `${a} to ${b}`)))}, and what the model took for a voice is in "Melody and chords".`,
+    loose && `No bars or chords are marked, because no steady pulse of four beats was found. The lines come every ${LOOSE} seconds.`,
+    missing.length && `Not found: ${lists.format(missing)}.`,
+    quality.faults.length && `The file is ${quality.codec} at ${quality.kbps} kbps. A better one may separate more cleanly.`,
   ].filter(Boolean).join("\n");
   return {
     name: id, type: "apart", title: [id, bpm && `${bpm.toFixed(1)} bpm`, key].filter(Boolean).join(" · "), bpm, bar: bar ?? LOOSE, first, loose, seconds, silent: [], tracks, about, problems,
-    sections: loose ? [{ name: "Sin compases", from: 0, to: seconds }] : sections.map(({ name, from, to }) => ({ name: KINDS[name], from, to })),
+    sections: loose ? [{ name: "No bars", from: 0, to: seconds }] : sections.map(({ name, from, to }) => ({ name: KINDS[name], from, to })),
     ...(chords.length ? { chords } : {}),
   };
 }
 
 /** What goes beside the two files of the voice, for whoever opens them in another program. */
 export function voiceNote(id, { bpm, first, harmony, voice }) {
-  const key = `${spanish(harmony.key)}${harmony.sure ? "" : ` (o ${spanish(harmony.runner_up)}, no es seguro)`}`;
+  const key = `${chordOf(harmony.key)}${harmony.sure ? "" : ` (o ${chordOf(harmony.runner_up)}, no es seguro)`}`;
   const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, spans = (list) => list.map(([from, to]) => (to - from > 1 ? `${clock(from)} a ${clock(to)}` : clock(from))).join(", ") || "ninguno";
   return [
     `${id}: ${bpm ? `${bpm.toFixed(2)} bpm, el primer compás empieza en el segundo ${first.toFixed(3)}` : "sin tempo fijo"}. Tono: ${key}. Todo es estimado.`,

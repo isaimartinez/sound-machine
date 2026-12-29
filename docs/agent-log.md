@@ -224,3 +224,4 @@
 - The first message about notes said "they are kept in this browser", and in the pane of the Claude app it was false: they lasted through a reload and were gone after closing the tab. It was seen because it was tried, and the page now says which case it is.
 - Clicks of a test in the page write to the clipboard of the owner, and the measure of the playhead sounds in their headphones. Replace `navigator.clipboard` in the page before clicking, and use an `OfflineAudioContext` for levels.
 - A page that already exists can be tried with a new viewer without rendering again: take its data and its audio out and put them in the present `page.html`. It took a second, while the heavy lock was busy for 13 minutes.
+- The owner asked for the whole interface in English. `src/remake.mjs` looks for sentences of the finished page and changes them, so translating only the viewer would have broken that without an error. Both were changed together.

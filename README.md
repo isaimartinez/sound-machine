@@ -8,7 +8,7 @@ One score, rendered: the stems, sections and hit times of [festival-zither-long.
 
 ![The live view of the same song, stopped in the first drop. On top, the whole song with its sections; below, bars 17 to 20 with one row per component, in three groups: drums, bass and melody. Every hit and note is a mark at its real time, and each row has a Solo button and a switch.](docs/images/viewer.png)
 
-The same song in the live view, `sm view`: one page to play it, turn each component on and off, and point at the sound that is wrong. The page is in Spanish.
+The same song in the live view, `sm view`: one page to play it, turn each component on and off, and point at the sound that is wrong. The page is in English.
 
 The name is provisional. What works today and what is next: [docs/STATUS.md](docs/STATUS.md).
 

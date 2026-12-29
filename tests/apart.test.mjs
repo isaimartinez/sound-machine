@@ -36,9 +36,9 @@ test("a file is known by ref-N or by its hash, and never by its name", () => {
 
 test("each row says if it is separated or a further split, and one that hardly sounds says so", () => {
   const song = apartData("ref-12", found());
-  assert.deepEqual(song.tracks.map(({ label, tag }) => [label, tag]), [["Kick", "división"], ["Bajo", "separado"], ["Voz", "casi nada"]]);
-  assert.match(song.tracks[2].about, /pueden ser restos/);
-  assert.match(song.about, /No se encontró: Snare o clap\./);
+  assert.deepEqual(song.tracks.map(({ label, tag }) => [label, tag]), [["Kick", "split"], ["Bass", "separated"], ["Voice", "almost nothing"]]);
+  assert.match(song.tracks[2].about, /can be remains/);
+  assert.match(song.about, /Not found: Snare or clap\./);
   assert.match(song.about, /128 kbps/);
   assert.equal(song.title, "ref-12 · 120.0 bpm · Cm");
 });
@@ -53,24 +53,24 @@ test("beside the voice go the tempo, the key, the seconds to listen to, and the 
 });
 
 test("a key that is not sure is shown with the other one", () => {
-  assert.match(apartData("ref-12", found({ harmony: { key: "C minor", sure: false, runner_up: "Eb major" } })).title, /Cm \(o Eb, no es seguro\)/);
+  assert.match(apartData("ref-12", found({ harmony: { key: "C minor", sure: false, runner_up: "Eb major" } })).title, /Cm \(or Eb, not sure\)/);
 });
 
 test("bars are counted from the first bar line of the song, and what comes before is bar 0", () => {
   const song = apartData("ref-12", found()), [kick, bass] = song.tracks;
-  assert.equal(describe(song, kick, kick.hits[0]), "ref-12 · Kick (división) · 0:00.50 · compás 1, tiempo 1");
-  assert.equal(describe(song, bass, bass.hits[0]), "ref-12 · Bajo (separado) · 0:02.50 · compás 2, tiempo 1 · nota C2");
+  assert.equal(describe(song, kick, kick.hits[0]), "ref-12 · Kick (split) · 0:00.50 · bar 1, beat 1");
+  assert.equal(describe(song, bass, bass.hits[0]), "ref-12 · Bass (separated) · 0:02.50 · bar 2, beat 1 · note C2");
   assert.deepEqual(placeOf(-0.5, 2), { bar: 0, beat: 4 });
-  assert.equal(placeText(0, song), "compás 0, tiempo 4");
+  assert.equal(placeText(0, song), "bar 0, beat 4");
 });
 
 test("a song with no steady pulse gets no bars, no chords and no invented tempo", () => {
   const song = apartData("ref-12", found({ bpm: null, bar: null, first: 0, sections: [], chords: [], problems: ["not in 4/4"] }));
   assert.equal(song.chords, undefined);
   assert.equal(song.title, "ref-12 · Cm");
-  assert.equal(describe(song, song.tracks[0], song.tracks[0].hits[0]), "ref-12 · Kick (división) · 0:00.50");
-  assert.match(song.about, /No se marcaron compases/);
-  assert.deepEqual(song.sections, [{ name: "Sin compases", from: 0, to: 9 }]);
+  assert.equal(describe(song, song.tracks[0], song.tracks[0].hits[0]), "ref-12 · Kick (split) · 0:00.50");
+  assert.match(song.about, /No bars or chords are marked/);
+  assert.deepEqual(song.sections, [{ name: "No bars", from: 0, to: 9 }]);
 });
 
 test("the page holds the original first and then one audio for each row, as loud together as the original", async () => {

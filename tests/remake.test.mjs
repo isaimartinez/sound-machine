@@ -12,14 +12,14 @@ const rows = { kick: ["kick"], hats: ["clap"], tune: [{ name: "line", bars: [[1,
 
 test("small rows go with their neighbour, and a second voice gets a row of its own", () => {
   const names = (tracks) => tracks.map(({ name }) => name);
-  assert.deepEqual(names(theirRows("ref-1", found, sung).tracks), ["kick", "hats", "vocals", "voz2", "tune", "back"]);
+  assert.deepEqual(names(theirRows("ref-1", found, sung).tracks), ["kick", "hats", "vocals", "voice2", "tune", "back"]);
   assert.deepEqual(names(theirRows("ref-1", found, null).tracks), ["kick", "hats", "vocals", "tune", "back"]);
 });
 
 test("ours has the rows of the song, and the two voices of the original beside the synth", () => {
   const ours = ourRows(theirRows("ref-1", found, sung), song, rows, found, sung, ["hiss"]);
-  assert.deepEqual(ours.map(({ name }) => name), ["kick", "hats", "vocals", "voz2", "sinte", "tune", "back"]);
-  assert.equal(ours.find(({ name }) => name === "voz2").hits[0].t, 4, "on our bars, not on those of the file");
+  assert.deepEqual(ours.map(({ name }) => name), ["kick", "hats", "vocals", "voice2", "synth", "tune", "back"]);
+  assert.equal(ours.find(({ name }) => name === "voice2").hits[0].t, 4, "on our bars, not on those of the file");
 });
 
 test("a component can be in one row in some bars and in another in the rest", () => {

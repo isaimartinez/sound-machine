@@ -3,8 +3,8 @@
 const versions = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
 const css = getComputedStyle(document.documentElement), color = (name) => css.getPropertyValue(`--${name}`).trim();
 const [LINE, STRONG, TEXT, DIM, ODD, NOTE] = ["line", "strong", "text", "dim", "odd", "note"].map(color);
-const GROUPS = { drums: "Batería", bass: "Bajo", melody: "Melodía", voice: "Voz", other: "Melodía y acordes" };
-const SECTIONS = { intro: "Intro", build: "Subida", drop: "Drop", break: "Pausa", outro: "Final" }, IN_BED = { drop: "Cuerpo", outro: "Acorde final" };
+const GROUPS = { drums: "Drums", bass: "Bass", melody: "Melody", voice: "Voice", other: "Melody and chords" };
+const SECTIONS = { intro: "Intro", build: "Build", drop: "Drop", break: "Break", outro: "Outro" }, IN_BED = { drop: "Body", outro: "Final chord" };
 const sectionName = ({ name }) => (song.type === "bed" && IN_BED[name]) || (SECTIONS[name] ?? name);
 const GROUP = 30, STEP = 0.02, RULER = 22, LANE = 18, CHORDS = 20; // pixels, but for STEP: seconds
 const taken = () => song.type === "apart"; // a finished song that sm apart took apart: its marks are estimates
@@ -13,7 +13,7 @@ const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of
 const idOf = ({ group, name }) => `${group}/${name}`, ids = [...new Set(versions.flatMap(({ tracks }) => tracks.map(idOf)))];
 for (const version of versions) version.tracks = version.tracks.map((track) => ({ ...track, id: ids.indexOf(idOf(track)), color: color(track.group) }));
 const state = switches(ids.length), LOUDEST = 6, SOFTEST = -24;
-let volumes = ids.map(() => 0), before = null; // dB of each component, and the ones that Oír todo put back to 0
+let volumes = ids.map(() => 0), before = null; // dB of each component, and the ones that Hear all put back to 0
 let song = versions[0], tracks = song.tracks;
 
 // ---- Sound. Everything is started on one clock, the one of the AudioContext.
@@ -109,7 +109,7 @@ async function toggle() {
     restart(resting >= song.seconds - 0.05 ? 0 : resting);
     requestAnimationFrame(frame);
   }
-  $("play").textContent = playing ? "Pausa" : "Play";
+  $("play").textContent = playing ? "Pause" : "Play";
   drawOver();
 }
 function jump(t) {
@@ -132,8 +132,8 @@ function boundsOf(kind, t) {
 }
 const sectionAt = (t) => song.sections.findLast(({ from }) => from <= t + 1e-4) ?? song.sections[0];
 function setLoop(kind) {
-  if (kind === "stretch" && !stretch) return void ($("said").textContent = "Primero marca un tramo: arrastra sobre los compases.");
-  if (kind === "stretch" && lineOf(stretch.from) > song.seconds - 0.05) return void ($("said").textContent = "Esta versión termina antes de ese tramo.");
+  if (kind === "stretch" && !stretch) return void ($("said").textContent = "Mark a range first: drag over the bars.");
+  if (kind === "stretch" && lineOf(stretch.from) > song.seconds - 0.05) return void ($("said").textContent = "This version ends before that range.");
   repeat(loop?.kind === kind ? null : kind);
 }
 function repeat(kind) {
@@ -172,7 +172,7 @@ function controlsFor(key, label, color) {
     };
     return button;
   };
-  const flip = make("switch", "Prender o apagar", "flip"), solo = make("solo", "Oír solo", "solo");
+  const flip = make("switch", "On or off", "flip"), solo = make("solo", "Hear only", "solo");
   flip.role = "checkbox";
   flip.append(document.createElement("i"));
   flip.style.setProperty("--on", color);
@@ -219,8 +219,8 @@ function hearAll() {
   state.reset();
   before = back ? null : volumes.some(Boolean) ? volumes : before;
   volumes = back || ids.map(() => 0);
-  if (back) $("said").textContent = `Tus volúmenes: ${volumesNow()}. Oír todo, la mezcla final.`;
-  else if (before) $("said").textContent = "La mezcla final, con todo en 0. Oír todo otra vez regresa tus volúmenes.";
+  if (back) $("said").textContent = `Your volumes: ${volumesNow()}. Hear all: the final mix.`;
+  else if (before) $("said").textContent = "The final mix, with everything at 0. Hear all again brings your volumes back.";
   switched();
 }
 const volumesNow = () => volumesText(tracks, tracks.map(({ id }) => volumes[id]));
@@ -232,11 +232,11 @@ function setVolume(track, db) {
   switched();
   $("said").textContent = `${track.label}: ${signed(db)} dB`;
 }
-const copyVolumes = () => (volumesNow() ? copy([song.name, `volumen: ${volumesNow()}`].join(" · ")) : ($("said").textContent = "Todos los volúmenes están en 0."));
+const copyVolumes = () => (volumesNow() ? copy([song.name, `volume: ${volumesNow()}`].join(" · ")) : ($("said").textContent = "All the volumes are at 0."));
 /** A drag to the right or up raises it, 4 pixels for each dB, and two clicks put it back to 0. */
 function volumeOn(meter, track, i) {
   let from = null;
-  meter.title = "Volumen, en dB: arrástralo. Doble clic: 0";
+  meter.title = "Volume, in dB: drag it. Double click: 0";
   meter.onpointerdown = (event) => {
     if (event.button) return;
     choose(i);
@@ -268,7 +268,7 @@ function switched() {
   }
   route();
   $("all").disabled = !apart() && !before;
-  $("note").textContent = !tracks.some(heard) ? "Nada suena: aquí todo lo que tiene esta versión está apagado." : taken() ? (apart() ? "Oyes las partes separadas, en mono." : "Oyes el archivo original.") : apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
+  $("note").textContent = !tracks.some(heard) ? "Nothing plays: everything in this version is off." : taken() ? (apart() ? "You hear the separated parts, in mono." : "You hear the original file.") : apart() ? "You hear the loose components, in mono and without the final polish." : "You hear the final mix.";
   layout();
 }
 
@@ -351,7 +351,7 @@ function drawView() {
   const every = Math.ceil(26 / barWide);
   for (let i = 0; i < n; i++) if (i % every === 0 && first + i < bars()) {
     const b = first + i, section = song.sections.find((s) => Math.abs(s.from - Math.max(0, lineOf(b))) < 0.01);
-    const label = song.loose ? clock(lineOf(b)).slice(0, -3) : barWide > 70 ? `Compás ${b + 1}` : `${b + 1}`;
+    const label = song.loose ? clock(lineOf(b)).slice(0, -3) : barWide > 70 ? `Bar ${b + 1}` : `${b + 1}`;
     g.fillStyle = section ? TEXT : DIM;
     g.fillText(section && barWide > 110 ? `${label} · ${sectionName(section)}` : label, i * barWide + 5, 14);
   }
@@ -465,7 +465,7 @@ async function copy(text) {
     done = document.execCommand("copy");
     area.remove();
   }
-  $("said").textContent = done ? `Copiado: ${text}` : `No se pudo copiar. Selecciónalo aquí: ${text}`;
+  $("said").textContent = done ? `Copied: ${text}` : `Could not copy it. Select it here: ${text}`;
 }
 const copyMoment = () => { const t = position(); return copy([song.name, clock(t), placeText(t, song)].filter(Boolean).join(" · ")); };
 $("stage").onclick = (event) => {
@@ -538,7 +538,7 @@ markOn($("map"), () => 0, () => song.seconds, () => 1);
 $("map").onclick = (event) => jump((event.offsetX / $("map").clientWidth) * song.seconds);
 
 // ---- Notes: what the owner writes about a moment, a stretch or a hit, in bars from 0. All of them go to the chat as one text.
-const PIN = 16, SAVED = `apuntes ${versions.map(({ name }) => name).join(", ")}`; // by song: a page that is made again finds them
+const PIN = 16, SAVED = `comments ${versions.map(({ name }) => name).join(", ")}`; // by song: a page that is made again finds them
 let notes = [], anchor = null, pickedAt = 0;
 let kept = /^(file|https?):$/.test(location.protocol); // the pane of the Claude app has an address of its own, and forgets them when its tab closes
 try { notes = JSON.parse(localStorage.getItem(SAVED)) ?? []; } catch { kept = false; }
@@ -567,16 +567,16 @@ $("writing").onsubmit = (event) => {
 $("noteText").onkeydown = (event) => { if (event.key === "Escape") writeNote(false); };
 async function copyNotes() {
   await copy(notesText(notes, versions.length > 1));
-  if ($("said").textContent.startsWith("Copiado")) $("said").textContent = notes.length > 1 ? `Guardado. Tus ${notes.length} apuntes ya están copiados: pégalos en el chat.` : "Guardado y copiado: pégalo en el chat, o sigue apuntando.";
+  if ($("said").textContent.startsWith("Copied")) $("said").textContent = notes.length > 1 ? `Your ${notes.length} comments are copied: paste them in the chat.` : "Saved and copied: paste it in the chat, or keep commenting.";
 }
 /** After a note comes or goes: the list, the button, the drawing and what the browser keeps. */
 function changed() {
   try { localStorage.setItem(SAVED, JSON.stringify(notes)); } catch { kept = false; }
-  $("kept").textContent = kept ? "Se quedan guardados en este navegador." : "Al cerrar esta pestaña se borran: cópialos antes.";
+  $("kept").textContent = kept ? "They stay saved in this browser." : "They are deleted when you close this tab: copy them first.";
   $("notesButton").disabled = !notes.length;
-  $("notesButton").textContent = notes.length ? `Apuntes (${notes.length})` : "Apuntes";
+  $("notesButton").textContent = notes.length ? `Comments (${notes.length})` : "Comments";
   $("notes").firstElementChild.replaceChildren(...notes.map((note, i) => {
-    const line = document.createElement("li"), go = Object.assign(document.createElement("button"), { className: "go", title: "Ir ahí" }), drop = Object.assign(document.createElement("button"), { className: "drop", textContent: "Borrar", ariaLabel: `Borrar el apunte ${i + 1}` });
+    const line = document.createElement("li"), go = Object.assign(document.createElement("button"), { className: "go", title: "Go there" }), drop = Object.assign(document.createElement("button"), { className: "drop", textContent: "Delete", ariaLabel: `Delete comment ${i + 1}` });
     go.append(Object.assign(document.createElement("small"), { textContent: `${i + 1}. ${versions.length > 1 ? `${note.label} · ` : ""}${note.place}` }), note.text);
     go.onclick = () => goTo(note);
     drop.onclick = () => { notes = notes.filter((other) => other !== note); changed(); if (!notes.length) $("notes").hidePopover(); };
@@ -589,7 +589,7 @@ function changed() {
 /** Goes back to where a note was made: its version, and its stretch or its moment. */
 function goTo(note) {
   const version = versions.find(({ name, label }) => name === note.name && label === note.label) ?? versions.find(({ name }) => name === note.name);
-  if (!version) return void ($("said").textContent = `Esta página ya no tiene la versión de ese apunte: ${note.label}.`);
+  if (!version) return void ($("said").textContent = `This page no longer has the version of that comment: ${note.label}.`);
   change(version);
   const t = lineOf(note.from);
   picked = tracks.find((track) => idOf(track) === note.track)?.hits.find((hit) => Math.abs(hit.t - t) < 1e-4) ?? null;
@@ -632,17 +632,17 @@ function show(next) {
     line.firstChild.ariaPressed = own === song;
   }
   $("names").firstElementChild.style.height = `${rowsAt()}px`;
-  $("names").firstElementChild.replaceChildren(...["Tramo: arrastra aquí", ...(song.chords ? ["Acordes (estimados)"] : [])].map((textContent) => Object.assign(document.createElement("span"), { textContent })));
+  $("names").firstElementChild.replaceChildren(...["Range: drag here", ...(song.chords ? ["Chords (estimated)"] : [])].map((textContent) => Object.assign(document.createElement("span"), { textContent })));
   $("odd").hidden = taken();
-  $("more").textContent = song.about ?? (song.silent.length ? `No suenan en esta versión: ${song.silent.join(", ")}.` : "");
+  $("more").textContent = song.about ?? (song.silent.length ? `Silent in this version: ${song.silent.join(", ")}.` : "");
 }
 if (versions.length > 1) {
   $("map").hidden = true;
   $("change").hidden = false;
-  $("keys").firstElementChild.append(Object.assign(document.createElement("dt"), { textContent: "V" }), Object.assign(document.createElement("dd"), { textContent: "la siguiente versión" }));
+  $("keys").firstElementChild.append(Object.assign(document.createElement("dt"), { textContent: "V" }), Object.assign(document.createElement("dd"), { textContent: "the next version" }));
   maps = versions.map((version, i) => {
     const line = document.createElement("div"), button = Object.assign(document.createElement("button"), { textContent: `${i + 1}. ${version.label}`, title: version.label });
-    const canvas = Object.assign(document.createElement("canvas"), { role: "img", ariaLabel: `Toda la versión ${version.label}. Un clic la abre; si ya está abierta, salta a ese punto.` });
+    const canvas = Object.assign(document.createElement("canvas"), { role: "img", ariaLabel: `The whole version ${version.label}. A click opens it; if it is already open, it jumps to that point.` });
     line.className = "version";
     button.onclick = () => change(version);
     canvas.onclick = (event) => (version === song ? jump((event.offsetX / canvas.clientWidth) * song.seconds) : change(version));
@@ -687,13 +687,13 @@ async function decode(text) {
   const side = buffer.getChannelData(0);
   let mark = 0;
   for (let i = 0; i < 7200; i++) if (Math.abs(side[i]) > Math.abs(side[mark])) mark = i;
-  if (Math.abs(side[mark]) < 0.3) throw new Error("falta la marca de inicio de un audio");
+  if (Math.abs(side[mark]) < 0.3) throw new Error("the start mark of an audio is missing");
   return { buffer, zero: mark / 48000 + song.lead };
 }
 async function load() {
   const files = [...document.querySelectorAll(".audio")], sounds = [];
   for (const [i, file] of files.entries()) {
-    $("note").textContent = `Cargando ${i + 1} de ${files.length}…`;
+    $("note").textContent = `Loading ${i + 1} of ${files.length}…`;
     sounds.push(await decode(file.textContent));
     file.remove();
   }
@@ -707,10 +707,10 @@ show(song);
 document.body.classList.toggle("taken", taken());
 if (taken()) {
   $("groupKeys").previousElementSibling.textContent = "1 2 3 4";
-  $("groupKeys").textContent = "batería, bajo, voz, melodía y acordes";
+  $("groupKeys").textContent = "drums, bass, voice, melody and chords";
 }
 choose(0);
 follow(0);
 layout();
 changed();
-load().catch((error) => { $("note").textContent = `No se pudo cargar el audio: ${error.message}`; });
+load().catch((error) => { $("note").textContent = `The audio could not be loaded: ${error.message}`; });

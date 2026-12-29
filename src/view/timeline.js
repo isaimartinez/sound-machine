@@ -15,7 +15,7 @@ export function placeOf(t, bar) {
 export const placeText = (t, { bar, first = 0, loose }) => {
   if (loose) return "";
   const place = placeOf(t - first, bar);
-  return `compás ${place.bar}, tiempo ${+place.beat.toFixed(2)}`;
+  return `bar ${place.bar}, beat ${+place.beat.toFixed(2)}`;
 };
 
 /** The stretch that a drag from `a` to `b` marks, in bars from 0: every step of the grid that it touches, and one at least. */
@@ -30,10 +30,10 @@ export const withEdge = ({ from, to }, edge, at, step) => {
 };
 /** Whole bars are said as people do: bars 34 to 36 are three, with the last one inside. */
 export function stretchText({ from, to }, song) {
-  const [a, b] = [from, to].map((at) => (song.first ?? 0) + at * song.bar), times = `${clock(Math.max(0, a))} a ${clock(Math.min(song.seconds ?? b, b))}`;
+  const [a, b] = [from, to].map((at) => (song.first ?? 0) + at * song.bar), times = `${clock(Math.max(0, a))} to ${clock(Math.min(song.seconds ?? b, b))}`;
   if (song.loose) return times;
-  if (Number.isInteger(from) && Number.isInteger(to)) return `${to - from === 1 ? `compás ${to}` : `compases ${from + 1} a ${to}`} · ${times}`;
-  return `del ${placeText(a, song)} al ${placeText(b, song)} · ${times}`;
+  if (Number.isInteger(from) && Number.isInteger(to)) return `${to - from === 1 ? `bar ${to}` : `bars ${from + 1} to ${to}`} · ${times}`;
+  return `from ${placeText(a, song)} to ${placeText(b, song)} · ${times}`;
 }
 
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -44,17 +44,17 @@ export const ownName = ({ label, name, tag }) => tag ?? (label.toLowerCase() ===
 
 const fullName = (track) => (ownName(track) ? `${track.label} (${ownName(track)})` : track.label);
 
-/** The rows whose volume was moved, for the chat: "Bajo (drive) +3 dB, Kick -2 dB". `volumes` has one for each track, in dB. */
+/** The rows whose volume was moved, for the chat: "Bass (drive) +3 dB, Kick -2 dB". `volumes` has one for each track, in dB. */
 export const volumesText = (tracks, volumes) => tracks.map((track, i) => volumes[i] && `${fullName(track)} ${signed(volumes[i])} dB`).filter(Boolean).join(", ");
 export const signed = (db) => (db > 0 ? `+${db}` : `${db}`);
 
 /** The text to paste in a chat. The name of the track in the score goes too: that is what has to be edited. */
 export const describe = (song, track, hit) => [
   song.name, fullName(track), clock(hit.t), placeText(hit.t, song),
-  ...(hit.note === undefined || track.group === "drums" ? [] : [`nota ${noteName(hit.note)}`]),
+  ...(hit.note === undefined || track.group === "drums" ? [] : [`note ${noteName(hit.note)}`]),
 ].filter(Boolean).join(" · ");
 
-/** What was sounding, in the fewest words: "solo Bajo", "sin Kick, Snare", or nothing when all of it was. `groups` gives the names of whole groups. */
+/** What was sounding, in the fewest words: "only Bass", "without Kick, Snare", or nothing when all of it was. `groups` gives the names of whole groups. */
 export function heardText(tracks, on, groups) {
   const lists = { true: [], false: [] };
   for (const group of new Set(tracks.map((track) => track.group))) {
@@ -63,14 +63,14 @@ export function heardText(tracks, on, groups) {
     else for (const [track, sounds] of own) lists[sounds].push(fullName(track));
   }
   if (!lists.false.length) return "";
-  if (!lists.true.length) return "nada";
-  return lists.true.length <= lists.false.length ? `solo ${lists.true.join(", ")}` : `sin ${lists.false.join(", ")}`;
+  if (!lists.true.length) return "nothing";
+  return lists.true.length <= lists.false.length ? `only ${lists.true.join(", ")}` : `without ${lists.false.join(", ")}`;
 }
 
 /** All the notes of the owner as one text for the chat. With several versions, each line says which file it is about. */
 export function notesText(notes, several) {
-  const lines = notes.map(({ name, place, text, heard }, i) => `${i + 1}. ${several ? `${name} · ` : ""}${place}: ${text}${heard ? ` [oía ${heard}]` : ""}`);
-  return [several ? "Apuntes" : `Apuntes de ${notes[0]?.name}`, ...lines].join("\n");
+  const lines = notes.map(({ name, place, text, heard }, i) => `${i + 1}. ${several ? `${name} · ` : ""}${place}: ${text}${heard ? ` [heard: ${heard}]` : ""}`);
+  return [several ? "Comments" : `Comments on ${notes[0]?.name}`, ...lines].join("\n");
 }
 
 /**
