@@ -223,4 +223,4 @@
 - The list came from the session that made `ref-6` and `ref-7` again. Only the roles were taken: no notes, and no level or filter measured on them.
 - `lead_rise` went down in its first version. In Walzer a positive `penv` with an attack starts under the note, and a negative one starts over it. A test now asks that it goes up.
 - `kick_full` has 4 to 5 dB more between 80 and 250 Hz than `kick_long`, against what each one has under 80. `hat_short` lasts 100 ms, and `hat_open` 260.
-- The owner heard the nine in the short song: "SE QUEDAN; DUROOOOOO".
+- The owner heard the nine in the short song: "SE QUEDAN; DUROOOOOO". And of the row of `lead_pluck_open`: "los echoes están cabrones".
