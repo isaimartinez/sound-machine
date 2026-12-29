@@ -48,7 +48,7 @@ It is back in 0.2 to 0.24 s. The chords go down with the kick too, by 9 dB in tw
 - **Sure:** bass, levels, scale, the arpeggio of `ref-5`.
 - **Less sure:** anything that needs the chords, which are estimated, and everything about the notes of the voice.
 - The reader of the voice was tried on two takes of ours with known notes: 88 and 69 % were found on time and on pitch. It cuts long notes with vibrato, and it misses how a phrase ends. So nothing is said about those, nor about syncopation.
-- The scripts that made these figures were for one use and are not in the repository.
+- The scripts that made these figures were for one use and are not in the repository. Those that compare a remake with its song are: `scripts/remake.py`, in [remake-method.md](remake-method.md).
 
 ## What remaking them taught
 
@@ -90,12 +90,14 @@ So it is partly the recordings, mostly in the drums: ours is one small kit, one 
 
 ## What was missing in two of them
 
-The owner then listened by bars, and pointed at places: the arpeggio at the start of `ref-2`, "algo más" behind its calm part, the line of `ref-1`. Each time a measure had missed something that the ear had not. All of it was made again with synths, no new recordings. They have not judged the result yet.
+The owner then listened by bars, and pointed at places: the arpeggio at the start of `ref-2`, "algo más" behind its calm part, the line of `ref-1`. Each time a measure had missed something that the ear had not. All of it was made again with synths, no new recordings. That was the first of eight rounds; all of them, with their verdicts, are in [remake-record.md](remake-record.md).
 
 1. **An arpeggio that is not notes.** At the start of `ref-2` one tone falls about four semitones in every eighth, and every eighth begins a little higher. `sm apart` writes notes, so it gave a row of wrong ones. A picture of pitch against time showed it at once.
 2. **It comes back.** The same sound climbs again under the voice and through the drops, four times, always close to three semitones a bar. The separation had left it in the voice, and our synth sang it: "no es voz quitalo".
 3. **One line, two sounds.** The line of `ref-1` is played by two instruments that take turns. The low notes have the second harmonic about 10 dB over the first, enter softly and are tied. The high ones are almost a pure tone with a click in front. With one synth the notes were right and the song was not there.
 4. **Continuous is not repeated.** In the rises of `ref-1` a tone never stops: it slides up two semitones on every beat. Read as notes it was small pieces with holes.
 5. **A phrase does not end where its pitch cannot be read.** The voice of `ref-2` went on at full level between notes and over the bar line, and ours was silent there. Notes now cover 98 % of the sung time, from 82 %, before what was not voice was taken out.
+
+6. **The line of `ref-1` is one recording,** found last. It plays alone in the first bar and comes back whole, cut or pumped in most bars of the verses and the rises. Its slides are what the owner calls its soul, and a list of the right notes has none of them.
 
 So when a remake has the right notes and does not sound like the song: look at the picture, not at the list of notes. Ask of every sound if it slides, if it is tied, and if it is one instrument or two.

@@ -1,0 +1,175 @@
+# How to make a finished song again
+
+A recipe for a song that nobody has worked on: an MP3 comes in, and out come the song in parts, a remake with our own sounds beside it, and what the song teaches.
+It is written for somebody who was not there. Why each step exists is in [remake-record.md](remake-record.md): almost all of them are something that the owner heard and we had not looked at.
+
+**It is not proven.** It comes from three songs, and its checks were written after knowing their answers. The first song made with it will say if it works: count the rounds of corrections and compare with the eight of those three.
+
+## What it is for, and its limits
+
+To understand how a song of that quality is made, not to have a copy. The remake copies a melody and chords, so it is private: it stays in `out/`, and it is never published or put in git.
+Titles and artists are only in the private page and in the index of the repository `0xisai`. Here, in commits and in web searches, a song is `ref-N`.
+In the remake every sound is ours. The voice of the original may be there in rows of its own, because the owner asked for it, and never inside a beat of ours.
+
+## The five questions
+
+Most corrections were one of these. Ask them of **every sound**, before writing its notes and again before delivering.
+
+1. **Does it slide, or is it tied?** A list of notes cannot say it. If the pitch moves without a step, it is a curve.
+2. **Is it one instrument or two?** Look at the harmonics of its low and its high notes, and at the two halves of the bar.
+3. **Who comes in first?** To a sixteenth, at every bar where a section starts.
+4. **Where does it come back?** What is found in one bar is done in every bar where it returns, on the same day.
+5. **Is it in the row where it belongs?** A synth can be in the voice row, a voice in the instruments, a tail in the tune.
+
+## Before starting
+
+```bash
+. .engines/env.sh
+PY=.engines/demucs/venv/bin/python
+```
+
+Both are in the main checkout. One song takes 2 to 3 GB of temporary files; check the disk. Heavy commands go one at a time.
+
+## The steps
+
+Bars count from 1, steps are sixteenths and go from 1 to 16.
+
+### 1. Take it apart
+
+`npx sm apart references/ref-N.mp3`, then `node scripts/remake.mjs start references/ref-N.mp3`.
+
+- **Look at:** the tempo, bar 1 and the sections, on the page. Play the voice row alone, or ask the owner to: is somebody singing in every bar where it sounds?
+- **Passes when** the bar lines are on the beat from the first bar to the last, and each bar with sound in the voice row has a voice or is in the list of those that do not.
+- **If not:** `--not-voice 1-10,30` and `start` again. Without a steady beat of four, stop: everything after this goes by bars.
+
+### 2. Read the song before writing a note
+
+`$PY scripts/remake.py look ref-N`, and **open every picture** that it writes, eight bars in each, before the next step. What it prints helps to read them and is not the reading.
+
+- **Look at:** who comes in first in each section; what rings after it stops; which lines are curves and not steps; how the drums take turns; which bars are new and which come back.
+- **Passes when** you can say in one line, for each section, every sound that plays and what it does. Write it down: it is the plan of the score, and what the index will need.
+- **If not:** a closer picture, `$PY scripts/remake.py picture ref-N 12-13 --row tune`.
+
+### 3. Find the sound that the song is built on
+
+This was the last thing found and should have been the first. A song of this kind often has one sound that carries it, and it usually plays alone somewhere: the first bar, the end, a stop before a drop.
+
+- `look` prints the bars where one group plays alone. Take the best one and run `$PY scripts/remake.py again ref-N BAR`: it finds, by its waveform, every place where that recording comes back, whole, cut, moved or pumped, and how loud.
+- Do the same with every other sound that plays alone for half a bar.
+- **Passes when** there is a list: this sound, in these bars, from this step to this one, at this level.
+- **If nothing comes back:** either it is played again each time, or at another pitch. Look for its shape in the pictures.
+- **Ask the owner one thing here:** which sound is the body of the song for them. In `ref-1` they had said it in the first round, and it was read as something else.
+
+### 4. Make that sound until it is right, alone
+
+Work on the one bar where it plays by itself. Nothing else is written yet.
+
+- Compare it with the picture, and then with the strength of its harmonics, note by note.
+- **If it slides and holds like a voice,** a synth will not do it: use [`scripts/vowel.py`](../scripts/vowel.py), a held vowel of a voice that we invented, which follows a curve of pitch. Three synths failed before it.
+- **Send the owner that bar, original and ours, before the rest.** It is the cheapest question of the whole method: the wrong sound in bar 1 cost six rounds.
+- **Passes when** they say so.
+
+**Then the palette, before any other note.** The owner's idea: "tal vez parte de este proceso de rehacer una cancion sea definir el sistema de audio (libreria) a usar en la cancion". One sound of ours for each line of step 2: kick, bass, chords, each line, the engine of the rise.
+Try each one alone, on the bar where the original is clearest, against its picture and its row. It passes when its attack, its length, its brightness and its movement are those of the original. A list of sounds goes at the top of the score.
+This step was not done with the three songs, and it is not known yet how much it saves.
+
+### 5. Write the score
+
+`out/remake/ref-N/score.js`, a Walzer score of type `track` whose bar 1 is the first bar line of the song, and `rows.json`, which says in which row each component goes ([format](../src/remake.mjs)). In this order:
+
+1. **The core sound** in every bar of the list of step 3, with its cuts and its pulse.
+2. **The low end.** Whether the bass is silent when the kick sounds, or is cut by it; whether it is one bass or two; where it stops. Leave the low end to it: chords and lines have a high-pass.
+3. **The drums,** one pattern for each stretch that `look` prints. A rise can be an engine of two drums that take turns, and not a kick. Few claps.
+4. **The chords and the lines,** which make room for the core: in `ref-1` they are 11 dB under it over 700 Hz when it plays.
+5. **The voice,** as a synth in a row of its own, with its phrases tied until the level falls. The second voice is another row.
+6. **The ends:** tails, what grows before a drop, what is taken away, the last bar.
+
+Then `node scripts/remake.mjs render ref-N`, and `$PY scripts/remake.py voices ref-N` for the two voices of the original.
+
+### 6. Check it against the song
+
+`$PY scripts/remake.py check ref-N`. Each list has the biggest first:
+
+| List | What it finds | What it does not |
+| --- | --- | --- |
+| Sounds missing, or only in ours | Notes that the other one does not have, with every bar where it happens; some slides | Whether the sound is the same. A wrong synth with the right notes passes |
+| Who comes in first | The sixteenth in which each group enters | An entry inside a group. Read what `look` prints for each section too |
+| Silence where the other sounds | Tails, long holes, something that nobody sings | A phrase cut in short pieces |
+| Strokes of the drums | Another pattern, by low, middle and high | Which drum it is |
+| Level of each row | An empty row; a row too loud or too bright | Whether the row had what it should |
+| The mix, by section | Balance of the bands, and width | |
+
+- Go through all of them once. For each line: mend it, or write in one sentence why it does not matter. They are hundreds, and a sound in the wrong row makes several.
+- When something is mended, look for it in every bar that the line names and in what `again` lists, and mend them together.
+- Then `picture` for each section, by row, the song on top and ours below. **Two pictures that do not look alike are a fault even if no list names it.**
+- **Compare row against row, not from the mix.** One answer to the owner was the wrong way round for that.
+
+### 7. Make the page, and try it
+
+`node scripts/remake.mjs page ref-N` writes `out/remake/ref-N.html`: "Original" and "Rehecha", the same rows, the same bar. Under 20 MB, or the file pane of the app does not open it (`--cut 0.95`).
+
+- Open a copy, change version, use the solo of each row, and look for errors in the console. Do not touch the tab in which the owner is listening.
+- **One page for each song, always the same file.** Not a page for each trial.
+
+### 8. Let the owner listen
+
+Say which bars to compare first and what is known to be different, in plain words. Never that it sounds good, nor that it is close because a number is.
+
+- Every thing that they say is written in their words, with its bar, before touching anything. If it is a sound and not a bar, ask of it question 4: where else does it come back?
+- What they approve is closed: keep a copy of `parts/`, and after each change run
+  `$PY scripts/remake.py keep ref-N COPY --bars 10-11,36-51`. Render only the component that changed.
+- Count the rounds.
+
+### 9. Take what it teaches
+
+- **The taste of the song,** with the reader that exists: `scripts/study.py read`, and the skill `taste-and-style`. There is no second one.
+- **The entry in the index** of `0xisai`: how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
+
+## Before the owner hears the first version
+
+All of these, or the reason why not, in writing:
+
+- [ ] Every bar of the voice row has a voice, or is marked as not voice.
+- [ ] Every picture of `look` was opened, and each section has its list of sounds.
+- [ ] The core sound has its list of bars from `again`, and ours plays it in all of them, with its slides.
+- [ ] Each role has its sound, chosen alone and before its notes.
+- [ ] The owner heard the core sound alone, in one bar, and said yes.
+- [ ] No row is silent where the original sounds, and nothing of ours sounds alone.
+- [ ] Every bar where a section starts was compared by sixteenths: who comes in first.
+- [ ] Every tail and every last bar was compared: what rings, for how long.
+- [ ] The pattern of the drums is the same in each stretch, above all in the rises.
+- [ ] Every sound that slides is a curve; every phrase that is tied has no holes.
+- [ ] No sound plays twice: the voice row, our lines and our synth of the voice were compared with each other.
+- [ ] Each gesture that repeats was compared in every bar where it comes back, and not only in the first.
+- [ ] The bar before each drop has its low body.
+- [ ] Level and brightness, row against row.
+- [ ] Each line of `check` is mended or has its reason.
+- [ ] The page was opened and tried, and it is under 20 MB.
+
+## What one attempt can reach
+
+With the three songs that we have, and no more than that:
+
+- **It can be right the first time:** tempo, bars, sections, the notes of the bass and most chords, the pattern of the drums, who is silent and when, the tails, the levels. `ref-5`, whose drop lives on its notes, was nearly there in its first version.
+- **It gets better with this method,** and still can fail: the core sound in all its bars, two instruments in one line, things in the wrong row.
+- **It still needs the owner's ear:** if a sound is *that* sound. Which of all the parts is the body of the song. Slides that are short or covered. Whether a difference matters. On the first versions of the three songs, the scripts missed 5 of their 19 corrections, and pointed only vaguely at 3.
+
+So the aim for the next song is not zero rounds. It is that the first round is about colour and taste, and not about something missing.
+
+## The scripts
+
+| Script | What for |
+| --- | --- |
+| `scripts/remake.mjs` with `src/remake.mjs` | `start`, `render`, `page` |
+| `scripts/remake.py` | `look`, `again`, `voices`, `check`, `picture`, `keep` |
+| `scripts/vowel.py` | A vowel of an invented singer that follows a curve; the strength of its harmonics, note by note |
+
+Their tests are `tests/remake.test.mjs` and `tests/test_remake.py`: small signals whose answer is known, one for each kind of fault that a check says it finds.
+
+The three songs were made with some 40 other files, in `out/remake/tools/`, which are not in git. What happened to them:
+
+- **Now general:** the page, the parts, the two voices, the pictures, the comparison by bars, the search by waveform, the vowel.
+- **Repeated or for one use,** and not needed: some 25 that measured one thing of one bar, or were older versions of the ones above.
+- **Of one song, and they stay there:** the voice of `ref-1` with its phrases, and the engine of its rise. The engine is two tuned drums with a noise in front. If another song asks for one, it is worth making general then, with two cases and not one.
+
+`vowel.py` needs a take of one of our invented singers. Those that exist are files of the singing trials, on this machine only.
