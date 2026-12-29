@@ -162,7 +162,16 @@ The moan of round 7 is the second half of that phrase. The separation had left i
 
 The approved bars were compared before and after: 1 to 11, 37 to 54 and 79 to 104 are the same, and 34 to 36 and 76 to 78 have the same level.
 
+**Verdict:** "ref-1 OTRO PEDOOOOOOO". Approved.
+
+### After round 8. The page took the level down, not the voice
+
+"la voz con sinte, al desactivarla se lleva consigo parte del cuerpo de la cancion, cuando lo muteo siento que baja el volumen de la cancion". It read as a voice that carried what is not its own.
+Measured on what the page plays: switching off **any** row, even a silent one, took 3 to 9 dB from the remake in all three songs. The page changes there from the finished mix to the separate rows, and one gain for the whole song, held down by its highest peak, left them low.
+**Fix:** the gain of the rows follows the mix along the song ([`docs/view.md`](view.md#what-you-hear)). Now the synth voice takes 0 to 2 dB, which is what it plays. **Why not seen:** the page was tested by opening it, and never by measuring its sound with a row off.
 **Verdict:** *not heard*.
+
+**Found on the way:** `scripts/remake.py voices` does not cut the second voice of `ref-2` in the same bars as the tool of round 2, which made the page that the owner heard. Nobody has judged which one is right, and `ref-2` and `ref-5` keep the cut of round 2.
 
 ## What the owner added to the method
 

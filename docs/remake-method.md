@@ -125,6 +125,8 @@ Then `node scripts/remake.mjs render ref-N`, and `$PY scripts/remake.py voices r
 `node scripts/remake.mjs page ref-N` writes `out/remake/ref-N.html`: "Original" and "Rehecha", the same rows, the same bar. Under 20 MB, or the file pane of the app does not open it (`--cut 0.95`).
 
 - Open a copy, change version, use the solo of each row, and look for errors in the console. Do not touch the tab in which the owner is listening.
+- Switch off a row in bars where it is silent: nothing may go down. The owner heard that once as a voice that took the body of the song with it.
+- If the owner has already heard a page of this song, compare the data of both: only what was meant to change may differ.
 - **One page for each song, always the same file.** Not a page for each trial.
 
 ### 8. Let the owner listen
