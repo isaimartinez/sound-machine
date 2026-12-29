@@ -194,7 +194,7 @@ Both remakes took about an hour together, and the correction 20 minutes. The cor
 **What else the test changed,** in the method and in the scripts: `bands`, because the tool that compared theirs and ours by band was the one used most; `put`, because nothing said how sung audio enters a song; the warning of an old mix; the list of rows that are empty in ours; the order of the commands after `--not-voice`; the limits of the score.
 **What did help:** the pictures, `check` for a slide in the wrong bars and for two low notes, and "who comes in first" for a bass that enters two steps after the kick. The list of levels had 105 lines and was of little use.
 
-**Not done yet:** in the page, the synth of the voice should start switched off in our version, because the original voice is there too.
+**After it:** the synth of the voice starts switched off in "Remade", and the mix of that version is made without it, because the original voice is there too. In `ref-2` this shows something that the synth was covering: in bars 5 to 24 the rest of ours is about 2 dB softer than in the song. *Not heard*, and not mended.
 
 ## What the owner added to the method
 

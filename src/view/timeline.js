@@ -180,10 +180,9 @@ export const rounded = (v) => (Math.abs(v) <= 0.9 ? v : Math.sign(v) * (0.9 + 0.
  * A switch turns them all on, unless all that are `seen` already are: then it turns them off.
  * What is not seen, because only another version has it, goes off with the rest and comes back with them, but only if it was on: what was turned off by hand stays off. Solo leaves only them, and a second Solo brings back what there was.
  */
-export function switches(size) {
-  let on = Array(size).fill(true), before = null, alone = null;
+export function switches(size, starts = Array(size).fill(true)) {
+  let on = [...starts], before = null, alone = null;
   const along = new Set(); // not seen, and off only because their group went off
-  const all = () => Array(size).fill(true);
   return {
     get on() { return on; },
     get alone() { return alone; },
@@ -209,7 +208,7 @@ export function switches(size) {
       alone = key;
     },
     reset() {
-      on = all();
+      on = [...starts];
       along.clear();
       alone = null;
     },

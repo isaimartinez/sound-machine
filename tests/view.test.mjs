@@ -123,6 +123,19 @@ test("what only another version has goes off and comes back with its group, unle
   }
 });
 
+test("a component that starts switched off goes on by hand, and Hear all puts it back as it started", () => {
+  const state = switches(3, [true, true, false]);
+  assert.deepEqual(state.on, [true, true, false]);
+  state.flip((i) => i === 2);
+  assert.deepEqual(state.on, [true, true, true]);
+  state.reset();
+  assert.deepEqual(state.on, [true, true, false]);
+  state.solo(2, (i) => i === 2);
+  assert.deepEqual(state.on, [false, false, true], "Solo hears it although it was off");
+  state.solo(2, (i) => i === 2);
+  assert.deepEqual(state.on, [true, true, false]);
+});
+
 test("a pattern that changes every other bar is marked in its own rows and in no other", async () => {
   const song = await dataFor(at("fixtures/alternating-hats.js"));
   const odd = Object.fromEntries(song.tracks.filter(({ group }) => group === "drums").map(({ name, hits }) => [name, oddBars(hits, song.bar, song.sections)]));
