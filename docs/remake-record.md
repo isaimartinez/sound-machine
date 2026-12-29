@@ -164,6 +164,10 @@ The approved bars were compared before and after: 1 to 11, 37 to 54 and 79 to 10
 
 **Verdict:** *not heard*.
 
+## What the owner added to the method
+
+After the eighth round: "tal vez parte de este proceso de rehacer una cancion sea definir el sistema de audio(libreria) a usar en la cancion. no crees?". It is step 4 of the method. No round of these three songs was made with it.
+
 ## Would the checks have found it?
 
 `scripts/remake.py check` was run on the first version of each song, which was kept. The question was if the list says the thing that the owner said later, in the right bars.

@@ -60,22 +60,38 @@ This was the last thing found and should have been the first. A song of this kin
 - **If nothing comes back:** either it is played again each time, or at another pitch. Look for its shape in the pictures.
 - **Ask the owner one thing here:** which sound is the body of the song for them. In `ref-1` they had said it in the first round, and it was read as something else.
 
-### 4. Make that sound until it is right, alone
+### 4. Choose the sounds of the song: the palette
 
-Work on the one bar where it plays by itself. Nothing else is written yet.
+Before any note. The owner's idea: "tal vez parte de este proceso de rehacer una cancion sea definir el sistema de audio(libreria) a usar en la cancion".
+In the three songs the sounds were chosen while the notes were written, and most rounds were about a sound and not about a note.
 
-- Compare it with the picture, and then with the strength of its harmonics, note by note.
-- **If it slides and holds like a voice,** a synth will not do it: use [`scripts/vowel.py`](../scripts/vowel.py), a held vowel of a voice that we invented, which follows a curve of pitch. Three synths failed before it.
-- **Send the owner that bar, original and ours, before the rest.** It is the cheapest question of the whole method: the wrong sound in bar 1 cost six rounds.
-- **Passes when** they say so.
+`out/remake/ref-N/palette.md`, one line for each role that the song has: kick, clap, hats, each bass, the core sound, each line, chords, voices, rises, effects.
 
-**Then the palette, before any other note.** The owner's idea: "tal vez parte de este proceso de rehacer una cancion sea definir el sistema de audio (libreria) a usar en la cancion". One sound of ours for each line of step 2: kick, bass, chords, each line, the engine of the rise.
-Try each one alone, on the bar where the original is clearest, against its picture and its row. It passes when its attack, its length, its brightness and its movement are those of the original. A list of sounds goes at the top of the score.
-This step was not done with the three songs, and it is not known yet how much it saves.
+| Column | What goes in it |
+| --- | --- |
+| Role, and bars | From the lines of step 2 and the list of step 3 |
+| What it does in the original | Does it slide, is it tied, one instrument or two, length, width, brightness, who enters first |
+| Our sound | Its name in the library, or `new` with the name that it will have |
+| How far | What is different, in the bar where it was tried: attack, length, level by band, width, movement |
+| Missing | What it does not do yet. Never empty because nobody looked |
+
+**The core sound goes first, and it is not finished until the owner says so.**
+
+- Work on the one bar where it plays by itself. Compare it with the picture, and then the strength of its harmonics, note by note.
+- **If it slides and holds like a voice,** a synth with a list of notes will not do it: use [`scripts/vowel.py`](../scripts/vowel.py), a held vowel of a voice that we invented, which follows a curve of pitch. Three synths failed before it.
+- **Send the owner that bar, original and ours, before the rest.** It is the cheapest question of the whole method: the main line of `ref-1` was still wrong in the eighth round.
+
+**Then each of the others, alone,** in one or two bars where the original is clearest, with its row beside it.
+
+- **Passes when** its attack, its length, its brightness, its width and its movement are those of the original, or the column "Missing" says what is not.
+- **If nothing of ours is close enough,** it is made now, and not when the song is finished. If it needs a recording that we do not have, say what it is and its size, and ask before downloading.
+- **What was made for a song goes to the library with a name,** so that the next song starts with more. Only the sound: no phrase, no notes, and nothing that took its colour from the original. A filter or a level that was measured on somebody's recording stays in `out/remake/`; the library gets the instrument with a colour of its own.
+
+This step is new. It is not known yet how much it saves.
 
 ### 5. Write the score
 
-`out/remake/ref-N/score.js`, a Walzer score of type `track` whose bar 1 is the first bar line of the song, and `rows.json`, which says in which row each component goes ([format](../src/remake.mjs)). In this order:
+`out/remake/ref-N/score.js`, a Walzer score of type `track` whose bar 1 is the first bar line of the song, and `rows.json`, which says in which row each component goes ([format](../src/remake.mjs)). Every sound comes from the palette; if the score needs another one, it goes through step 4 first. In this order:
 
 1. **The core sound** in every bar of the list of step 3, with its cuts and its pulse.
 2. **The low end.** Whether the bass is silent when the kick sounds, or is cut by it; whether it is one bass or two; where it stops. Leave the low end to it: chords and lines have a high-pass.
@@ -123,7 +139,7 @@ Say which bars to compare first and what is known to be different, in plain word
 ### 9. Take what it teaches
 
 - **The taste of the song,** with the reader that exists: `scripts/study.py read`, and the skill `taste-and-style`. There is no second one.
-- **The entry in the index** of `0xisai`: how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
+- **The entry in the index** of `0xisai`: how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, its palette in words and without audio, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
 
 ## Before the owner hears the first version
 
@@ -132,7 +148,7 @@ All of these, or the reason why not, in writing:
 - [ ] Every bar of the voice row has a voice, or is marked as not voice.
 - [ ] Every picture of `look` was opened, and each section has its list of sounds.
 - [ ] The core sound has its list of bars from `again`, and ours plays it in all of them, with its slides.
-- [ ] Each role has its sound, chosen alone and before its notes.
+- [ ] The palette has a line for each role, each sound was tried alone before its notes, and "Missing" is filled in.
 - [ ] The owner heard the core sound alone, in one bar, and said yes.
 - [ ] No row is silent where the original sounds, and nothing of ours sounds alone.
 - [ ] Every bar where a section starts was compared by sixteenths: who comes in first.

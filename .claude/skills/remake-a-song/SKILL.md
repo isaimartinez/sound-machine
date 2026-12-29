@@ -35,12 +35,12 @@ Speak Mexican Spanish with the owner, short and plain. They judge by ear, and yo
 | 1. Apart | `npx sm apart`, `scripts/remake.mjs start` | In which bars of the voice row nobody sings |
 | 2. Read it | `scripts/remake.py look` | Open every picture. One line for each section: every sound, and what it does |
 | 3. The core sound | `scripts/remake.py again ref-N BAR` | Which sound the song is built on, and the list of its bars |
-| 4. That sound alone, and the palette | `scripts/vowel.py` or a synth | Synth, vowel or drum. Then **stop**. After their answer, one sound for each role, before its notes |
+| 4. The palette | `palette.md`; the library, `scripts/vowel.py` or a synth | One sound of ours for each role, tried alone. The core first, and then **stop** |
 | 5. The score | `score.js`, `rows.json`, `scripts/remake.mjs render` | The order in which to write it: the core first |
 | 6. The checks | `scripts/remake.py check`, `picture` | Each line: mend it, or one sentence why not |
 | 7. The page | `scripts/remake.mjs page` | |
 
-**Stop at step 4** and send that one bar, original and ours, in the page of the song. Go on when they say that it is that sound. It is the only stop before the first version, and it is there because the wrong sound in bar 1 once cost six rounds.
+**Stop at step 4, when the core sound is made,** and send that one bar, original and ours, in the page of the song. Go on when they say that it is that sound. It is the only stop before the first version, and it is there because the main line of one song was still wrong in the eighth round.
 If they are away, go on with the rest and say clearly that this is not confirmed.
 
 While you work, ask of every sound the five questions of the method: does it slide, is it one or two, who comes in first, where does it come back, is it in its row.
@@ -66,11 +66,11 @@ What the remake taught goes with it as judgement and not as a measure.
 One page for each artist in the repository `0xisai`, folder `learned/`, and one entry for each song. Its `README.md` has the form and the limits. It has names, so it stays in that private repository.
 Agree with the session that keeps that profile before writing, use your own worktree, commit there, and ask before pushing.
 
-- **For the song:** bass, drums, chords, lines, voices, rises, drops; the sound that it is built on; what was hard to make again; what the owner likes, in their words; what of it we could use.
+- **For the song:** bass, drums, chords, lines, voices, rises, drops; the sound that it is built on; its palette, in words; what was hard to make again; what the owner likes, in their words; what of it we could use.
 - **For the artist:** only what repeats between their songs, and with how many songs it is said. With one song nothing repeats: say that.
 - **Never:** a melody, a chord sequence, a lyric, separated audio, or the score of the remake.
 - What the owner has not said is marked as our reading.
 
 ## At the end
 
-Tell them, in Spanish and point by point: which bars to compare first, what did not pass, how many rounds it took, and what of the song we could use. Then delete only the temporary files that you made, and keep `original/`, `score.js`, `rows.json`, the page and the approved `parts/`.
+Tell them, in Spanish and point by point: which bars to compare first, what did not pass, how many rounds it took, and what of the song we could use. Give the library the sounds that are worth keeping, with the limits of step 4. Then delete only the temporary files that you made, and keep `original/`, `palette.md`, `score.js`, `rows.json`, the page and the approved `parts/`.
