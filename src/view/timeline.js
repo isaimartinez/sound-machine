@@ -105,7 +105,60 @@ export function oddBars(hits, bar, sections) {
  */
 export function positionAt(passes, moment) {
   const pass = passes.findLast(({ when }) => when <= moment) ?? passes[0];
-  return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when));
+  return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when) * (pass.speed ?? 1));
+}
+/** How many seconds of the audio clock a pass takes. */
+export const lasts = ({ from, to, speed = 1 }) => (to - from) / speed;
+
+/**
+ * Where a slower copy reads: for a sample `at` of the copy, the sample of the original, the marks around it and whether it is `close` to one.
+ * Every mark stays exactly in its place, and next to it the copy goes at the speed of the original, so that an attack is heard once and as it is.
+ * `marks` are samples in order, the start and the end of the stretch included. `half` is how far a mark reaches, and less when two are together.
+ */
+export function readAt(at, marks, speed, half) {
+  const i = Math.max(0, Math.min(marks.length - 2, marks.findLastIndex((mark) => mark / speed <= at))), [a, b] = [marks[i], marks[i + 1]];
+  const edge = Math.min(half, (b - a) * 0.3), after = at - a / speed, left = b / speed - at;
+  if (after < edge || left < edge) return { from: after < left ? a + after : b - left, close: true, a, b };
+  return { from: a + edge + ((after - edge) * (b - a - 2 * edge)) / ((b - a) / speed - 2 * edge), close: false, a, b };
+}
+
+/**
+ * The same sound, slower and with the same pitch: short pieces of the original, one over the next, each taken where it continues the last one best.
+ * `sides` are the channels, with `lead` samples before the stretch and as many after it, and the copy has them too. `hits`: samples from the start of the stretch.
+ */
+export function slower(sides, speed, hits, lead, rate = 48000) {
+  const size = sides[0].length - 2 * lead, hop = Math.round(rate / 40), reach = hop >> 1, near = Math.round(rate / 400), COARSE = 8;
+  const marks = [0];
+  for (const hit of [...hits].sort((a, b) => a - b)) if (hit - marks.at(-1) > rate / 80 && size - hit > rate / 80) marks.push(hit); // layers of one hit are one mark
+  marks.push(size);
+  const mono = sides[0].map((_, i) => sides.reduce((sum, side) => sum + side[i], 0)), rough = new Float32Array(Math.floor(mono.length / COARSE));
+  for (let i = 0; i < rough.length; i++) for (let k = 0; k < COARSE; k++) rough[i] += mono[i * COARSE + k];
+  /** How much the piece that ends at `x` looks like the one that ends at `y`. */
+  const alike = (list, x, y, long, step) => {
+    let xy = 0, yy = 1e-9;
+    for (let i = 1; i <= long; i += step) { const a = list[x - i] ?? 0, b = list[y - i] ?? 0; xy += a * b; yy += b * b; }
+    return xy / Math.sqrt(yy);
+  };
+  const best = (list, x, from, to, long, step) => {
+    let found = from, most = -Infinity;
+    for (let y = from; y <= to; y++) { const now = alike(list, x, y, long, step); if (now > most) [found, most] = [y, now]; }
+    return found;
+  };
+  const total = Math.round(size / speed) + 2 * lead, out = sides.map(() => new Float32Array(total)), fade = Float32Array.from({ length: 2 * hop }, (_, i) => Math.sin((Math.PI * i) / (2 * hop)) ** 2);
+  let last = null; // the middle of the last piece, in the original
+  for (let at = 0; at - hop < total; at += hop) {
+    const { from, close, a, b } = readAt(at - lead, marks, speed, hop), aim = Math.round(from) + lead, far = close ? near : reach;
+    // No piece away from a hit may hold its attack: it would be heard twice.
+    const low = close ? aim - far : Math.min(aim, Math.max(aim - far, a + lead + hop)), high = close ? aim + far : Math.max(aim, Math.min(aim + far, b + lead - hop));
+    let middle = last === null ? aim : last + hop; // where the last piece goes on by itself
+    if (middle < low || middle > high) {
+      const rest = middle, guess = COARSE * best(rough, Math.round(rest / COARSE), Math.ceil(low / COARSE), Math.max(Math.ceil(low / COARSE), Math.floor(high / COARSE)), hop / COARSE, 1);
+      middle = best(mono, rest, Math.max(low, guess - COARSE), Math.min(high, guess + COARSE), hop, 2);
+    }
+    for (const [c, side] of sides.entries()) for (let i = Math.max(0, hop - at); i < 2 * hop && at - hop + i < total; i++) out[c][at - hop + i] += (side[middle - hop + i] ?? 0) * fade[i];
+    last = middle;
+  }
+  return out;
 }
 
 /** A sample over 0.9 bends towards 1 and never gets there; the rest stays as it is. */

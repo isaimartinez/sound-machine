@@ -94,6 +94,7 @@ footer button{padding:2px 9px;flex:none}
 <button id="play" disabled>Play</button><div id="time"></div>
 <button id="all" disabled>Hear all</button>
 <span class="of">Loop</span><button id="loopBar" aria-pressed="false" aria-label="Loop bar">Bar</button><button id="loopSection" aria-pressed="false" aria-label="Loop section">Section</button><button id="loopStretch" aria-pressed="false" aria-label="Loop range" title="Drag over the bars to mark the range">Range</button>
+<select id="speed" aria-label="Speed" title="Slower, with the same pitch. It works on what loops"><option value="1">Speed 100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select>
 <button id="here">Copy moment</button><button id="write" title="Write what you hear at this moment, in the range that loops or on the hit you picked">Comment</button>
 <select id="zoom" aria-label="Bars in view"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option><option value="0">All</option></select>
 </div>
@@ -108,7 +109,7 @@ footer button{padding:2px 9px;flex:none}
 <form id="writing" hidden><label id="noteAt" for="noteText"></label><input id="noteText" autocomplete="off" placeholder="What do you hear? Enter saves, Esc cancels"><button>Save</button></form>
 <button id="notesButton" popovertarget="notes" disabled>Comments</button><button popovertarget="keys">Keys</button></footer>
 <div id="notes" class="panel" popover><ol></ol><button id="copyNotes">Copy all</button><p id="kept"></p></div>
-<div id="keys" class="panel" popover><dl><dt>Space</dt><dd>play and pause</dd><dt>← →</dt><dd>one bar</dd><dt>↑ ↓</dt><dd>choose a row</dd><dt>S</dt><dd>solo that row</dd><dt>M</dt><dd>mute that row</dd><dt>+ −</dt><dd>volume of that row</dd><dt>1 2 3</dt><dd id="groupKeys">drums, bass, melody</dd><dt>0</dt><dd>hear all</dd><dt>R</dt><dd>loop the bar</dd><dt>T</dt><dd>loop the marked range</dd><dt>C</dt><dd>copy the moment</dd><dt>A</dt><dd>comment on what you hear</dd></dl></div>
+<div id="keys" class="panel" popover><dl><dt>Space</dt><dd>play and pause</dd><dt>← →</dt><dd>one bar</dd><dt>↑ ↓</dt><dd>choose a row</dd><dt>S</dt><dd>solo that row</dd><dt>M</dt><dd>mute that row</dd><dt>+ −</dt><dd>volume of that row</dd><dt>1 2 3</dt><dd id="groupKeys">drums, bass, melody</dd><dt>0</dt><dd>hear all</dd><dt>R</dt><dd>loop the bar</dd><dt>T</dt><dd>loop the marked range</dd><dt>H</dt><dd>half speed, same pitch</dd><dt>C</dt><dd>copy the moment</dd><dt>A</dt><dd>comment on what you hear</dd></dl></div>
 <script id="data" type="application/json">{{data}}</script>
 {{audio}}
 <script>

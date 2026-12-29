@@ -18,7 +18,7 @@ let song = versions[0], tracks = song.tracks;
 
 // ---- Sound. Everything is started on one clock, the one of the AudioContext.
 const FADE = 0.003, AHEAD = 2.5, SOON = 0.06; // seconds: the crossfade between passes, how early the next one is sent, and how soon a jump sounds
-let ctx, output, voices = [], sources = [], passes = [], playing = false, resting = 0, loop = null, jumping = null;
+let ctx, output, voices = [], sources = [], passes = [], playing = false, resting = 0, loop = null, jumping = null, speed = 1;
 
 function buildSound() {
   ctx = new AudioContext();
@@ -45,16 +45,17 @@ function route(now) {
 
 /** Sends a stretch of the song to every voice, to sound at `when`. Its edges cross with the stretch before and after. */
 function send(pass) {
-  passes.push(pass);
-  for (const { buffer, zero, regions, gate } of voices) for (const [inSong, inFile, seconds] of regions) {
-    const from = Math.max(pass.from - FADE, inSong), to = Math.min(pass.to, inSong + seconds);
+  passes.push(pass = { ...pass, speed });
+  // `inSong` and `seconds` are of the song, and `inFile` is of the audio: in a slower one they do not go at the same pace.
+  for (const { buffer, zero, regions, gate } of speed < 1 ? [slowVoice()] : voices) for (const [inSong, inFile, seconds] of regions) {
+    const from = Math.max(pass.from - FADE * speed, inSong), to = Math.min(pass.to, inSong + seconds);
     if (to - from < 0.001) continue;
-    const source = ctx.createBufferSource(), edge = ctx.createGain(), when = pass.when + from - pass.from;
+    const source = ctx.createBufferSource(), edge = ctx.createGain(), when = pass.when + (from - pass.from) / speed, long = (to - from) / speed;
     source.buffer = buffer;
     source.connect(edge).connect(gate);
     if (from < pass.from) edge.gain.setValueAtTime(0, when).linearRampToValueAtTime(1, pass.when);
-    if (to === pass.to && pass.to < song.seconds) edge.gain.setValueAtTime(1, when + to - from - FADE).linearRampToValueAtTime(0, when + to - from);
-    source.start(when, zero + inFile + from - inSong, to - from);
+    if (to === pass.to && pass.to < song.seconds) edge.gain.setValueAtTime(1, when + long - FADE).linearRampToValueAtTime(0, when + long);
+    source.start(when, zero + inFile + (from - inSong) / speed, long);
     const entry = { source, edge };
     sources.push(entry);
     source.onended = () => { sources = sources.filter((other) => other !== entry); edge.disconnect(); };
@@ -68,7 +69,9 @@ function silence(at) {
   }
 }
 /** Starts from a second of the song, or goes on from where it will be. What was already sent stops at that moment. */
-function restart(from, when = ctx.currentTime + SOON) {
+function restart(from, when) {
+  if (speed < 1) slowVoice(); // it takes a moment, so the clock is read after it
+  when = Math.max(when ?? 0, ctx.currentTime + (when ? 0.01 : SOON));
   jumping = from === undefined ? null : { when, from };
   from ??= positionAt(passes, when);
   silence(when);
@@ -78,12 +81,49 @@ function restart(from, when = ctx.currentTime + SOON) {
 }
 function keepSending() {
   if (!playing) return;
-  for (let last = passes.at(-1); loop && last.when + last.to - last.from < ctx.currentTime + AHEAD; last = passes.at(-1))
-    send({ when: last.when + last.to - last.from, from: loop.from, to: loop.to });
+  for (let last = passes.at(-1); loop && last.when + lasts(last) < ctx.currentTime + AHEAD; last = passes.at(-1))
+    send({ when: last.when + lasts(last), from: loop.from, to: loop.to });
   const old = passes.findLastIndex((pass) => pass.when < ctx.currentTime - 2);
   if (old > 0) passes.splice(0, old);
 }
 setInterval(keepSending, 400); // a tab behind another does not draw, but it must keep sounding
+
+// ---- Slower: only what repeats, as it sounds now, made again at each change. All the rows go in one audio, so they stay together.
+let slow = null, waiting = null;
+const slowKey = () => JSON.stringify([versions.indexOf(song), loop.from, loop.to, speed, ...voices.map(gainOf)]);
+function slowVoice() {
+  const key = slowKey();
+  if (slow?.key === key) return slow;
+  const RATE = 48000, LEAD = 4800, size = Math.round((loop.to - loop.from) * RATE), first = Math.round(loop.from * RATE) - LEAD, open = voices.filter((voice) => gainOf(voice) > 0);
+  const sides = Array.from({ length: Math.max(1, ...open.map(({ buffer }) => buffer.numberOfChannels)) }, () => new Float32Array(size + 2 * LEAD));
+  for (const voice of open) for (const [inSong, inFile, seconds] of voice.regions) for (const [c, side] of sides.entries()) {
+    const data = voice.buffer.getChannelData(Math.min(c, voice.buffer.numberOfChannels - 1)), start = Math.round(inSong * RATE), shift = Math.round((voice.zero + inFile) * RATE) - start, gain = gainOf(voice);
+    for (let i = Math.max(first, start), end = Math.min(first + side.length, start + Math.round(seconds * RATE)); i < end; i++) side[i - first] += data[i + shift] * gain;
+  }
+  if (apart()) for (const side of sides) for (let i = 0; i < side.length; i++) side[i] = rounded(side[i]);
+  // The attacks that stay as they are: those of the drums that sound, or those of the notes when no drum does.
+  const sounding = tracks.filter(heard), drums = sounding.filter(struck), hits = (drums.length ? drums : sounding).flatMap(({ hits }) => hits.filter(({ t }) => t >= loop.from && t < loop.to).map(({ t }) => Math.round((t - loop.from) * RATE)));
+  const made = slower(sides, speed, hits, LEAD), buffer = ctx.createBuffer(made.length, made[0].length, RATE), lead = (LEAD / RATE) * speed;
+  for (const [c, side] of made.entries()) buffer.copyToChannel(side, c);
+  return (slow = { key, buffer, zero: 0, regions: [[loop.from - lead, 0, loop.to - loop.from + 2 * lead]], gate: output });
+}
+/** A slower audio has the switches and the volumes inside, so a change makes it again: a moment after the last one, as a drag has many. */
+function refresh() {
+  clearTimeout(waiting);
+  if (speed < 1 && playing) waiting = setTimeout(() => { if (speed < 1 && playing && slowKey() !== slow?.key) restart(); }, 80);
+}
+/** Slower needs something that repeats: the last range that was marked, or else this bar. */
+function setSpeed(next) {
+  if (next < 1 && !loop) loop = boundsNow(stretch && lineOf(stretch.from) < song.seconds - 0.05 ? "stretch" : "bar");
+  speed = next;
+  showLoop();
+  const t = position();
+  $("said").textContent = next < 1 ? `At ${next * 100}% of the speed, with the same pitch. It works on what loops.` : "At normal speed.";
+  if (loop && (t < loop.from - 1e-4 || t >= loop.to)) return jump(loop.from);
+  if (playing) restart();
+  drawAll();
+}
+const boundsNow = (kind) => ({ ...boundsOf(kind, position()), kind });
 
 /** The moment of the audio clock that is coming out of the speakers now, with the delay the browser knows of. */
 function speakers() {
@@ -144,7 +184,11 @@ function repeat(kind) {
   if (playing) restart();
   drawAll();
 }
-const showLoop = () => { for (const [id, kind] of [["loopBar", "bar"], ["loopSection", "section"], ["loopStretch", "stretch"]]) $(id).ariaPressed = loop?.kind === kind; };
+const showLoop = () => {
+  if (!loop) speed = 1;
+  $("speed").value = speed;
+  for (const [id, kind] of [["loopBar", "bar"], ["loopSection", "section"], ["loopStretch", "stretch"]]) $(id).ariaPressed = loop?.kind === kind;
+};
 /** An arrow moves one bar. In a stretch that repeats it goes around, and does not leave it. */
 function step(bars) {
   const t = position() + bars * song.bar, size = loop?.to - loop?.from;
@@ -267,6 +311,7 @@ function switched() {
     track.number.parentElement.classList.toggle("set", volumes[track.id] !== 0);
   }
   route();
+  refresh();
   $("all").disabled = !apart() && !before;
   $("note").textContent = !tracks.some(heard) ? "Nothing plays: everything in this version is off." : taken() ? (apart() ? "You hear the separated parts, in mono." : "You hear the original file.") : apart() ? "You hear the loose components, in mono and without the final polish." : "You hear the final mix.";
   layout();
@@ -657,6 +702,7 @@ $("all").onclick = hearAll;
 $("loopBar").onclick = () => setLoop("bar");
 $("loopSection").onclick = () => setLoop("section");
 $("loopStretch").onclick = () => setLoop("stretch");
+$("speed").onchange = () => setSpeed(+$("speed").value);
 $("here").onclick = copyMoment;
 $("write").onclick = () => writeNote(true);
 $("copyNotes").onclick = copyNotes;
@@ -666,7 +712,7 @@ const KEYS = {
   Space: toggle, ArrowRight: () => step(1), ArrowLeft: () => step(-1),
   ArrowDown: () => choose(chosen + 1), ArrowUp: () => choose(chosen - 1),
   KeyS: () => press(chosen, "solo"), KeyM: () => press(chosen, "flip"),
-  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyT: () => setLoop("stretch"), KeyC: copyMoment, KeyA: () => writeNote(true), "+": () => nudge(1), "=": () => nudge(1), "-": () => nudge(-1),
+  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyT: () => setLoop("stretch"), KeyH: () => setSpeed(speed < 1 ? 1 : 0.5), KeyC: copyMoment, KeyA: () => writeNote(true), "+": () => nudge(1), "=": () => nudge(1), "-": () => nudge(-1),
   KeyV: () => change(versions[(versions.indexOf(song) + 1) % versions.length]),
 };
 addEventListener("keydown", (event) => {
