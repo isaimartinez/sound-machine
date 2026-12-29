@@ -6,10 +6,24 @@ Two numbers, apart:
 
 | | Finished without help | Liked by the owner |
 | --- | --- | --- |
-| First five | **5 of 5** | not known yet |
-| Two new ones, with the improved guide | **2 of 2** | not known yet |
+| First five | **5 of 5** | **5 of 5** |
+| Two new ones, with the improved guide | **2 of 2** | **2 of 2** |
 
 To finish is: a score that compiles, its audio, no technical fault in `check`, a page to listen, and a question to the user.
+
+The owner listened to the seven and closed with "OK todos OK" (2026-12-29). Sketch by sketch, in their words:
+
+| Request | What the owner said |
+| --- | --- |
+| Study at night | Nothing of its own, only the "todos OK" |
+| Techno | "suena bien!" |
+| Summer | "igual" (as the techno) |
+| Trailer | "esta bien tmb el drop esta nice" |
+| Sad | "la melodia esta de acuerdo al mood" |
+| Drum and bass, the favourite | "de lujo el drop fue el mas interesante de todos" |
+| Reggaeton | "es mas regeton electro. esta bien tmb. tal ves la melodia del final del drop puede mejorar" |
+
+An OK for a sketch is not a finished song. The drum and bass goes on, in the same session, towards the whole one.
 
 | Request | Time | Versions | Scores refused before the first one |
 | --- | --- | --- | --- |
@@ -35,6 +49,6 @@ Two sessions ran at a time, so alone they may be faster.
 
 ## What it does not say
 
-- If the music is good. That is the second number, and only the owner gives it.
+- If other people would like it. The second number is one listener, once.
 - If the second round is better because of the guide: they are two other requests, and two is few.
 - How it goes with a smaller model.
