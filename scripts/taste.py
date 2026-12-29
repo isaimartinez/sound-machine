@@ -141,7 +141,9 @@ def chroma(x):
 
 
 def by_bar(values, edges):
-    return np.array([values[min(int(a), len(values) - 1): max(int(b), int(a) + 1)].mean(0) for a, b in zip(edges[:-1], edges[1:])])
+    """The mean between each two edges. The first bar of a song can start before its audio: only the part that exists counts."""
+    at = np.clip(np.asarray(edges).astype(int), 0, None)
+    return np.array([values[min(a, len(values) - 1): max(b, a + 1)].mean(0) for a, b in zip(at[:-1], at[1:])])
 
 
 def grid(kick, all_onsets, loud, hits, claps, bpm):
@@ -223,6 +225,8 @@ def rounded(value, digits=2):
         return {k: rounded(v, digits) for k, v in value.items()}
     if isinstance(value, (list, tuple, np.ndarray)):
         return [rounded(v, digits) for v in value]
+    if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+        return None  # "cannot tell": NaN is no JSON, and Node refuses the whole file
     return round(float(value), digits) if isinstance(value, (float, np.floating)) else int(value) if isinstance(value, np.integer) else value
 
 
