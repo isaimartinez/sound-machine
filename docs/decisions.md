@@ -204,6 +204,7 @@ The owner: "siento que ya es momento de hacer publico el repo". A copy without h
 - **Checked before:** no keys, no email addresses, no audio in any commit, and no title or artist of the references in the history or in the pull requests.
 - **MIT for the code, rights reserved for `scores/`.** A licence cannot be taken back from who already has it, so the music starts closed. It can be opened later.
 - **Songs that are not published stay out**, on branches too: a branch of a public repository is public.
+- **One exception, on 2026-12-29:** the owner wants the video of a remake in the README, with its sound, and uploads it by hand. The artists are credited beside it. The scores and pages of the remakes stay private.
 
 ## 19. Versions are few, and not for each change (2026-12-29)
 
