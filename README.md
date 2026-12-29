@@ -32,6 +32,7 @@ The first render downloads the recordings it needs (CC0, MIT or Unlicense).
 | `sm check <score or folder>` | Says what passes and what fails. Exits with 1 if anything fails. |
 | `sm view <score>` | Writes a page that plays the song and shows every component, to find a sound that is wrong. With several scores, one page that changes between them at the same moment. See [docs/view.md](docs/view.md). |
 | `sm apart <audio>` | Takes a finished song apart: drums (split further), bass, voice and the rest (split into its main line, its chords and the background), on a page like the one of `sm view`, with estimated hits, notes (also those of the chords), chords and bars. `--voice` also gives the voice alone and the song without it, and `--not-voice 1-10` says in which bars nobody sings. See [docs/take-apart.md](docs/take-apart.md). |
+| `sm like` | Finds the sound of ours that is closest to a short piece of audio, and says how far it is. See [docs/library.md](docs/library.md). |
 | `sm library` | Measures every sound that a score may use, and writes a page to listen to them. See [docs/library.md](docs/library.md). |
 
 The folder has `audio.wav`, `audio.mp3`, `beats.json`, `stems/`, `credits.json` and `report.json`.

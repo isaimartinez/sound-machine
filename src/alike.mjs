@@ -8,12 +8,13 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { hits, instrumentList, ours, player } from "./catalogue.mjs";
+import { hits, INSTRUMENT, instrumentList, ours, player } from "./catalogue.mjs";
 import { renderApart, soundList } from "./engines/walzer.mjs";
 import { ROOT } from "./export.mjs";
 import { loadAssets } from "./licenses.mjs";
 import { fft, measure, noteName, pitch, sounding } from "./measure.mjs";
 import { RATE } from "./synth.mjs";
+import { sing, voices } from "./voices.mjs";
 
 /** Where each kind is looked for. */
 export const KINDS = {
@@ -23,10 +24,11 @@ export const KINDS = {
 const PITCHED = ["bass", "lead", "chord"];
 /** What is under this many Hz is not of that kind: in a song it is the kick or the bass, so it is not compared. */
 const OVER = { snare: 200, clap: 350, hat: 2500, cymbal: 700, lead: 150, chord: 100 };
-/** Over this many dB there is nothing close. Where they come from: scripts/test-alike.mjs, and the table in docs/library.md. */
-export const CLOSE = { hit: 6, pitched: 6 };
+/** Up to `close` dB it is close, up to `doubt` it has to be heard, and over it there is nothing close. Where they come from: scripts/test-alike.mjs. */
+export const LIMITS = { close: 4, doubt: 9 };
+export const verdict = (dB) => (dB <= LIMITS.close ? "close" : dB <= LIMITS.doubt ? "in doubt" : "nothing close");
 
-const SIZE = 2048, HOP = 240, BANDS = 28, LOW = 40, HIGH = 16000, FLOOR = -55;
+const SIZE = 2048, HOP = 240, BANDS = 28, LOW = 40, HIGH = 16000, FLOOR = -35;
 const EDGES = [0, 0.015, 0.04, 0.09, 0.18, 0.35, 0.7, 1.4, 2.8]; // seconds after the start
 const WINDOW = Float64Array.from({ length: SIZE }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SIZE));
 const BAND_OF = Int32Array.from({ length: SIZE / 2 }, (_, k) => { const hz = (k * RATE) / SIZE; return hz < LOW || hz >= HIGH ? -1 : Math.floor((Math.log(hz / LOW) / Math.log(HIGH / LOW)) * BANDS); });
@@ -73,6 +75,12 @@ function spectrum(mid, side, from, end, moments) {
   }
   power.forEach((row, i) => row.forEach((v, band) => { row[band] = v / Math.max(1, frames[i]); }));
   return { power, mids, sides };
+}
+
+/** How much of the picture can be seen, from 0 to 1, over `over` Hz and in its first three moments, where a hit is itself. */
+function shownOf({ picture }, over = 0) {
+  const cells = picture.slice(0, 3).flatMap((row) => row.filter((_, band) => CENTRE[band] >= over && REACHED.includes(band)));
+  return cells.filter((v) => v > -70).length / cells.length;
 }
 
 /** What sounds in the 50 ms before a moment of a longer file, for profile(). */
@@ -126,15 +134,22 @@ const familyOf = (name, note, from) => (from === "our library" ? name : `${name}
 /** A kind of plain comparison for a person: brighter, longer, wider. */
 function facts(audio) {
   const m = measure(audio);
-  return m && { bright: m.bright, air: m.air, length: m.length, width: m.width, pitch: m.pitch };
+  return m && { attack: attack(audio), bright: m.bright, air: m.air, length: m.length, width: m.width, pitch: m.pitch };
 }
-export function differences(piece, ours, { pitched = false } = {}) {
+/** ms from the start of a sound until it is about as loud as it gets. */
+function attack(audio) {
+  const { from, to } = sounding(audio, 50), step = 0.005 * RATE, levels = [];
+  for (let i = from; i < to; i += step) { let sum = 0; for (let j = i; j < Math.min(to, i + step); j++) sum += audio.left[j] ** 2 + audio.right[j] ** 2; levels.push(dB(sum)); }
+  return Math.max(0, levels.findIndex((v) => v > Math.max(...levels) - 3)) * 5;
+}
+export function differences(piece, ours, { length = true } = {}) {
   const list = [], say = (text) => list.push(text);
   if (!piece || !ours) return list;
   const octaves = Math.log2(ours.bright / piece.bright);
   if (Math.abs(octaves) > 0.25) say(`ours is ${octaves > 0 ? "brighter" : "darker"}: ${ours.bright} Hz, and the piece ${piece.bright}`);
   if (Math.abs(ours.air - piece.air) > 3) say(`ours has ${Math.abs(ours.air - piece.air).toFixed(0)} dB ${ours.air > piece.air ? "more" : "less"} air from 4 to 14 kHz`);
-  if (!pitched && Math.abs(Math.log2(ours.length / piece.length)) > 0.4) say(`ours is ${ours.length > piece.length ? "longer" : "shorter"}: ${ours.length} ms, and the piece ${piece.length}`);
+  if (length && Math.abs(Math.log2(ours.length / piece.length)) > 0.4) say(`ours is ${ours.length > piece.length ? "longer" : "shorter"}: ${ours.length} ms, and the piece ${piece.length}`);
+  if (Math.abs(ours.attack - piece.attack) >= 15) say(`ours starts ${ours.attack > piece.attack ? "slower" : "faster"}: it is whole after ${ours.attack} ms, and the piece after ${piece.attack}`);
   if (piece.width !== null) {
     if (ours.width === null) say("ours is mono, and the piece is not");
     else if (Math.abs(ours.width - piece.width) > 4) say(`ours is ${ours.width > piece.width ? "wider" : "narrower"} by ${Math.abs(ours.width - piece.width).toFixed(0)} dB`);
@@ -143,10 +158,10 @@ export function differences(piece, ours, { pitched = false } = {}) {
 }
 
 /** Every family of a list, closest first, each with its best take: [{ entry, distance }]. */
-export function rank(piece, list, kind) {
+export function rank(piece, list, kind, over = OVER[kind]) {
   const best = new Map();
   for (const entry of list) {
-    const far = distance(piece, entry, OVER[kind]);
+    const far = distance(piece, entry, over);
     if (!(best.get(entry.family)?.distance <= far)) best.set(entry.family, { entry, distance: far });
   }
   return [...best.values()].sort((a, b) => a.distance - b.distance);
@@ -156,7 +171,7 @@ const cut = ({ left, right }, from = 0, to = Infinity) => ({ left: left.slice(fr
 const near = (hz) => Math.round(69 + 12 * Math.log2(hz / 440));
 
 /**
- * The closest sounds to `audio`, best first: { close, limit, results: [{ call, from, note, distance, differences }], notes, warnings }.
+ * The closest sounds to `audio`, best first: { answer, results: [{ call, from, note, distance, differences }], notes, warnings }.
  * `kind` is one of KINDS. `notes` are those of the piece, as MIDI numbers; one note is found alone, a chord has to be told.
  * `leave(entry)` takes some of ours out, for the tests.
  */
@@ -164,23 +179,26 @@ export async function alike(audio, kind, { from, to, notes, count = 5, leave = (
   if (!KINDS[kind]) throw new Error(`"${kind}" is not a kind; use ${Object.keys(KINDS).join(", ")}.`);
   const piece = cut(audio, from, to), heard = measure(piece), warnings = [];
   if (!heard) throw new Error("There is nothing to hear in that piece.");
-  const start = sounding(piece, 50), before = from > 0 ? sounded(audio, Math.round(from * RATE)) : undefined, whole = cut(piece, start.from / RATE);
-  let list, limit = CLOSE.hit;
-  if (!PITCHED.includes(kind)) list = (await Promise.all(KINDS[kind].map(hitProfiles))).flat().filter((entry) => !leave(entry));
+  const whole = cut(piece, sounding(piece, 50).from / RATE), pitched = PITCHED.includes(kind);
+  // Only for hits: before a note there is another note of the same sound.
+  const before = from > 0 && !pitched ? sounded(audio, Math.round(from * RATE)) : undefined;
+  let list;
+  if (!pitched) list = (await Promise.all(KINDS[kind].map(hitProfiles))).flat().filter((entry) => !leave(entry));
   else {
-    limit = CLOSE.pitched;
     if (!notes) {
-      const hz = kind === "chord" ? null : pitch(piece, start.from);
+      const hz = kind === "chord" ? null : pitch(whole, 0);
       notes = hz ? [near(hz)] : { bass: [33], lead: [64], chord: [48, 55, 60, 63] }[kind];
       if (!hz) warnings.push(`${kind === "chord" ? "the notes of the chord were not given" : "no clear note was found"}: ours was played on ${notes.map((midi) => noteName(440 * 2 ** ((midi - 69) / 12))).join(" ")}, so the distances are larger than they should be. Say them with --notes.`);
     }
     list = await played(kind, notes, Math.min(2.8, whole.left.length / RATE), leave);
   }
-  const said = facts(whole), pitched = PITCHED.includes(kind);
-  const results = rank(profile(whole, before), list, kind).slice(0, count).map(({ entry, distance: far }) =>
-    ({ call: entry.call, from: entry.from, ...(entry.note && { note: entry.note }), distance: Number(far.toFixed(1)), differences: differences(said, entry.measures ?? facts(entry.audio), { pitched }) }));
+  const said = facts(whole), mine = profile(whole, before);
+  const results = rank(mine, list, kind, kind === "lead" ? 0.7 * 440 * 2 ** ((notes[0] - 69) / 12) : undefined).slice(0, count).map(({ entry, distance: far }) =>
+    ({ call: entry.call, from: entry.from, ...(entry.note && { note: entry.note }), distance: Number(far.toFixed(1)), differences: differences(said, entry.measures ?? facts(entry.audio), { length: !pitched && mine.whole }) }));
+  const known = mine.under ? shownOf(mine, OVER[kind]) : 1;
+  if (known < 0.5) warnings.push(`what was already sounding covers ${Math.round(100 * (1 - known))} % of the piece: ask with a cleaner moment, or with a part from sm apart`);
   if (heard.width === null) warnings.push("the piece is mono: nothing is said of its width");
-  return { kind, close: Boolean(results.length) && results[0].distance <= limit, limit, ...(notes && { notes }), results, piece: said, warnings };
+  return { kind, answer: !results.length ? "nothing close" : known < 0.5 && verdict(results[0].distance) === "close" ? "in doubt" : verdict(results[0].distance), ...(notes && { notes }), results, piece: said, warnings };
 }
 
 /** Each of our instruments of a kind on the same notes and for the same time. What the engine cannot play is left out. */
@@ -208,15 +226,20 @@ async function playAll(kind, notes, seconds) {
       found.push({ call: entry.name, name: entry.name, family: entry.name, from: entry.from, note: entry.note, ...profile(same), audio: same });
     });
   }));
+  if (notes.length === 1 && kind === "lead") for (const { name, note } of await voices()) {
+    const audio = await sing(name, tries.flatMap((one) => [[one, bar], [null, bar]]));
+    tries.forEach((_, i) => { const same = cut(audio, i * 2 * bar, i * 2 * bar + seconds); found.push({ call: name, name, family: name, from: INSTRUMENT, note, ...profile(same), audio: same }); });
+  }
   return found.sort((a, b) => (a.call < b.call ? -1 : 1));
 }
 
 /** What the command writes. */
-export function toText({ kind, close, limit, results, piece, notes, warnings }) {
+export function toText({ kind, answer, results, piece, notes, warnings }) {
   const best = results[0], lines = [];
   if (!best) return `There are no sounds of the kind "${kind}".`;
-  if (close) lines.push(`Closest ${kind}:`);
-  else lines.push(`NOTHING CLOSE. The nearest ${kind} is ${best.distance} dB away, and over ${limit} it is another sound. What is missing:`,
+  if (answer === "close") lines.push(`Close. The nearest ${kind}s of ours:`);
+  else if (answer === "in doubt") lines.push(`IN DOUBT. The nearest ${kind} is ${best.distance} dB away: it may be the same kind of sound or another one, so listen before using it.`);
+  else lines.push(`NOTHING CLOSE. The nearest ${kind} is ${best.distance} dB away, and over ${LIMITS.doubt} it is another sound. What is missing:`,
     `  a ${kind} with its centre at ${piece.bright} Hz, ${piece.air} dB of air, ${piece.length} ms long, ${piece.width === null ? "mono" : `${piece.width} dB wide`}`, "", "The nearest ones, only to know where to start:");
   for (const { call, from, note, distance: far, differences: list } of results) lines.push(`  ${far.toFixed(1).padStart(5)} dB  ${call}  (${[note, from].filter(Boolean).join(", ")})`, ...list.map((text) => `            ${text}`));
   if (notes) lines.push("", `Compared on the notes ${notes.map((midi) => noteName(440 * 2 ** ((midi - 69) / 12))).join(" ")}.`);

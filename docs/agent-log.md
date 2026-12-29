@@ -207,3 +207,12 @@
 - The first new kicks had less click than the old one: 4 to 14 kHz was at -44 dB of the whole, against -26. It was seen in the catalogue, and raised before the owner heard them.
 - A snare played backwards before the beat went on after it in the new kit, because the new recording is longer. Measured in steps of 50 ms, and cut where the old one ends.
 - One soundfont instrument, `gm_fx_goblins`, stopped the whole catalogue after five minutes with "Invalid sample loop". A sound that cannot be played is now a line that says so.
+
+## 2026-12-28: the library of sounds, steps 3 and 4
+
+- The owner chose the new kit: "El nuevo".
+- 34 instruments were taken out of the approved scores. Each one is proved by writing its score again with it: the compiled score has to be equal. Two of those tests failed at first because the text that they replaced was not that of the score.
+- The search was right on clean sounds from the first version, and nearly useless in a finished song: it took the tail of the kick for part of the hat. What fixed it came from a test with three songs of ours, mixed and then taken apart by demucs. Before: 5 of 18 hats in the first place. After: 12 of 18, and all of them in the first five.
+- One of those fixes was a new fault. "Take away what was already sounding" also took away the note before, which in a line is the same instrument. It answered "close" with a wrong sound 7 times of 9. Now it is only for hits.
+- A lead that shares its part with chords is still not found. It is said in [library.md](library.md) and not hidden in an average.
+- The vowels of the invented singers were in the folder of another session, and would have been lost with it. They are copied, with their hashes, to a place that no worktree owns.

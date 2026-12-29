@@ -78,8 +78,10 @@ In the three songs the sounds were chosen while the notes were written, and most
 **The core sound goes first, and it is not finished until the owner says so.**
 
 - Work on the one bar where it plays by itself. Compare it with the picture, and then the strength of its harmonics, note by note.
-- **If it slides and holds like a voice,** a synth with a list of notes will not do it: use [`scripts/vowel.py`](../scripts/vowel.py), a held vowel of a voice that we invented, which follows a curve of pitch. Three synths failed before it.
+- **If it slides and holds like a voice,** a synth with a list of notes will not do it: use [`scripts/vowel.py`](../scripts/vowel.py), a held vowel of a voice that we invented, which follows a curve of pitch: `named("vowel_soul")`, `vowel_bright` or `vowel_soft` ([library.md](library.md#sung-vowels)). Three synths failed before it.
 - **Send the owner that bar, original and ours, before the rest.** It is the cheapest question of the whole method: the main line of `ref-1` was still wrong in the eighth round.
+
+**To choose one of ours, ask first:** `npx sm like <part> --as <kind> --from <s> --to <s>` gives the closest five and what is different in each, or says that nothing is close ([library.md](library.md#finding-the-closest-sound)).
 
 **Then each of the others, alone,** in one or two bars where the original is clearest, with its row beside it.
 
@@ -188,4 +190,4 @@ The three songs were made with some 40 other files, in `out/remake/tools/`, whic
 - **Repeated or for one use,** and not needed: some 25 that measured one thing of one bar, or were older versions of the ones above.
 - **Of one song, and they stay there:** the voice of `ref-1` with its phrases, and the engine of its rise. The engine is two tuned drums with a noise in front. If another song asks for one, it is worth making general then, with two cases and not one.
 
-`vowel.py` needs a take of one of our invented singers. Those that exist are files of the singing trials, on this machine only.
+The three vowels of `vowel.py` are in `.engines/voices` of the main checkout, on this machine only. They were cut from the singing trials, and `library/voices.json` says from where.

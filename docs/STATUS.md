@@ -21,8 +21,9 @@
 | Catalogue | Every sound that a score may use, with its measures, in `library/catalogue.json` and on a private page. The owner has not marked any yet. |
 | Drums | 17 sounds of ours made of layers, from 116 new CC0 recordings. Heard as a kit in one song, and not one by one. |
 | New kit against the present one | `scores/practice/kit-1.js`: an approved song with only its drums changed. Asked which one sounds better, the owner chose "El nuevo" (2026-12-28). |
-| Instruments of ours | Not started. The approved scores to take them from are in `library/approved.json`. It needs a simple way to add an instrument made for one song, and not only a recording. |
-| Search by likeness | Not started. When nothing is close it has to say so, with what is missing, and not give the least bad one as if it were good. |
+| Instruments of ours | 42 by name in `library/instruments.js`: 34 are the sound of a track of an approved score, proved by a test, and 8 are new, wider and brighter. The owner has not heard the new ones. |
+| Sung vowels | 3, played by `scripts/vowel.py`. Their audio is on the owner's machine only. |
+| Search by likeness | `sm like`. It says close, in doubt or nothing close. How often it is right is in [library.md](library.md); it is weak with leads that play together with chords. |
 
 A song that is made again will start by choosing its sounds here, one for each role, before any note is written. So the catalogue, the search and the scores use the same names and the same groups.
 

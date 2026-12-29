@@ -13,6 +13,7 @@ import { build, library } from "./library.mjs";
 import { loadAssets } from "./licenses.mjs";
 import { lowTone, measure, noteName, sounding } from "./measure.mjs";
 import { RATE } from "./synth.mjs";
+import { sing, voices } from "./voices.mjs";
 
 export const DATA = join(ROOT, "library/catalogue.json");
 export const PAGE = join(ROOT, "out/library/index.html");
@@ -106,6 +107,16 @@ export async function instrumentList() {
 }
 const scoreNames = async () => (await readdir(join(ROOT, "scores"), { recursive: true })).filter((name) => name.endsWith(".js")).sort();
 
+/** The sung vowels, on the same three notes as the leads. They are not in assets.json, because no score can call them. */
+async function vowels() {
+  const third = ((240 / PHRASE.bpm) * PHRASE.bars) / 3, list = [];
+  for (const { name, group, note } of await voices()) {
+    const audio = await sing(name, TRY.lead.notes.map((midi) => [midi, third])), one = Math.round(third * RATE);
+    list.push({ name, call: name, group, note, from: INSTRUMENT, takes: null, ids: [], audio, heard: slice(audio, one, 2 * one), range: "C4 E4", uses: null, licence: "sung by ACE Music v1 Flash, only with scripts/vowel.py", author: null, registered: false });
+  }
+  return list;
+}
+
 async function effects() {
   const list = [], root = join(ROOT, "scores/sfx");
   for (const file of (await readdir(root, { recursive: true })).filter((name) => name.endsWith(".js")).sort()) {
@@ -143,6 +154,7 @@ export async function readSounds({ only = Object.keys(GROUPS), say = () => {} } 
   }));
   sounds.push(...found.flat());
   sounds.push(...(await ours(assets)).filter(({ group }) => only.includes(group)));
+  if (only.includes("lead")) sounds.push(...await vowels());
   if (only.includes("fx")) sounds.push(...await effects());
   for (const sound of sounds) {
     sound.uses ??= sound.ids.length ? new Set(sound.ids.flatMap((id) => [...used.get(id) ?? []])).size : null;

@@ -67,5 +67,5 @@ export async function demucs() {
   const { stdout } = await run("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT });
   const home = join(dirname(stdout.trim()), ".engines", "demucs"), python = join(home, "venv", "bin", "python");
   await readFile(python).catch(() => { throw new Error(`This needs demucs, and it is not in ${home}`); });
-  return { python, env: { ...process.env, TORCH_HOME: join(home, "torch"), PYTHONDONTWRITEBYTECODE: "1" } };
+  return { home: dirname(home), python, env: { ...process.env, TORCH_HOME: join(home, "torch"), PYTHONDONTWRITEBYTECODE: "1" } };
 }

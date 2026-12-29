@@ -70,6 +70,62 @@ For a sound that was made for one song and is worth keeping:
 
 It has to be ours: written in code, or a recording whose licence is in `assets.json`. Nothing that was separated from a song of others.
 
+## Sung vowels
+
+`vowel_soul`, `vowel_bright` and `vowel_soft` are held vowels of singers that we invented. They follow any curve of pitch, for lines that slide, tie and cry.
+
+- **They are played by [scripts/vowel.py](../scripts/vowel.py) and not by a score**, because Walzer has no way to do it. The result is an audio file that goes in as a row:
+
+  ```python
+  from vowel import named, curve
+  dry = named("vowel_soul").sing(curve([[0, 71], [1.5, 71], [2, 70], [6, 68]], 0.117))   # [step, MIDI note], seconds in a step
+  ```
+
+- **To hear one:** `$PY scripts/vowel.py out.wav vowel_soul 64:0.5 r:0.5 67:0.5`, where each part is a note and its seconds, and `r` is a rest.
+- **The audio is on the owner's machine only**, in `.engines/voices` of the main checkout. Git ignores it and no worktree owns it. [library/voices.json](../library/voices.json) has the note, the length, the hash and the take that each one was cut from. In a new clone there are none, and the catalogue and the search go on without them.
+- **Their colour is that of the take.** Nothing in them was measured on a song of others.
+- They were sung by ACE Music v1 Flash. Read section 4 of [decisions.md](decisions.md) before a song with them is published.
+
+## Finding the closest sound
+
+```bash
+npx sm like piece.wav --as clap
+npx sm like out/apart/song-x/drums.flac --as hat --from 12.25 --to 12.37
+npx sm like out/apart/song-x/other.flac --as chord --from 8 --to 8.5 --notes a3,c4,e4
+```
+
+It gives the five closest sounds of ours of that kind by the name that a score uses, how far each one is, and what is different: attack, length, brightness, air and width. `--json` gives the same as data.
+The kinds are `kick`, `snare`, `clap`, `hat`, `cymbal`, `perc`, `bass`, `lead` and `chord`. Leads and chords are also looked for among the acoustic instruments.
+
+**It has three answers:**
+
+| Answer | Distance | What to do |
+| --- | --- | --- |
+| Close | Up to 4 dB | Use it |
+| In doubt | 4 to 9 dB | Listen to the first five beside the piece |
+| Nothing close | Over 9 dB | Make a new one. It says what is missing: the brightness, the air, the length and the width of the piece |
+
+**To ask well:**
+
+- Take the piece from a part of `sm apart` and not from the whole song.
+- Choose a moment where the sound is alone, from its start until the next one. With `--from`, what was already sounding before a hit is taken away.
+- For a chord, say its notes. For a bass or a lead, say the note if you know it: each instrument is played on it.
+- Ask with two or three moments. If the first place changes, it is in doubt whatever it says.
+
+### How often it is right
+
+{{results}}
+
+### How it works
+
+A sound is 28 bands of frequency by up to eight moments since its start, in dB against its own total, so loudness does not count. The distance is the usual difference between two of them. No model and nothing learned: the same piece gives the same answer.
+
+- What is 35 dB under the whole does not count. In a song that is other instruments.
+- Each kind is compared from a frequency up, because under it there are the kick and the bass: 2,500 Hz for a hat, 350 for a clap.
+- What was sounding before the hit covers what is under it, and what is covered is not compared. If it covers more than half, the answer is never "close".
+- A hit that the next one cuts is compared only for as long as it sounds.
+- The first search of a kind takes 10 to 20 seconds, and hits are then kept in `.cache/alike` until the library changes.
+
 ## Adding a sound made of layers
 
 A sound is a list of takes, and a take is a list of layers: a body, a click, a tail.

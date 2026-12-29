@@ -2,13 +2,21 @@
 which a synth with a list of notes does not give. Method: docs/remake-method.md.
 
   from vowel import Vowel, curve, hall
+  singer = named("vowel_soul")                                         one of the vowels of the library, or
   singer = Vowel("take.wav", start=16.47, seconds=0.47, note=64)       a held vowel of OUR take, on a known note
   dry = singer.sing(curve([[0, 71], [1.5, 71], [2, 70], [6, 68]], 0.117))    points are [step, MIDI]; the second value is the seconds of a step
+
+  vowel.py out.wav vowel_soul 64:0.5 r:0.5 67:0.5                       writes notes (MIDI:seconds) and rests, to hear a vowel of the library
 
 The take has to be ours, made with an invented voice: never a real person, and never the voice of the song that is studied. `learn` copies how strong
 each harmonic of a sound is, not the sound. It is for private remakes, to know what is missing; a song of ours gets a colour of its own.
 """
+import hashlib
+import json
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 import soundfile as sf
@@ -78,6 +86,21 @@ class Vowel:
             where, t = where + way * period * speed, t + period
             way = -1 if where > span * 0.93 else 1 if where < span * 0.07 else way
         return out[: len(pitch)]
+
+
+def named(name, up=1.0):
+    """A vowel of library/voices.json. The audio is outside git, in .engines/voices of the main checkout, also when this is a worktree."""
+    here = Path(__file__).resolve().parent.parent
+    known = {voice["name"]: voice for voice in json.loads((here / "library/voices.json").read_text())["voices"]}
+    if name not in known:
+        raise ValueError(f"There is no vowel called {name}. There are: {', '.join(known)}.")
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=here, capture_output=True, text=True, check=True)
+    file = Path(common.stdout.strip()).parent / ".engines/voices" / f"{name}.wav"
+    if not file.exists():
+        raise FileNotFoundError(f"{file} is not on this machine. The vowels are not in git: see docs/library.md.")
+    if hashlib.sha256(file.read_bytes()).hexdigest() != known[name]["sha256"]:
+        raise ValueError(f"{file} is not the piece that library/voices.json describes.")
+    return Vowel(str(file), 0, known[name]["seconds"], known[name]["pitch"], up)
 
 
 def curve(points, step):
@@ -161,3 +184,15 @@ def learn(make, target, notes, rounds=4, step=0.8, limit=15):
             far[-3:] = np.minimum(far[-3:], 8)  # over the harmonics there is mostly air: never chase it up
             gains[i] = np.clip(gains[i] + step * far, -limit, limit)
     return filters()
+
+
+if __name__ == "__main__":
+    target, name, *parts = sys.argv[1:]
+    singer, line = named(name), []
+    for note, seconds in (part.split(":") for part in parts):
+        size = int(float(seconds) * RATE)
+        y = np.zeros(size) if note == "r" else singer.sing(np.full(size, float(note)))
+        fade = np.minimum(1, np.minimum(np.arange(size), size - 1 - np.arange(size)) / (0.012 * RATE))
+        line.append(y * fade)
+    line = np.concatenate(line)
+    sf.write(target, line / max(abs(line).max(), 1e-9) * 0.5, RATE, subtype="PCM_24")

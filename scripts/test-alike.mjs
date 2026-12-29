@@ -1,11 +1,11 @@
 // How often `sm like` finds a sound of ours whose name is known, after spoiling it as a finished song would. One line for each kind:
 //   node scripts/test-alike.mjs [kind …]      a kind takes about half a minute
 // "other take" asks with one recording of a hit and leaves that one out: another take of the same sound is the right answer.
-// "gone" leaves the sound out: how far is what is left. From those two, CLOSE in src/alike.mjs.
+// "gone" leaves the sound out: how far is what is left. From those two, LIMITS in src/alike.mjs.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CLOSE, KINDS, hitProfiles, played, profile, rank, sounded } from "../src/alike.mjs";
+import { KINDS, hitProfiles, played, profile, rank, sounded, verdict } from "../src/alike.mjs";
 import { readPcm, writeMp3 } from "../src/audio.mjs";
 import { hits, ours } from "../src/catalogue.mjs";
 import { soundList } from "../src/engines/walzer.mjs";
@@ -36,7 +36,7 @@ const percent = (list) => (list.length ? `${Math.round((100 * list.filter(Boolea
 const kinds = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(KINDS), table = {};
 for (const kind of kinds) {
   let list, sounds;
-  const pitched = ["bass", "lead", "chord"].includes(kind), limit = pitched ? CLOSE.pitched : CLOSE.hit;
+  const pitched = ["bass", "lead", "chord"].includes(kind);
   if (pitched) {
     list = await played(kind, { bass: [33], lead: [64], chord: [48, 55, 60, 63] }[kind], 0.5);
     if (kind !== "chord") list = list.filter((_, i, all) => all.findIndex(({ call }) => call === all[i].call) === i); // the note itself, and not its octaves
@@ -74,8 +74,9 @@ for (const kind of kinds) {
   row["right, dB"] = `${middle(right).toFixed(1)} (90 %: ${part(right, 0.9).toFixed(1)})`;
   if (far.length) row["take, dB"] = `${middle(far).toFixed(1)} (90 %: ${part(far, 0.9).toFixed(1)})`;
   row["gone, dB"] = `${middle(gone).toFixed(1)} (10 %: ${part(gone, 0.1).toFixed(1)})`;
-  row["said close"] = percent(right.map((v) => v <= limit));
-  row["gone, said so"] = percent(gone.map((v) => v > limit));
+  const said = (list) => ["close", "in doubt", "nothing close"].map((one) => percent(list.map((v) => verdict(v) === one))).join(" / ");
+  row["right, said"] = `${said(right)}   close / in doubt / nothing close`;
+  row["gone, said"] = said(gone);
   table[kind] = row;
 }
 console.log(Object.entries(table).map(([kind, row]) => `${kind}\n${Object.entries(row).map(([name, value]) => `  ${name.padEnd(18)}${value}`).join("\n")}`).join("\n"));
