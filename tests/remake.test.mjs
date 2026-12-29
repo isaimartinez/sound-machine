@@ -20,6 +20,8 @@ test("ours has the rows of the song, and the two voices of the original beside t
   const ours = ourRows(theirRows("ref-1", found, sung), song, rows, found, sung, ["hiss"]);
   assert.deepEqual(ours.map(({ name }) => name), ["kick", "hats", "vocals", "voice2", "synth", "tune", "back"]);
   assert.equal(ours.find(({ name }) => name === "voice2").hits[0].t, 4, "on our bars, not on those of the file");
+  assert.deepEqual(ours.filter(({ off }) => off).map(({ name }) => name), ["synth"], "the original voice sings the same, so only the synth starts off");
+  assert.ok(ourRows(theirRows("ref-1", found, null), song, rows, found, null, ["hiss"]).every(({ off }) => !off), "without the original voice, the synth is the only one that sings");
 });
 
 test("a component can be in one row in some bars and in another in the rest", () => {

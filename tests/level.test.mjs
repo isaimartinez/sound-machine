@@ -1,7 +1,7 @@
 // A page must not go down when one component is switched off: the owner heard it as a voice that took the body of the song with it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ceiling, evenGain } from "../src/level.mjs";
+import { ceiling, evenGain, takeAway } from "../src/level.mjs";
 
 const RATE = 8000, SECONDS = 12, frames = RATE * SECONDS;
 const tone = (hz, level) => Float32Array.from({ length: frames }, (_, i) => level(i / RATE) * Math.sin((2 * Math.PI * hz * i) / RATE));
@@ -12,6 +12,15 @@ test("the sum is as loud as the mix in each part of the song, not only on averag
   const sum = tone(200, () => 0.3), mix = tone(200, (t) => (t < 6 ? 0.45 : 0.24)); // the mix goes up and then down against its parts
   const now = times(sum, evenGain({ left: mix, right: mix }, sum, RATE));
   for (const [from, to] of [[1, 5], [7, 11]]) assert.ok(Math.abs(db(now, from, to) - db(mix, from, to)) < 0.2);
+});
+
+test("a part is taken out of the mix, at the level that the compressor gave it, and where it is silent nothing changes", () => {
+  const rest = tone(200, () => 0.3), part = tone(700, (t) => (t < 6 ? 0 : 0.2)), sum = rest.map((v, i) => v + part[i]), squeezed = (t) => (t < 6 ? 0.9 : 0.6);
+  const mix = sum.map((v, i) => v * squeezed(i / RATE)), stereo = (list) => ({ left: list.slice(), right: list.slice() });
+  const { left } = takeAway(stereo(mix), stereo(sum), stereo(part), RATE);
+  assert.deepEqual(left.slice(0, 6 * RATE), mix.slice(0, 6 * RATE));
+  const wrong = left.map((v, i) => v - rest[i] * squeezed(i / RATE));
+  assert.ok(db(wrong, 7, 11) < db(part, 7, 11) - 30);
 });
 
 test("a few peaks do not turn the whole song down", () => {

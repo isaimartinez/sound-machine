@@ -84,7 +84,8 @@ export async function withAudio(song, mix, part, light, lightest = "5", least, e
     }),
   ]);
   // In the order of the tracks: in another order the last decimals change, and so would the page.
-  for (const { mono } of monos) for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
+  // A component that starts switched off is not in the mix, so it does not count here either.
+  for (const [k, { mono }] of monos.entries()) if (!song.tracks[k].off) for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
   // As loud as the mix, all with the same gain, which keeps their balance. `even`: at every moment. Without it, one number for the whole song, and lower
   // if their sum would clip: then a component is the same audio in every version that has it, and a page with several holds it once.
   const moving = even && evenGain(whole.audio, sum, RATE);

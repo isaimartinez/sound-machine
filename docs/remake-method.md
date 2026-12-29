@@ -165,6 +165,7 @@ With names, `render` writes only those components, and **the mix stays the old o
 - Switch off a row in bars where it is silent: nothing may go down. The owner heard that once as a voice that took the body of the song with it.
 - If the owner has already heard a page of this song, compare the data of both: only what was meant to change may differ.
 - If it says that some component is newer than the mix, stop: the page would play the old one.
+- "Voice on synth" starts switched off when the original voice is there, and the mix of "Remade" is without it. Switch it on to compare both: from then on the page plays the parts, in mono.
 - **One page for each song, always the same file.** Not a page for each trial.
 
 ### 8. Let the owner listen

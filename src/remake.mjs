@@ -14,7 +14,7 @@ import { readPcm } from "./audio.mjs";
 import { open } from "./engines/index.mjs";
 import { demucs } from "./engines/import.mjs";
 import { ROOT } from "./export.mjs";
-import { ceiling } from "./level.mjs";
+import { ceiling, takeAway } from "./level.mjs";
 import { songData, withAudio, writePage } from "./view.mjs";
 import { wav24 } from "./wav.mjs";
 
@@ -101,7 +101,7 @@ export function ourRows(theirs, song, rows, found, sung, off = []) {
   if (!sung) return tracks;
   const at = tracks.findIndex(({ name }) => name === "vocals"), group = theirs.tracks.find(({ name }) => name === "vocals")?.group ?? "voice";
   const moved = (hits) => hits.map((hit) => ({ ...hit, t: ((hit.t - found.first) / found.bar) * song.bar })).filter(({ t }) => t >= 0);
-  if (at >= 0) Object.assign(tracks[at], { name: "synth", label: "Voice on synth" }); // its own name: rows with one name share one switch in both versions
+  if (at >= 0) Object.assign(tracks[at], { name: "synth", label: "Voice on synth", off: true }); // off at the start: the original voice sings the same. Its own name: rows with one name share one switch in both versions
   tracks.splice(at < 0 ? tracks.length : at, 0,
     { name: "vocals", group, label: "Original voice", tall: 1.5, sounds: [], about: "The main voice, separated from the original song. The original voices are the only thing in this version that is not ours.", hits: moved(sung.main) },
     ...(sung.bars.length ? [{ name: "voice2", group, label: "Original second voice", tall: 1.5, sounds: [], about: secondVoice(sung.bars), hits: moved(sung.second) }] : []));
@@ -155,7 +155,18 @@ export async function page(id, { score = "score.js", cut = 1, target = join(ROOT
       lent.set(name, to);
     }
   }
-  const mixed = async () => { const out = quiet(frames); for (const one of [ourMix, ...lent.values()]) add(out, one); limit(out); return out; };
+  // The synth starts switched off, so the mix is without it
+  async function mixed() {
+    const out = quiet(frames), all = quiet(frames), synth = tracks.find(({ off }) => off);
+    add(out, ourMix);
+    if (synth) {
+      for (const track of tracks.filter(({ name }) => !lent.has(name))) add(all, await ourPart(track));
+      takeAway(out, all, await ourPart(synth), RATE);
+    }
+    for (const one of lent.values()) add(out, one);
+    limit(out);
+    return out;
+  }
   async function ourPart({ name, pieces }) {
     if (lent.has(name)) return lent.get(name);
     const out = quiet(frames);

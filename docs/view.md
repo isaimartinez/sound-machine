@@ -99,7 +99,7 @@ Measured in the built-in browser with two versions of a song of 2:47: ten change
 
 ## What you hear
 
-With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps (192 in a page that would not fit in 20 MB, see [Limits](#limits)). With anything switched off, or a volume moved, the components, which do
+With every switch as it starts, which is on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps (192 in a page that would not fit in 20 MB, see [Limits](#limits)). With anything switched off, or a volume moved, the components, which do
 [not add up to the mix](output.md#stems): they are before the master chain and in mono. The page says which of the two sounds.
 
 All the components share one gain, so their balance does not change, and that gain follows the mix along the song ([`src/level.mjs`](../src/level.mjs)): together they are as loud as the mix in each part.

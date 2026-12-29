@@ -15,6 +15,23 @@ export function ceiling(peak, frames, top, rate) {
 }
 
 /**
+ * The mix without one of its parts, in place. `sum` is all the parts together. What the compressor of the mix did to them is read every 20 ms and done to
+ * the part before it is taken away. Where the part is silent the mix does not change, and everything else stays at the level that it had.
+ */
+export function takeAway(mix, sum, part, rate) {
+  const half = Math.round(0.01 * rate), frames = mix.left.length;
+  const soft = ({ left, right }) => {
+    const total = new Float64Array(frames + 1);
+    for (let i = 0; i < frames; i++) total[i + 1] = total[i] + (left[i] ?? 0) ** 2 + (right[i] ?? 0) ** 2;
+    return (i) => { const a = Math.max(0, i - half), b = Math.min(frames, i + half); return (total[b] - total[a]) / (b - a) + 1e-10; };
+  };
+  const whole = soft(mix), parts = soft(sum), gain = new Float32Array(frames);
+  for (let i = 0; i < frames; i++) gain[i] = Math.min(1.5, Math.sqrt(whole(i) / parts(i)));
+  for (const side of ["left", "right"]) for (let i = 0; i < frames; i++) if (part[side][i]) mix[side][i] -= part[side][i] * gain[i];
+  return mix;
+}
+
+/**
  * The gain that all the components share at each moment: with it their sum is as loud as the mix. The compressor of the mix, and what is lost when
  * wide sounds are added in mono, change along the song, so one number for all of it is wrong by several dB. The balance between them does not change.
  */

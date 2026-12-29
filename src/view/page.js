@@ -13,7 +13,9 @@ const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of
 const idOf = ({ group, name }) => `${group}/${name}`, ids = [...new Set(versions.flatMap(({ tracks }) => tracks.map(idOf)))];
 const groups = [...new Set(versions.flatMap(({ tracks }) => tracks.map(({ group }) => group)))];
 for (const version of versions) version.tracks = version.tracks.map((track) => ({ ...track, id: ids.indexOf(idOf(track)), whole: ids.length + groups.indexOf(track.group), color: color(track.group) }));
-const state = switches(ids.length), LOUDEST = 6, SOFTEST = -24;
+// A component can start switched off, when the finished mix is made without it: a second copy of something that is already there.
+const starts = ids.map((_, i) => !versions.some(({ tracks }) => tracks.some(({ id, off }) => id === i && off)));
+const state = switches(ids.length, starts), LOUDEST = 6, SOFTEST = -24;
 let volumes = [...ids, ...groups].map(() => 0), before = null; // dB of each component and then of each group, which add up; and the ones that Hear all put back to 0
 let song = versions[0], tracks = song.tracks;
 
@@ -37,8 +39,8 @@ function buildSound() {
   route(true);
 }
 const heard = (track) => state.on[track.id], raised = (track) => 10 ** ((volumes[track.id] + volumes[track.whole]) / 20);
-const apart = () => !tracks.every(heard) || tracks.some(({ id, whole }) => volumes[id] || volumes[whole]);
-/** With everything on and no volume moved, the finished mix sounds and the components are closed. If not, the opposite. */
+const apart = () => tracks.some((track) => heard(track) !== starts[track.id] || volumes[track.id] || volumes[track.whole]);
+/** With every switch as it starts and no volume moved, the finished mix sounds and the components are closed. If not, the opposite. */
 const gainOf = ({ track }) => song.volume * (track ? (apart() && heard(track) ? track.gain * raised(track) : 0) : apart() ? 0 : 1);
 function route(now) {
   if (ctx) for (const voice of voices) now ? (voice.gate.gain.value = gainOf(voice)) : voice.gate.gain.setTargetAtTime(gainOf(voice), ctx.currentTime, 0.008);
@@ -358,6 +360,8 @@ function switched() {
   refresh();
   $("all").disabled = !apart() && !before;
   $("note").textContent = !tracks.some(heard) ? "Nothing plays: everything in this version is off." : taken() ? (apart() ? "You hear the separated parts, in mono." : "You hear the original file.") : apart() ? "You hear the loose components, in mono and without the final polish." : "You hear the final mix.";
+  const aside = tracks.filter(({ id }) => !starts[id]).map(({ label }) => label);
+  if (!apart() && aside.length) $("note").textContent += ` It is without ${aside.join(", ")}, which starts switched off.`;
   layout();
 }
 
