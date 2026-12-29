@@ -60,7 +60,7 @@ The volume of a group adds to those of its rows, and is copied as `Drums (all) +
 
 At 75 or 50% of the speed, only what repeats: a bar, a section or the marked stretch. If nothing does, it takes the last stretch, or else this bar; a click outside goes back to normal. The page makes that audio each time something changes, so a switch takes about a tenth of a second more to be heard.
 
-Measured in `festival-zither-long` at 50%: 18 ms to make one bar and 105 ms for twelve; the level 0.1 to 0.35 dB lower; kicks and hats at most 2.5 ms from their place; and the playhead 0 ms from the sound in 92 of 93 moments, with the other one too unlike to say.
+Measured in `festival-zither-long` at 50%: 13 to 18 ms to make one bar and 110 ms for twelve; the level 0.1 to 0.35 dB lower; drums, bass and zither at most 2.5 ms from their place; and the playhead 0 ms from the sound in 92 of 93 moments, with the other one too unlike to say.
 It is for hearing the order and the place of things. The texture of a held chord or of a cymbal is not that of the song, so it says nothing about how a sound is made.
 
 ## Close and far

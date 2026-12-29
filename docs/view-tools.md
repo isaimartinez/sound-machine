@@ -26,7 +26,7 @@ The owner tried those three on 2026-12-29 and asked for the ones that were waiti
 | One row made tall, with the names of its notes | The note editor of Live | Saying which note of a melody is wrong |
 
 **How slower works.** The speed of an audio node changes its pitch too [7], and the player that keeps the pitch [8] cannot hold 30 rows on one clock. So the page computes it, in `slower()` of [`timeline.js`](../src/view/timeline.js), with no library:
-it adds what is heard into one audio and copies short pieces of it, each where it continues the last one best. All the rows go in the same audio, so they cannot move against each other. Next to each hit of the score it copies at the normal pace, so an attack sounds once.
+it adds what is heard into one audio and copies short pieces of it, each where it continues the last one best. All the rows go in the same audio, so they cannot move against each other. Next to each hit of the score it copies at the normal pace, so an attack sounds once. The pieces are of 50 ms, and of 12.5 where two hits are less than 50 ms apart: with the long ones, a hit that comes 20 ms early sounded twice or up to 8 ms out of place.
 It is only for what repeats, because the audio is made again at each switch.
 
 ## Left out

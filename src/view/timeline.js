@@ -127,36 +127,47 @@ export function readAt(at, marks, speed, half) {
  * `sides` are the channels, with `lead` samples before the stretch and as many after it, and the copy has them too. `hits`: samples from the start of the stretch.
  */
 export function slower(sides, speed, hits, lead, rate = 48000) {
-  const size = sides[0].length - 2 * lead, hop = Math.round(rate / 40), reach = hop >> 1, near = Math.round(rate / 400), COARSE = 8;
-  const marks = [0];
-  for (const hit of [...hits].sort((a, b) => a - b)) if (hit - marks.at(-1) > rate / 80 && size - hit > rate / 80) marks.push(hit); // layers of one hit are one mark
+  const size = sides[0].length - 2 * lead, total = Math.round(size / speed) + 2 * lead, COARSE = 6, marks = [0];
+  for (const hit of [...hits].sort((a, b) => a - b)) if (hit - marks.at(-1) > rate / 100 && size - hit > rate / 100) marks.push(hit); // layers of one hit are one mark
   marks.push(size);
   const mono = sides[0].map((_, i) => sides.reduce((sum, side) => sum + side[i], 0)), rough = new Float32Array(Math.floor(mono.length / COARSE));
   for (let i = 0; i < rough.length; i++) for (let k = 0; k < COARSE; k++) rough[i] += mono[i * COARSE + k];
-  /** How much the piece that ends at `x` looks like the one that ends at `y`. */
-  const alike = (list, x, y, long, step) => {
-    let xy = 0, yy = 1e-9;
-    for (let i = 1; i <= long; i += step) { const a = list[x - i] ?? 0, b = list[y - i] ?? 0; xy += a * b; yy += b * b; }
-    return xy / Math.sqrt(yy);
-  };
+  /** Of the pieces that end between `from` and `to`, the one that looks most like the piece that ends at `x`. */
   const best = (list, x, from, to, long, step) => {
     let found = from, most = -Infinity;
-    for (let y = from; y <= to; y++) { const now = alike(list, x, y, long, step); if (now > most) [found, most] = [y, now]; }
+    for (let y = from; y <= to; y++) {
+      let xy = 0, yy = 1e-9;
+      for (let i = 1; i <= long; i += step) { const a = list[x - i] ?? 0, b = list[y - i] ?? 0; xy += a * b; yy += b * b; }
+      if (xy / Math.sqrt(yy) > most) [found, most] = [y, xy / Math.sqrt(yy)];
+    }
     return found;
   };
-  const total = Math.round(size / speed) + 2 * lead, out = sides.map(() => new Float32Array(total)), fade = Float32Array.from({ length: 2 * hop }, (_, i) => Math.sin((Math.PI * i) / (2 * hop)) ** 2);
-  let last = null; // the middle of the last piece, in the original
-  for (let at = 0; at - hop < total; at += hop) {
-    const { from, close, a, b } = readAt(at - lead, marks, speed, hop), aim = Math.round(from) + lead, far = close ? near : reach;
-    // No piece away from a hit may hold its attack: it would be heard twice.
-    const low = close ? aim - far : Math.min(aim, Math.max(aim - far, a + lead + hop)), high = close ? aim + far : Math.max(aim, Math.min(aim + far, b + lead - hop));
-    let middle = last === null ? aim : last + hop; // where the last piece goes on by itself
-    if (middle < low || middle > high) {
-      const rest = middle, guess = COARSE * best(rough, Math.round(rest / COARSE), Math.ceil(low / COARSE), Math.max(Math.ceil(low / COARSE), Math.floor(high / COARSE)), hop / COARSE, 1);
-      middle = best(mono, rest, Math.max(low, guess - COARSE), Math.min(high, guess + COARSE), hop, 2);
+  /** The copy from the sample `begin` to `end`, with a piece at every `hop`, each twice as long. */
+  const lay = (hop, begin, end) => {
+    const out = sides.map(() => new Float32Array(end - begin)), fade = Float32Array.from({ length: 2 * hop }, (_, i) => Math.sin((Math.PI * i) / (2 * hop)) ** 2);
+    let last = null; // the middle of the last piece, in the original
+    for (let at = begin; at - hop < end; at += hop) {
+      const { from, close, a, b } = readAt(at - lead, marks, speed, hop), aim = Math.round(from) + lead, far = close ? Math.round(hop / 10) : hop >> 1;
+      // No piece away from a hit may hold its attack: it would be heard twice.
+      const low = close ? aim - far : Math.min(aim, Math.max(aim - far, a + lead + hop)), high = close ? aim + far : Math.max(aim, Math.min(aim + far, b + lead - hop));
+      let middle = last === null ? aim : last + hop; // where the last piece goes on by itself
+      if (middle < low || middle > high) {
+        const from = Math.ceil(low / COARSE), guess = COARSE * best(rough, Math.round(middle / COARSE), from, Math.max(from, Math.floor(high / COARSE)), hop / COARSE, 1);
+        middle = best(mono, middle, Math.max(low, guess - COARSE), Math.min(high, guess + COARSE), hop, 2);
+      }
+      const start = at - begin - hop;
+      for (const [c, side] of sides.entries()) for (let i = Math.max(0, -start); i < 2 * hop && start + i < end - begin; i++) out[c][start + i] += (side[middle - hop + i] ?? 0) * fade[i];
+      last = middle;
     }
-    for (const [c, side] of sides.entries()) for (let i = Math.max(0, hop - at); i < 2 * hop && at - hop + i < total; i++) out[c][at - hop + i] += (side[middle - hop + i] ?? 0) * fade[i];
-    last = middle;
+    return out;
+  };
+  const LONG = Math.round(rate / 40), SHORT = LONG / 4, out = lay(LONG, 0, total);
+  // Two hits that are nearly together need short pieces: a long one holds both. The rest keeps the long ones, which are better for low notes.
+  for (let i = 1; i < marks.length; i++) if (marks[i] - marks[i - 1] < 2 * LONG) {
+    const begin = Math.max(0, lead + Math.round(marks[i - 1] / speed) - 2 * LONG);
+    while (i + 1 < marks.length && marks[i + 1] - marks[i] < 2 * LONG) i++;
+    const end = Math.min(total, lead + Math.round(marks[i] / speed) + 2 * LONG), short = lay(SHORT, begin, end);
+    for (const [c, side] of short.entries()) for (let k = 0; k < side.length; k++) { const part = Math.min(1, k / SHORT, (side.length - k) / SHORT); out[c][begin + k] += (side[k] - out[c][begin + k]) * part; }
   }
   return out;
 }

@@ -102,8 +102,8 @@ function slowVoice() {
     for (let i = Math.max(first, start), end = Math.min(first + side.length, start + Math.round(seconds * RATE)); i < end; i++) side[i - first] += data[i + shift] * gain;
   }
   if (apart()) for (const side of sides) for (let i = 0; i < side.length; i++) side[i] = rounded(side[i]);
-  // The attacks that stay as they are: those of the drums that sound, or those of the notes when no drum does.
-  const sounding = tracks.filter(heard), drums = sounding.filter(struck), hits = (drums.length ? drums : sounding).flatMap(({ hits }) => hits.filter(({ t }) => t >= loop.from && t < loop.to).map(({ t }) => Math.round((t - loop.from) * RATE)));
+  // The attacks that stay as they are: all that sound. In a finished song the notes are estimates and the drums are surer, so with drums only theirs count.
+  const sounding = tracks.filter(heard), drums = sounding.filter(struck), hits = (taken() && drums.length ? drums : sounding).flatMap(({ hits }) => hits.filter(({ t }) => t >= loop.from && t < loop.to).map(({ t }) => Math.round((t - loop.from) * RATE)));
   const made = slower(sides, speed, hits, LEAD), buffer = ctx.createBuffer(made.length, made[0].length, RATE), lead = (LEAD / RATE) * speed;
   for (const [c, side] of made.entries()) buffer.copyToChannel(side, c);
   return (slow = { key, buffer, zero: 0, regions: [[loop.from - lead, 0, loop.to - loop.from + 2 * lead]], gate: output });

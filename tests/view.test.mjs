@@ -206,7 +206,7 @@ test("a slower copy keeps the pitch and the level, and each hit sounds once and 
   assert.ok(Math.abs(turns / 4 - 110) < 0.5, `${turns / 4} Hz`);
   for (let at = lead; at < slow.length - lead; at += 2400) assert.ok(Math.abs(Math.max(...slow.subarray(at, at + 2400)) - 0.5) < 0.01, "the level does not move");
 
-  const hits = [0, 5625, 11250, 11850, 22500, 40000], drums = new Float32Array(rate + 2 * lead), other = new Float32Array(drums.length); // two of them 12.5 ms apart
+  const hits = [0, 5625, 11250, 11850, 22500, 23700, 40000], drums = new Float32Array(rate + 2 * lead), other = new Float32Array(drums.length); // 12.5 and 25 ms apart, two and two
   for (const hit of hits) for (let i = 0; i < 400; i++) drums[lead + hit + i] = 0.8 * Math.exp(-i / 60) * Math.cos(i);
   for (const speed of [0.75, 0.5]) {
     const sides = slower([drums, other], speed, hits, lead), found = [];
