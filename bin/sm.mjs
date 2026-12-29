@@ -11,6 +11,7 @@ sm view <score> <score> …            the same page with several versions, to c
 sm apart <audio> [--out page.html]   take a finished song apart, in a page like that of view; only for private study, see docs/take-apart.md
                                      --voice also gives two WAV files: the voice alone, and the song without it
                                      --not-voice 1-10,94-103 says that nobody sings in those bars; it is remembered, and "none" forgets it
+                                     --bar-at 68.07 says that a bar begins at that second, if the bar line came out wrong; it is remembered, and "none" forgets it
 sm library                           measure every sound that a score may use: library/catalogue.json and a page to listen to them; see docs/library.md
 sm like <audio> --as <kind>          the sounds of ours closest to a short piece of audio, how far each one is and what is different;
                                      kind: kick, snare, clap, hat, cymbal, perc, bass, lead or chord
@@ -51,7 +52,7 @@ async function like(target, { as, from, to, notes, json }) {
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, "bar-at": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
   if (command === "library" && !target) return library();
@@ -59,6 +60,7 @@ async function main() {
   if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
   if (values.voice && command !== "apart") throw new Error("--voice goes with sm apart.");
   if (values["not-voice"] && command !== "apart") throw new Error("--not-voice goes with sm apart.");
+  if (values["bar-at"] && command !== "apart") throw new Error("--bar-at goes with sm apart.");
   if (command !== "like") { const extra = ["as", "from", "to", "notes", "json"].find((name) => values[name] !== undefined); if (extra) throw new Error(`--${extra} goes with sm like.`); }
   else return like(target, values);
   const registry = values.registry && resolve(values.registry);
@@ -90,10 +92,10 @@ async function main() {
     console.log(`${shown(page.target)}: ${page.versions.length > 1 ? page.versions.join(" / ") : `${page.tracks} components, ${page.hits} hits and notes`}, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
     if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
   } else if (command === "apart") {
-    if (registry ?? options.seconds ?? options.intensity) throw new Error("sm apart takes only an audio file, --out, --voice and --not-voice.");
+    if (registry ?? options.seconds ?? options.intensity) throw new Error("sm apart takes only an audio file, --out, --voice, --not-voice and --bar-at.");
     const { apartSong } = await import("../src/apart.mjs");
     const { PANEL } = await import("../src/view.mjs");
-    const page = await apartSong(resolve(target), values.out && resolve(values.out), { voice: values.voice, notVoice: values["not-voice"] });
+    const page = await apartSong(resolve(target), values.out && resolve(values.out), { voice: values.voice, notVoice: values["not-voice"], barAt: values["bar-at"] });
     console.log(`${shown(page.target)}: ${page.tracks} rows, ${page.hits} marks, ${(page.bytes / 1e6).toFixed(1)} MB. Its parts: ${shown(page.folder)}`);
     if (page.voice) console.log(`The voice, the song without it, and what to know of them:\n${page.voice.map(shown).join("\n")}`);
     for (const problem of page.problems) console.log(`No bars: ${problem}`);

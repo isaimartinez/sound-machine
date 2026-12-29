@@ -106,6 +106,17 @@ class Voice(unittest.TestCase):
             back = sf.read(Path(folder) / "bass.flac", always_2d=True)[0].T * scale
         self.assertLess(np.abs(back - np.stack([x, x / 2])).max(), 1e-5)
 
+    def test_a_list_of_parts_that_are_gone_is_not_a_separated_song(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as name:
+            folder, saved = Path(name), {"sha256": "x", "parts": ["drums", "bass"]}
+            for part in saved["parts"]:
+                self.assertFalse(apart.whole(folder, saved, "x"))
+                (folder / f"{part}.flac").touch()
+            self.assertTrue(apart.whole(folder, saved, "x"))
+            self.assertFalse(apart.whole(folder, saved, "another song"))
+            self.assertFalse(apart.whole(folder, {}, "x"))
+
     def test_a_part_at_another_rate_stays_in_its_place(self):
         x = np.zeros((2, RATE), "float32")
         x[:, RATE // 2] = 1
@@ -237,6 +248,28 @@ class NobodySings(unittest.TestCase):
         self.assertEqual(apart.bars_of("none"), [])
         with self.assertRaises(SystemExit):
             apart.bars_of("two")
+
+
+class BarLine(unittest.TestCase):
+    def song(self):
+        """24 bars at 120 with a kick on every beat, louder from bar 9, and one sound in the silence after the end, on the third beat."""
+        beat, frames = 50, 24 * 200 + 1000
+        kicks = np.arange(24 * 4) * beat + 10
+        kick, loud = np.full(frames, 0.01), np.full(frames, 1e-9)
+        kick[kicks] = 1
+        loud[10: 10 + 8 * 200], loud[10 + 8 * 200: 10 + 24 * 200] = 0.01, 0.04
+        loud[10 + 25 * 200 + 100: 10 + 25 * 200 + 300] = 2e-4  # 23 dB under the loud part
+        return kick, kick, loud, kicks * taste.HOP / RATE, [], 120
+
+    def test_a_sound_after_the_end_does_not_move_the_bar_line(self):
+        line, bar = taste.grid(*self.song())
+        self.assertAlmostEqual(bar, 200, delta=0.5)
+        self.assertAlmostEqual(line, 10, delta=2)
+
+    def test_a_second_given_by_hand_is_read_or_refused(self):
+        self.assertEqual([apart.second_of("68.07"), apart.second_of("none")], [68.07, None])
+        with self.assertRaises(SystemExit):
+            apart.second_of("bar 3")
 
 
 class ChordNotes(unittest.TestCase):

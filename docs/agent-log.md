@@ -256,3 +256,11 @@
 - It does not see the soft tune of `ref-2`, with any of the rules tried.
 - `put` first made the whole mix again, 23 dB away from the old one, also where nothing had changed. Now it only touches the moments where the part is different, so an approved bar stays as it is.
 - The synth of the voice starts switched off in the page. Only the switch would have been a mistake: with any row off, the page plays the parts in mono and not the mix. So the mix is made without it too, and what starts off does not count as a change.
+
+## 2026-12-29: what the remake of `ref-8` and `ref-9` found
+
+- The bar line of `ref-8` came out half a bar late, and that of `ref-9`, made with the same drums, was right. The bar line goes where the level jumps most, and the biggest jump was a soft sound after the end, out of silence, 35 dB under the song.
+- Now anything 15 dB or more under the loud parts counts as the same silence. With any limit from 8 to 22 dB, `ref-8` is right and 27 other songs stay as they were: 8 finished ones and 19 of ours, whose bars are known. It was found on one song, so `--bar-at` says it by hand.
+- A cap on each jump was tried too and is worse: at 6, 8 and 12 dB it broke between two and four songs that were right.
+- A choir of ours behind a narration was shown as "Voice on synth", switched off and out of the mix. The code took everything of ours in the voice row for a copy of the voice.
+- `sm apart` trusted the list of the separated parts without looking for them. After somebody deleted the parts to make room, it failed with an error of the sound library. Now it separates again, and keeps what was corrected by hand.
