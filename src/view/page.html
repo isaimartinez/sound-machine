@@ -22,6 +22,7 @@ button:hover,select:hover{border-color:var(--strong)}
 :focus-visible{outline:2px solid var(--melody);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+#zoom{width:88px}
 #play{min-width:84px;font-weight:600}
 #time{font-variant-numeric:tabular-nums;color:var(--dim);margin:0 auto 0 6px}
 #time b{color:var(--text);font-size:19px;font-weight:600;margin-right:8px}
@@ -34,24 +35,30 @@ canvas{display:block;width:100%}
 .version:not(.now) canvas{opacity:.45}
 .version:not(.now):hover canvas{opacity:.8}
 #grid{display:grid;grid-template-columns:280px minmax(0,1fr)}
-#stage{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none}
+#stage{position:relative;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #stage canvas{position:absolute;inset:0;height:100%}
 #over{pointer-events:none}
 #names .top{display:flex;flex-direction:column;justify-content:end;padding-left:8px;color:var(--dim);font-size:11px;line-height:18px}
 #names .top span+span{line-height:20px}
 .group,.row{display:flex;align-items:center;gap:7px;padding:0 10px 0 5px;border-bottom:1px solid var(--line);border-left:3px solid transparent;cursor:default}
 .group{height:30px;font-weight:600;padding-top:4px}
-.group .name{flex:1}
-.row.chosen{background:var(--panel);border-left-color:var(--text)}
+.group .name{flex:1;font-weight:600;text-align:left;background:none;border:0;padding:0;white-space:nowrap}
+.group .name::before{content:"▾";display:inline-block;width:15px;color:var(--dim)}
+.group .name[aria-expanded=false]::before{content:"▸"}
+.group.chosen,.row.chosen{background:var(--panel);border-left-color:var(--text)}
 .row .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row small{color:var(--dim);font-size:11px;margin-left:5px}
 /* The meter is also the volume of the row: a drag moves it. */
-.row .meter{position:relative;width:36px;height:16px;background:var(--line);border-radius:4px;overflow:hidden;flex:none;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
-.row .meter i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);opacity:.55}
-.row .meter b{position:relative;display:block;text-align:center;font:11px/16px system-ui;color:var(--dim);font-variant-numeric:tabular-nums}
-.row .meter.set{outline:1px solid var(--text)}
-.row .meter.set b{color:var(--text);font-weight:600}
+.meter{position:relative;width:36px;height:16px;background:var(--line);border-radius:4px;overflow:hidden;flex:none;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.meter i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);opacity:.55}
+.meter b{position:relative;display:block;text-align:center;font:11px/16px system-ui;color:var(--dim);font-variant-numeric:tabular-nums}
+.meter.set{outline:1px solid var(--text)}
+.meter.set b{color:var(--text);font-weight:600}
 .row.off .name{opacity:.4}
+.row{scroll-margin:190px 0 60px}
+.taller{visibility:hidden;width:16px;height:18px;padding:0;border:0;background:none;color:var(--dim);flex:none;line-height:1}
+.row:hover .taller,.row.chosen .taller,.taller[aria-pressed=true],.taller:focus-visible{visibility:visible}
+.taller[aria-pressed=true]{border-radius:4px}
 .solo{padding:0;width:42px;height:18px;line-height:16px;font-size:11px;border-radius:9px;flex:none}
 /* On is to the right and has the color of the group; a group with only some on stays in the middle. The whole height of the row can be pressed. */
 .switch{width:30px;height:100%;padding:0;border:0;background:none;flex:none;display:grid;place-items:center}
@@ -83,7 +90,7 @@ footer button{padding:2px 9px;flex:none}
 .odd{color:var(--odd)}
 .help{color:var(--dim);margin:12px 0 0;max-width:150ch}
 @media(max-width:1100px){.bar{flex-wrap:wrap}.bar h1,.bar #note,.bar #time{flex:0 0 100%}.bar #time{order:9;margin:0}}
-@media(max-width:980px){#grid,.version{grid-template-columns:226px minmax(0,1fr)}.group,.row{gap:5px;padding-right:6px}.row .meter{width:28px}}
+@media(max-width:980px){#grid,.version{grid-template-columns:226px minmax(0,1fr)}.group,.row{gap:5px;padding-right:6px}.meter{width:28px}}
 .taken #grid{grid-template-columns:300px minmax(0,1fr)}
 </style>
 </head>
@@ -94,22 +101,22 @@ footer button{padding:2px 9px;flex:none}
 <button id="play" disabled>Play</button><div id="time"></div>
 <button id="all" disabled>Hear all</button>
 <span class="of">Loop</span><button id="loopBar" aria-pressed="false" aria-label="Loop bar">Bar</button><button id="loopSection" aria-pressed="false" aria-label="Loop section">Section</button><button id="loopStretch" aria-pressed="false" aria-label="Loop range" title="Drag over the bars to mark the range">Range</button>
-<select id="speed" aria-label="Speed" title="Slower, with the same pitch. It works on what loops"><option value="1">Speed 100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select>
+<select id="speed" aria-label="Speed" title="Slower, with the same pitch. It works on what loops"><option value="1">Speed 100%</option><option value="0.75">Speed 75%</option><option value="0.5">Speed 50%</option></select>
 <button id="here">Copy moment</button><button id="write" title="Write what you hear at this moment, in the range that loops or on the hit you picked">Comment</button>
-<select id="zoom" aria-label="Bars in view"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option><option value="0">All</option></select>
+<select id="zoom" aria-label="Bars in view"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8" selected>8 bars</option><option value="16">16 bars</option><option value="0">All</option><option value="free" id="free" hidden></option></select>
 </div>
 <canvas id="map" role="img" aria-label="The whole song. A click jumps to that point."></canvas>
 <div id="versions" role="group" aria-label="Versions"></div>
 </header>
 <main id="grid"><div id="names"><div class="top"></div></div><div id="stage"><canvas id="view" role="img" aria-label="The hits and notes of each component"></canvas><canvas id="over" aria-hidden="true"></canvas></div></main>
 <p class="help" id="change" hidden>A click on another version switches at that same moment, and what you muted or soloed stays that way. They all play equally loud. Key V: the next one.</p>
-<p class="help">Click a hit to copy it. Click an empty space to jump there. Drag over the bars, or over the drawing of the whole song, to mark a range: it loops and is copied, and you can move its edges. Comment saves what you write in that place, and copies all your comments together to paste in the chat. The number beside each name is its volume: drag it to turn it up or down, and double-click to put it back to 0. <span id="odd"><span class="odd">Bar marked in purple</span>: there the drums do not repeat the rhythm they play most in that section.</span></p>
+<p class="help">Click a hit to copy it. Click an empty space to jump there. Drag over the bars, or over the drawing of the whole song, to mark a range: it loops and is copied, and you can move its edges. Comment saves what you write in that place, and copies all your comments together to paste in the chat. The number beside each name is its volume: drag it to turn it up or down, and double-click to put it back to 0; the one of a group moves all of it. Pinch with two fingers to zoom, and slide them sideways to look elsewhere. Click the name of a group to fold it, and ↕ in a row to read its notes. <span id="odd"><span class="odd">Bar marked in purple</span>: there the drums do not repeat the rhythm they play most in that section.</span></p>
 <p class="help" id="more" style="white-space:pre-line"></p>
 <footer><div id="said" role="status">Click the hit that sounds wrong and paste it in the chat.</div>
 <form id="writing" hidden><label id="noteAt" for="noteText"></label><input id="noteText" autocomplete="off" placeholder="What do you hear? Enter saves, Esc cancels"><button>Save</button></form>
 <button id="notesButton" popovertarget="notes" disabled>Comments</button><button popovertarget="keys">Keys</button></footer>
 <div id="notes" class="panel" popover><ol></ol><button id="copyNotes">Copy all</button><p id="kept"></p></div>
-<div id="keys" class="panel" popover><dl><dt>Space</dt><dd>play and pause</dd><dt>← →</dt><dd>one bar</dd><dt>↑ ↓</dt><dd>choose a row</dd><dt>S</dt><dd>solo that row</dd><dt>M</dt><dd>mute that row</dd><dt>+ −</dt><dd>volume of that row</dd><dt>1 2 3</dt><dd id="groupKeys">drums, bass, melody</dd><dt>0</dt><dd>hear all</dd><dt>R</dt><dd>loop the bar</dd><dt>T</dt><dd>loop the marked range</dd><dt>H</dt><dd>half speed, same pitch</dd><dt>C</dt><dd>copy the moment</dd><dt>A</dt><dd>comment on what you hear</dd></dl></div>
+<div id="keys" class="panel" popover><dl><dt>Space</dt><dd>play and pause</dd><dt>← →</dt><dd>one bar</dd><dt>↑ ↓</dt><dd>choose a row</dd><dt>N</dt><dd>that row tall, with its notes</dd><dt>F</dt><dd>fold or open its group</dd><dt>Z</dt><dd>see only what loops, and back</dd><dt>S</dt><dd>solo that row</dd><dt>M</dt><dd>mute that row</dd><dt>+ −</dt><dd>volume of that row</dd><dt>1 2 3</dt><dd id="groupKeys">drums, bass, melody</dd><dt>0</dt><dd>hear all</dd><dt>R</dt><dd>loop the bar</dd><dt>T</dt><dd>loop the marked range</dd><dt>H</dt><dd>half speed, same pitch</dd><dt>C</dt><dd>copy the moment</dd><dt>A</dt><dd>comment on what you hear</dd></dl></div>
 <script id="data" type="application/json">{{data}}</script>
 {{audio}}
 <script>

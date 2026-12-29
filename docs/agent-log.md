@@ -239,3 +239,5 @@
 - Clicks of a test in the page write to the clipboard of the owner, and the measure of the playhead sounds in their headphones. Replace `navigator.clipboard` in the page before clicking, and use an `OfflineAudioContext` for levels.
 - A page that already exists can be tried with a new viewer without rendering again: take its data and its audio out and put them in the present `page.html`. It took a second, while the heavy lock was busy for 13 minutes.
 - The owner asked for the whole interface in English. `src/remake.mjs` looks for sentences of the finished page and changes them, so translating only the viewer would have broken that without an error. Both were changed together.
+- Second round, the five that waited. A test that takes the clock twice, once for the moment and once for the place, gave up to 4.9 ms of error in the playhead that were not there: read it once.
+- To measure sound in the page without playing it: `output.disconnect()`, and then connect it only to the recorder.

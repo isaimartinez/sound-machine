@@ -15,15 +15,19 @@ The evidence is what they had to say by hand in [remake-record.md](remake-record
 
 All the keys went to a button, as the footer had no room left. Blender shows them in its status bar [6].
 
-## Next, if the owner wants them
+The owner tried those three on 2026-12-29 and asked for the ones that were waiting: "continua con lo que dejaste para despues". These are the five:
 
-| Tool | What it would answer | Why it waits |
+| Tool | Where it comes from | What it answers here |
 | --- | --- | --- |
-| Slower, with the same pitch, only for the marked stretch | A bass that comes in a sixteenth before the rest; "no se distingue el arpegio" | The speed of an audio node changes its pitch too [7], and the player that keeps the pitch [8] cannot hold 30 rows on one clock. It has to be computed in the page |
-| Zoom with two fingers, and "see only the stretch" | Live has it on Z [1], Blender in Frame Selected [9]. Now the zoom has six fixed steps, and to look elsewhere one has to jump there | Comfort. Marking on the drawing of the whole song covers part of it |
-| Fold a group, or hide the rows that are silent here | 30 rows do not fit on a screen | Only with long scores |
-| One row made tall, with the names of its notes | The note editor of Live | The owner points at sounds; the notes were seldom what was wrong |
-| A volume for a whole group | "súbele a toda la batería" | Small. First see if the one of each row is used |
+| Slower, at 75 or 50%, with the same pitch | Warping in Live | A bass that comes in a sixteenth before the rest; "no se distingue el arpegio" |
+| Zoom and move with two fingers, and see only the marked stretch | Live has the second on Z [1], Blender in Frame Selected [9] | The zoom had six fixed steps, and to look elsewhere one had to jump there |
+| Fold a group | Group tracks of Live | 30 rows do not fit on a screen |
+| A volume for a whole group | The same | "súbele a toda la batería" |
+| One row made tall, with the names of its notes | The note editor of Live | Saying which note of a melody is wrong |
+
+**How slower works.** The speed of an audio node changes its pitch too [7], and the player that keeps the pitch [8] cannot hold 30 rows on one clock. So the page computes it, in `slower()` of [`timeline.js`](../src/view/timeline.js), with no library:
+it adds what is heard into one audio and copies short pieces of it, each where it continues the last one best. All the rows go in the same audio, so they cannot move against each other. Next to each hit of the score it copies at the normal pace, so an attack sounds once.
+It is only for what repeats, because the audio is made again at each switch.
 
 ## Left out
 
