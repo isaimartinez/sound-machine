@@ -98,13 +98,31 @@ test("every instrument that came from a score is compared with it", () => {
   assert.deepEqual(Object.entries(instruments()).filter(([, { from }]) => from).map(([name]) => name).sort(), Object.keys(TWINS).sort());
 });
 
-const PLAY = (name) => `${IMPORT(name)}import { note, song } from "walzerjs";\nexport default song({ bpm: 120, bars: 1, loop: false }, { a: ${name}(note("[c3 e3 g3 e3]")) });`;
+const PLAY = (name, notes = "[c3 e3 g3 e3]", more = "") => `${IMPORT(name)}import { note, song } from "walzerjs";\nexport default song({ bpm: 120, bars: 1, loop: false }, { a: ${name}(note("${notes}")${more}) });`;
 test("the new instruments play, and give the same audio twice", async () => {
   for (const [name, { from }] of Object.entries(instruments())) if (!from) {
     const [one, two] = [await render(await compileSource(PLAY(name))), await render(await compileSource(PLAY(name)))];
     assert.deepEqual(one.left, two.left, name);
     assert.ok(one.left.some((v) => Math.abs(v) > 0.05), name);
   }
+});
+const hum = async (name, notes, more) => { const { left } = await render(await compileSource(PLAY(name, notes, more))); return (from, to) => { let sum = 0; for (let i = from * 48000; i < to * 48000; i++) sum += left[i] ** 2; return 10 * Math.log10(sum / (48000 * (to - from)) + 1e-12); }; };
+const crossings = async (name, from) => { const { left } = await render(await compileSource(PLAY(name, "a3", ", 2").replace(/\)\) \}\);/, ")).lpf(20000) });"))); let count = 0; for (let i = from * 48000; i < (from + 0.2) * 48000; i++) if (left[i] < 0 && left[i + 1] >= 0) count++; return count; };
+test("chord_hold keeps its level and is silent as soon as its note ends", async () => {
+  const level = await hum("chord_hold", "[[a3,e4] ~]");
+  assert.ok(Math.abs(level(0.1, 0.4) - level(0.6, 0.95)) < 4);
+  assert.ok(level(1.02, 1.5) < -80);
+});
+test("chord_swell opens and then closes, in the seconds that it is told", async () => {
+  const level = await hum("chord_swell", "[a3,c4,e4]", ", 0.5, 1");
+  assert.ok(level(0.45, 0.6) > level(0, 0.1) + 6 && level(0.45, 0.6) > level(1.5, 1.7) + 6);
+});
+test("lead_rise goes up for as long as it is told", async () => {
+  assert.ok(await crossings("lead_rise", 1.7) > 1.5 * await crossings("lead_rise", 0.4));
+});
+test("the echoes of lead_pluck_open come after the note, in bars", async () => {
+  const level = await hum("lead_pluck_open", "[a4 ~ ~ ~]", ", 1/4");
+  assert.ok(level(0.5, 0.6) > level(0.42, 0.49) + 3);
 });
 test("what a score writes after an instrument wins", async () => {
   const { score } = await compileSource(PLAY("bass_ladder").replace(`e3]"))`, `e3]")).lpf(333)`));

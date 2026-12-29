@@ -19,10 +19,10 @@ These names work in any score, as those of Walzer do. They are in [library/drums
 
 | Group | Names |
 | --- | --- |
-| Kicks | `kick_long`, `kick_deep`, `kick_tight` |
+| Kicks | `kick_long`, `kick_full`, `kick_deep`, `kick_tight` |
 | Snares | `snare_crack`, `snare_wide`, `snare_dry` |
 | Claps | `clap_wide`, `clap_tight`, `clap_room` |
-| Hats | `hat_air`, `hat_crisp`, `hat_metal`, `hat_open`, `hat_half` |
+| Hats | `hat_air`, `hat_crisp`, `hat_metal`, `hat_open`, `hat_short`, `hat_half` |
 | Cymbals | `crash_wide`, `ride_air` |
 | Percussion | `tom_low` |
 
@@ -50,14 +50,21 @@ What the score writes after it wins. An instrument holds only the sound: no note
 
 | Group | From approved scores | New, wider and brighter |
 | --- | --- | --- |
-| Basses | `bass_sub` `bass_tied` `bass_ladder` `bass_lean` `bass_roller` `bass_reese` `bass_talk` `bass_gallop` `bass_drive` `bass_answer` `bass_fall` `bass_tuba` `bass_engine` | `bass_wide` |
-| Leads | `lead_festival` `lead_square` `lead_bend` `lead_above` `lead_glide` `lead_soft` `lead_halo` `lead_hum` `lead_cells` | `lead_wide` `lead_slide` `lead_turns` `lead_drops` |
-| Chords | `chord_wall` `chord_haze` `chord_pad` `chord_breath` `chord_cuts` `chord_jabs` `chord_bed` `chord_wave` `chord_stabs` `chord_calm` `chord_glow` `chord_strings` | `chord_wide` `chord_air` `chord_rush` |
+| Basses | `bass_sub` `bass_tied` `bass_ladder` `bass_lean` `bass_roller` `bass_reese` `bass_talk` `bass_gallop` `bass_drive` `bass_answer` `bass_fall` `bass_tuba` `bass_engine` | `bass_wide` `bass_drum` |
+| Leads | `lead_festival` `lead_square` `lead_bend` `lead_above` `lead_glide` `lead_soft` `lead_halo` `lead_hum` `lead_cells` | `lead_wide` `lead_slide` `lead_turns` `lead_drops` `lead_pluck` `lead_pluck_open` `lead_rise` `lead_aah` |
+| Chords | `chord_wall` `chord_haze` `chord_pad` `chord_breath` `chord_cuts` `chord_jabs` `chord_bed` `chord_wave` `chord_stabs` `chord_calm` `chord_glow` `chord_strings` | `chord_wide` `chord_air` `chord_rush` `chord_hold` `chord_swell` |
 
 - **The ones from approved scores are the same sound.** A test writes each score again with the instrument in place of its track, and the compiled score has to be equal, event by event.
 - `lead_slide(p).penv("[0 3 -5 2]")`: each note slides from the one before it. The numbers are how many semitones the line moves to get there.
 - `lead_turns(p, "1 1 0 0", "0 0 1 1")`: two instruments take turns in one line. The strings say who plays in each part of the bar.
 - `lead_drops(p)`: one tone that falls four semitones in every note.
+
+- `lead_rise(p, seconds)`: one curve from two octaves under the note up to it. Give it one long note, and its length in seconds.
+- `chord_swell(p, opens, closes)`: brass that opens and closes once in each note, in seconds. In a song of `bpm`, a bar is `240 / bpm`.
+- `lead_pluck_open(p, apart)`: its two echoes are `apart` bars from each other, 3/16 if nothing is said.
+- `bass_drum(p)`: a drum that plays notes. `chord_hold(p)`: ends with its note and leaves no tail.
+
+`scores/practice/missing-1.js` is a short song with the last seven and with two drums, `kick_full` and `hat_short`.
 
 ### Adding an instrument
 

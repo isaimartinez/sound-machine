@@ -217,3 +217,9 @@
 - A lead that shares its part with chords is still not found. It is said in [library.md](library.md) and not hidden in an average.
 - The vowels of the invented singers were in the folder of another session, and would have been lost with it. They are copied, with their hashes, to a place that no worktree owns.
 - Asked if the 8 new instruments stay, the owner said "Sí, se quedan" (2026-12-29). The sung vowels were not part of the question.
+
+## 2026-12-29: the sounds that two remakes missed
+
+- The list came from the session that made `ref-6` and `ref-7` again. Only the roles were taken: no notes, and no level or filter measured on them.
+- `lead_rise` went down in its first version. In Walzer a positive `penv` with an attack starts under the note, and a negative one starts over it. A test now asks that it goes up.
+- `kick_full` has 4 to 5 dB more between 80 and 250 Hz than `kick_long`, against what each one has under 80. `hat_short` lasts 100 ms, and `hat_open` 260.
