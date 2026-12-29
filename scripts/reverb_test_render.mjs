@@ -8,8 +8,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { compileSource, renderApart, SAMPLE_RATE } from "../src/engines/walzer.mjs";
+import { compileSource, RECORDINGS, renderApart, SAMPLE_RATE } from "../src/engines/walzer.mjs";
 
 const [file, out, from, to, tail, names, size] = process.argv.slice(2);
 const [start, end, rest] = [from, to, tail].map(Number), keep = names.split(",");
@@ -27,15 +26,14 @@ function wav(channels) {
 // their address, so it is left there under an address that does not exist.
 const CLICK = "https://click.invalid/click.wav", LATE = "https://click.invalid/late.wav"; // the late one clears the attack of a note
 const CLICK_AT = 960; // samples
-const cache = fileURLToPath(new URL("../.cache/samples/", import.meta.url));
 const click = new Float32Array(64);
 click[0] = 1;
 const late = new Float32Array(4800);
 late[CLICK_AT] = 1;
-await mkdir(cache, { recursive: true });
-for (const [url, sound] of [[CLICK, click], [LATE, late]]) await writeFile(join(cache, `${createHash("sha256").update(url).digest("hex")}.wav`), wav([sound, sound]));
+await mkdir(RECORDINGS, { recursive: true });
+for (const [url, sound] of [[CLICK, click], [LATE, late]]) await writeFile(join(RECORDINGS, `${createHash("sha256").update(url).digest("hex")}.wav`), wav([sound, sound]));
 
-const { score, sources } = await compileSource(await readFile(file, "utf8"));
+const { score, sources } = await compileSource(await readFile(file, "utf8"), { own: true });
 const wanted = score.tracks.map(({ name }) => keep.includes(name));
 if (wanted.filter(Boolean).length !== keep.length) throw new Error(`Tracks are ${score.tracks.map(({ name }) => name)}`);
 if (score.orbits.some((orbit) => orbit.changes?.length)) throw new Error("The buses of this score change with time: not supported here.");

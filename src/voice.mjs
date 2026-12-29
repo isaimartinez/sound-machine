@@ -33,8 +33,8 @@ const STEP = 4800, WINDOW = 4; // windows of 0.4 s, every 0.1 s
 const dB = (power) => 10 * Math.log10(power + 1e-15);
 const mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
 
-/** Power in windows, both sides added. */
-function powers({ left, right }, filters) {
+/** Power in windows of 0.4 s, one every 0.1 s, both sides added. */
+export function powers({ left, right }, filters) {
   const steps = new Float64Array(Math.floor(left.length / STEP));
   for (const side of [left, right]) {
     const out = filtered(side, filters);

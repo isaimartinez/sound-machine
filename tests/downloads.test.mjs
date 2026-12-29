@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
-import { recordings } from "../src/engines/walzer.mjs";
+import { RECORDINGS, recordings } from "../src/engines/walzer.mjs";
 
 test("two scores that need the same recording at once download it once", async (t) => {
   let calls = 0;
@@ -14,7 +15,7 @@ test("two scores that need the same recording at once download it once", async (
   });
   const source = { one: { url: `https://example.test/${process.pid}-${Date.now()}.wav`, format: "wav", license: "CC0-1.0" } };
   const [a, b] = await Promise.all([recordings(source), recordings(source)]);
-  t.after(() => rm(new URL(`../.cache/samples/${createHash("sha256").update(source.one.url).digest("hex")}.wav`, import.meta.url), { force: true }));
+  t.after(() => rm(join(RECORDINGS, `${createHash("sha256").update(source.one.url).digest("hex")}.wav`), { force: true }));
   assert.deepEqual(a, b);
   assert.equal(calls, 1);
 });

@@ -11,7 +11,8 @@ import { checkBed } from "./check-bed.mjs";
 import { checkSfx } from "./check-sfx.mjs";
 import { clicksInFile, compareClicks } from "./clicks.mjs";
 import { open } from "./engines/index.mjs";
-import { exportScore, hashOf, ROOT } from "./export.mjs";
+import { exportScore, hashOf } from "./export.mjs";
+import { WORK } from "./folders.mjs";
 import { checkFinal, loadAssets } from "./licenses.mjs";
 
 const SM = fileURLToPath(new URL("../bin/sm.mjs", import.meta.url));
@@ -27,8 +28,8 @@ export const LIMITS = {
   seam: { step: 0.003, ratio: 4 },
 };
 const scratch = async () => {
-  await mkdir(join(ROOT, ".cache"), { recursive: true });
-  return mkdtemp(join(ROOT, ".cache", "check-"));
+  await mkdir(join(WORK, ".cache"), { recursive: true });
+  return mkdtemp(join(WORK, ".cache", `check-${process.pid}-`)); // whose it is, for who has to clean up after a process that was stopped;
 };
 const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
 
@@ -51,7 +52,7 @@ export async function checkScore(file, options = {}) {
 export async function checkFolder(folder, { registry } = {}) {
   const at = (name) => join(folder, name);
   const made = await readFile(at("report.json"), "utf8").then(JSON.parse).catch(() => undefined); // a broken one is named below
-  if (made?.type === "sfx") return checkSfx(folder, made, () => exportAgain(join(ROOT, made.score.file), made, registry));
+  if (made?.type === "sfx") return checkSfx(folder, made, () => exportAgain(join(WORK, made.score.file), made, registry));
 
   const results = [];
   const add = (name, problem, detail) => results.push({ name, status: problem ? "fail" : "ok", detail: problem || detail });
@@ -119,7 +120,7 @@ export async function checkFolder(folder, { registry } = {}) {
     add("licences", error.message);
   }
 
-  const score = join(ROOT, report.score.file);
+  const score = join(WORK, report.score.file);
   const now = await hashOf(score).catch(() => undefined);
   const job = cleared && now === report.score.sha256 ? await open(score, report.bed && { seconds: report.bed.seconds, intensity: report.bed.intensity }) : undefined;
 

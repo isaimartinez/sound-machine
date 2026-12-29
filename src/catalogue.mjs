@@ -45,7 +45,7 @@ const single = (name, count, i) => (count > 1 ? `${name}:${i}` : name);
 export async function hits(entry, assets) {
   const list = [];
   for (let i = 0; i < (entry.count ?? 1); i++) {
-    const { sources } = await compileSource(`import { song, sound } from "walzerjs";\nexport default song({ bpm: 120, bars: 1, loop: false }, { a: sound("${entry.name}:${i}") });`);
+    const { sources } = await compileSource(`import { song, sound } from "walzerjs";\nexport default song({ bpm: 120, bars: 1, loop: false }, { a: sound("${entry.name}:${i}") });`, { own: true });
     const files = await recordings(sources);
     if (!files.length) throw new Error(`${entry.name}:${i} has no recording`);
     const audio = await readPcm(files[0].path);
@@ -80,7 +80,7 @@ function paper(files, assets) {
 /** A score of one track that plays something with a pitch. `notation` is as in a score: "[c3 e3]", or "[[c3,e3,g3] [d3,f3,a3]]". */
 export const player = ({ name, from }, notation, { bars = 1, bpm = 120, tail = 1.2, slow = bars } = {}) => {
   const ours = from === INSTRUMENT, part = `note("${notation}")${ours ? "" : `.sound("${name}").gate(0.95)`}.slow(${slow})`;
-  return compileSource(`${ours ? `import { ${name} } from "library/instruments.js"; ` : ""}import { note, song } from "walzerjs";\nexport default song({ bpm: ${bpm}, bars: ${bars}, loop: false, tail: ${tail} }, { a: ${ours ? `${name}(${part})` : part} });`);
+  return compileSource(`${ours ? `import { ${name} } from "library/instruments.js"; ` : ""}import { note, song } from "walzerjs";\nexport default song({ bpm: ${bpm}, bars: ${bars}, loop: false, tail: ${tail} }, { a: ${ours ? `${name}(${part})` : part} });`, { own: true });
 };
 
 /** Three notes of something that has a pitch, or three chords, played by the engine as a score would hear it. */

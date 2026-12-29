@@ -5,19 +5,20 @@
 // Everything here depends on 0.2.0 internals: recheck it before changing the version.
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdir, readdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
-import { join, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { Worker } from "node:worker_threads";
-import { withInstruments } from "../instruments.mjs";
-import { build, inside, isOurs, sampleMap, settle } from "../library.mjs";
-import { AUDIO_URL, compileProgram, compileWithPacks, evaluate } from "walzerjs";
+import { admit, CACHE, PROGRAM } from "../folders.mjs";
+import { instruments, withInstruments } from "../instruments.mjs";
+import { build, inside, isOurs, library, sampleMap, settle } from "../library.mjs";
+import { clean, runApart } from "./isolate.mjs";
+import { AUDIO_URL, validateScore } from "walzerjs";
 
 const run = promisify(execFile);
-const ROOT = fileURLToPath(new URL("../..", import.meta.url)); // ends in a slash
-const CACHE = join(ROOT, ".cache", "samples");
-const PACKAGE = join(ROOT, "node_modules", "walzerjs");
+export const RECORDINGS = join(CACHE, "samples");
+const PACKAGE = join(PROGRAM, "node_modules", "walzerjs");
 export const SAMPLE_RATE = 48000;
 /** The synthesized sounds come from the engine itself, so it is credited like a recording. */
 export const CREDIT = { name: "Walzer 0.2.0", author: "Dominik Scholz", licence: "MIT", link: "https://github.com/DominikScholz/walzer" };
@@ -50,25 +51,113 @@ function replaceRecordings({ score, sources, ...rest }) {
   return { ...rest, sources, score: { ...score, assets, events } };
 }
 
-/** Compiles a score file. Scores are code, so only files inside this repo are accepted. */
+/** Compiles a score file of the work folder. See admit() in src/folders.mjs. */
 export async function compile(file) {
-  file = await realpath(file); // a link inside the repo may point outside
-  if (!file.startsWith(await realpath(ROOT) + sep)) throw new Error(`Refusing to run a score outside this repo: ${file}`);
-  return compileSource(await readFile(file, "utf8"));
+  const { path, own } = await admit(file);
+  return compileSource(await readFile(path, "utf8"), { own });
 }
 
-/** Compiles the text of a score written by this repo. */
-export async function compileSource(text) {
-  const whole = withInstruments(text), program = evaluate(whole, { maxLength: 1e5 + whole.length - text.length });
-  program.source = text;
-  // Our own sounds only add names that Walzer does not have, so no score changes by their being there.
-  if (OURS.test(text)) program.samples.push({ kind: "map", base: "", sounds: await sampleMap(), overwrite: false });
-  const compiled = await settle(replaceRecordings(await compileWithPacks(() => compileProgram(program))));
-  const warnings = [...program.warnings, ...compiled.warnings];
-  if (warnings.length) throw new Error(`Score has warnings:\n${warnings.join("\n")}`);
-  if (compiled.deferred.length) throw new Error("Length-dependent sample controls are not supported.");
+/**
+ * Compiles the text of a score. A score is code, so it runs in a process of its own, src/engines/isolate.mjs, and what comes back is
+ * checked here before anything uses it. `own` is for a text written by this repo; see runApart().
+ */
+export async function compileSource(text, options) {
+  const sounds = OURS.test(text) ? await sampleMap() : undefined; // they only add names that Walzer does not have, so no score changes by their being there
+  const answer = await runApart({ text: withInstruments(text), source: text, sounds }, options);
+  if (typeof answer?.error === "string") throw new Error(clean(answer.error));
+  const { bpm, score, sources, warnings, deferred } = checked(answer);
+  if (warnings.length) throw new Error(`Score has warnings:\n${(await Promise.all(warnings.map((warning) => explained(clean(warning), text)))).join("\n")}`);
+  if (deferred) throw new Error("Length-dependent sample controls are not supported.");
+  const compiled = await settle(replaceRecordings({ score, sources: await registered(sources) }));
   // A score that loops says so by leaving "loop" out; here it is always true or false.
-  return { program, ...compiled, score: { ...compiled.score, loop: compiled.score.loop !== false } };
+  return { program: { bpm, source: text }, ...compiled, score: { ...compiled.score, loop: compiled.score.loop !== false } };
+}
+
+/** The answer of the isolated process, or an error if a score could not have given it. */
+function checked(answer) {
+  const { bpm, score, sources, warnings, deferred } = answer ?? {};
+  let problems;
+  try { problems = validateScore(score); } catch { problems = ["score: not one of Walzer"]; }
+  if (!problems.length && !(Math.abs(score.cps - bpm / 240) < 1e-9)) problems.push("bpm: not the tempo of the score");
+  // Names of tracks are said in errors, and a terminal would obey what is hidden in them.
+  if (!problems.length && [score.title ?? "", ...score.tracks.map(({ name }) => name)].some((text) => clean(text) !== text)) problems.push("title, tracks: a name has characters that are not text");
+  if (!Array.isArray(warnings) || !warnings.every((warning) => typeof warning === "string")) problems.push("warnings: not a list of texts");
+  if (!sources || typeof sources !== "object" || !problems.length && Object.keys(score.assets ?? {}).some((id) => !Object.hasOwn(sources, id))) problems.push("sources: one is missing");
+  if (problems.length) throw new Error(`The compiled score is not valid: ${clean(problems.slice(0, 5).join("; "))}`);
+  return { bpm, score, sources, warnings, deferred };
+}
+
+let origins;
+/** Every recording that Walzer itself knows, by its address, from the lists of the package and not from what a score says. */
+const known = () => (origins ??= (async () => {
+  const all = new Map(), encoded = (path) => path.split("/").map(encodeURIComponent).join("/");
+  // The list of the bundled files is not exported, so it is read from the text of the package, where it is JSON.
+  const code = await readFile(join(PACKAGE, "dist-lib", "index.js"), "utf8"), start = code.indexOf("{", code.indexOf("// src/score/packs/bundled.json\nvar assets = "));
+  for (const { file, license, hash, sampleRate, frames, channels } of Object.values(JSON.parse(code.slice(start, code.indexOf("\n};", start) + 2))))
+    all.set(`audio/${file}`, { url: `audio/${file}`, format: file.endsWith(".flac") ? "flac" : "wav", ...(hash && { hash }), license, bundled: true, sampleRate, frames, channels });
+  const vcsl = await pack("vcsl"), fluid = await pack("fluidr3");
+  for (const { dir, files, notes } of Object.values(vcsl.sounds)) for (const file of files ?? notes.map(([, name]) => name)) {
+    const url = vcsl.base + encoded(dir) + encoded(file);
+    all.set(url, { url, format: "wav", license: vcsl.license });
+  }
+  for (const { file, zones } of Object.values(fluid.programs).flat()) all.set(fluid.base + file, { url: fluid.base + file, format: "webaudiofont", license: fluid.license, zones: zones.length });
+  return all;
+})());
+
+/**
+ * The recordings of a score, written again from our own lists: a score chooses which ones sound, and never where they are downloaded
+ * from nor their licence. Anything that is not of Walzer or of library/ stops here, before any download.
+ */
+async function registered(sources) {
+  const all = await known(), ours = await library(), list = {};
+  for (const [id, source] of Object.entries(sources)) {
+    const url = String(source?.url), [, name, take] = url.match(/^library:(\w+)\/(\d+)$/) ?? [];
+    const { zones, ...found } = all.get(url) ?? {};
+    if (name && Object.hasOwn(ours, name) && Number(take) <= ours[name].takes.length) list[id] = { url };
+    else if (found.url && (!zones || (Number.isInteger(source.zone) && source.zone >= 0 && source.zone < zones))) list[id] = { ...found, ...(zones && { zone: source.zone }) };
+    else throw Object.assign(new Error(`"${clean(id)}" is not a recording of Walzer or of library/, and nothing else is downloaded: ${clean(source?.url ?? source?.license ?? "no address").slice(0, 200)}`), { check: "licences" });
+  }
+  return list;
+}
+
+/** A warning of the compiler; when it is a sound that does not exist, with its line and the closest names. */
+async function explained(warning, text) {
+  const name = warning.match(/^(?:Unknown sound )?"([^"]*)".*plays as a sine\.$/s)?.[1];
+  if (name === undefined) return warning;
+  const line = lineOf(name, text), where = line ? `Line ${line}: ` : "";
+  if (Object.hasOwn(instruments(), name)) return `${where}"${name}" is an instrument and not a sound: import it from library/instruments.js.`;
+  const near = await closest(name);
+  return `${where}there is no sound "${name}". ${near.length ? `The closest names: ${near.join(", ")}.` : "No name is close to it."} docs/library.md says how to find one.`;
+}
+
+/** The first line where a score writes a sound: inside sound("…") if it can be, or else in any text but the title. */
+function lineOf(name, text) {
+  const written = [...text.matchAll(/\/\/.*|\/\*[^]*?\*\/|(["'`])(?:\\.|(?!\1)[^\\])*\1/g)].filter(([, quote]) => quote);
+  const word = new RegExp(`(?<![\\w-])${name.replace(/[^\w]/g, "\\$&")}(?![\\w-])`);
+  const found = written.filter(({ 0: said }) => word.test(said)), before = ({ index }) => text.slice(0, index);
+  const best = found.find((one) => /\bsound\(\s*$/.test(before(one))) ?? found.find((one) => !/\btitle:\s*$/.test(before(one)));
+  return best && text.slice(0, best.index + best[0].search(word)).split("\n").length;
+}
+
+const WAVES = ["sine", "triangle", "sawtooth", "square", "pulse", "supersaw", "white", "pink", "brown", "crackle"];
+/** The names most like this one, out of the sounds that may be exported. */
+async function closest(name) {
+  const { sounds } = JSON.parse(await readFile(join(PROGRAM, "library", "catalogue.json"), "utf8")), made = instruments();
+  const names = new Set([...WAVES, ...sounds.filter(({ registered }) => registered).map(({ call }) => call.split(":")[0]).filter((one) => !Object.hasOwn(made, one))]);
+  const wanted = name.toLowerCase().slice(0, 60);
+  return [...names].map((one) => ({ one, far: distance(wanted, one.toLowerCase()) / Math.max(wanted.length, one.length) }))
+    .filter(({ far }) => far <= 0.5).sort((a, b) => a.far - b.far || (a.one < b.one ? -1 : 1)).slice(0, 5).map(({ one }) => one);
+}
+
+/** How many letters have to be added, taken away or changed to go from one word to the other. */
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
 }
 
 async function fetchBytes(url, attempts = 3) {
@@ -100,7 +189,7 @@ async function download(source) {
   const url = /^https?:/.test(source.url)
     ? source.url
     : new URL(source.url.replace(/^\/?audio\//, "").replace(/\?.*$/, ""), AUDIO_URL).href;
-  const path = join(CACHE, `${createHash("sha256").update(url).digest("hex")}.${source.format}`);
+  const path = join(RECORDINGS, `${createHash("sha256").update(url).digest("hex")}.${source.format}`);
   if (!downloads.has(path)) downloads.set(path, stored(url, path).finally(() => downloads.delete(path)));
   const bytes = await downloads.get(path);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -123,7 +212,7 @@ async function stored(url, path) {
   const kept = await readFile(path).catch(() => undefined);
   if (kept) return kept;
   const bytes = await fetchBytes(url);
-  await mkdir(CACHE, { recursive: true });
+  await mkdir(RECORDINGS, { recursive: true });
   await store(path, bytes);
   return bytes;
 }

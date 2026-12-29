@@ -244,3 +244,30 @@ The owner asked for the basic tools of Ableton and Blender that are worth it her
 - **Saving a note copies all of them.** The pane of the Claude app forgets them when its tab closes, so the clipboard always has the last list.
 - **The page is in English,** because the owner asked for it on 2026-12-29. The text that it copies is too. The page of the library and the note beside the voice files of `sm apart` stay in Spanish: they were not part of it.
 - **Slower is one audio with everything that sounds,** and not one for each row: rows that are stretched apart move against each other, and the place of things is what one listens for.
+
+## 23. A score compiles in isolation, and the program is apart from the work (2026-12-29)
+
+The first step to use sound-machine from any session, as an MCP. The owner's plan: "Aísla solo la compilación". How it works and what it does not cover: [isolation.md](isolation.md).
+
+- **Every score, also ours.** One way to compile is easier to trust than two, and it costs about a tenth of a second.
+- **Two layers, because each one has a hole.** The permissions of Node are not made against code that wants to break them, and `sandbox-exec` is only in macOS.
+- **Node 26 for everything, and not only to compile.** Node 24 does not stop the network. The three published songs give the same SHA-256 with both, so the owner chose to move the project ("Pasa a Node 26").
+- **The sandbox forbids everything and allows a short list.** Allowing everything and forbidding what is known to be bad would leave out what nobody thought of.
+- **The answer of a score is not trusted.** The addresses, the hashes and the licences come from the lists of Walzer and of `library/`. Before, the licence that came with the compiled score was what let a download start.
+- **An effect does not run outside this repo.** It is code during the render too, so isolating its compilation would not be enough.
+- **Without a sandbox, only the scores of this repo compile.** They are as trusted as the program that reads them.
+- **The recordings are in a cache of the user.** A new worktree does not download them again.
+- **A sound that does not exist says its line and the closest names,** and only names that are registered.
+
+## 24. The MCP is a thin door, and its user cannot hear (2026-12-29)
+
+The owner's plan: "El ciclo es el producto, no la canción de un solo intento". How to use it: [mcp.md](mcp.md).
+
+- **The tools are plain functions, apart from the protocol.** They are tested without a server, and `sm mcp` only passes them on.
+- **The official SDK, with an exact version.** The tools have their own JSON Schema, so no second library describes them.
+- **A song has versions, and none is written over.** The user's words are kept beside them, because they are what the next version starts from.
+- **The licences are looked at when a score is saved,** and not only when it is rendered: a session learns at once that it has to choose another sound.
+- **A slow job is a process and not a thread.** Killing it is the only way to stop ffmpeg and the engine in the middle and leave nothing.
+- **Never on the folder of the program.** There a score would be trusted as one of ours.
+- **If the melody is covered is measured by bands,** after the plain level called covered some melodies that are heard.
+- **The guide has no quotes and no names of songs.** It says what worked with one listener, and says that it is one listener.

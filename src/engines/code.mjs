@@ -4,16 +4,19 @@ import { buildBeats, declaration, scoreHits } from "../beats.mjs";
 import { stemGroups } from "../stems.mjs";
 import { compile, CREDIT, hitStarts, loopEnd, recordings, renderApart, renderPart, renderParts } from "./walzer.mjs";
 
-export async function open(file, { seconds, intensity } = {}) {
-  const compiled = await compile(file);
+/** What the comments of a compiled score say: its type, the tracks of each stem and, but for a bed, its beats. A score that does not say it is an error. */
+export function declared(compiled) {
   const { program, score } = compiled;
   const type = declaration(program.source, "type") ?? "track";
   if (!["track", "cue", "bed"].includes(type)) throw new Error(`@type must be track, cue or bed, not "${type}".`);
+  return { type, groups: stemGroups(program.source, score.tracks.map((track) => track.name)), beats: type === "bed" ? undefined : buildBeats(compiled) };
+}
+
+export async function open(file, { seconds, intensity } = {}) {
+  const compiled = await compile(file), { score } = compiled, { type, groups, beats } = declared(compiled);
   if (type !== "bed" && (seconds ?? intensity) !== undefined) throw new Error(`--seconds and --intensity are only for beds, and this score is a ${type}.`);
-  const groups = stemGroups(program.source, score.tracks.map((track) => track.name));
   const about = { engine: "code", title: score.title, type, loop: score.loop, credits: [CREDIT], recordings: await recordings(compiled.sources) };
   if (type === "bed") return { ...about, ...bed(compiled, groups, { seconds: seconds ?? DEFAULTS.seconds, intensity: intensity ?? DEFAULTS.intensity }) };
-  const beats = buildBeats(compiled);
   return {
     ...about,
     async render() {

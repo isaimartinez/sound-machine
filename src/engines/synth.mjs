@@ -7,19 +7,18 @@
 //   loop      true for an ambience
 //   variants  [{ seed, ... }]: a fixed seed for each one, and whatever else make() wants
 //   make      (variant, random) => { left, right }, with random from that seed
-import { realpath } from "node:fs/promises";
-import { basename, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { basename } from "node:path";
+import { pathToFileURL } from "node:url";
+import { admit } from "../folders.mjs";
 import { HITS, level, LEVELS } from "../sfx.mjs";
 import { randomFrom } from "../synth.mjs";
 
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-
 export async function open(file) {
-  file = await realpath(file); // a link inside the repo may point outside
-  if (!file.startsWith((await realpath(ROOT)) + sep)) throw new Error(`Refusing to run a score outside this repo: ${file}`);
-  const effect = (await import(pathToFileURL(file))).default;
-  const name = basename(file, ".js");
+  const { path, own } = await admit(file);
+  // Its code runs here, with everything this program can do, and also while it renders. So it is only for effects of this repo.
+  if (!own) throw new Error(`Refusing to run a sound effect of a work folder: an effect is code that runs without isolation, so only those of this repo do. ${path}`);
+  const effect = (await import(pathToFileURL(path))).default;
+  const name = basename(path, ".js");
   const wrong = problem(effect);
   if (wrong) throw new Error(`${name}: ${wrong}`);
   const { title, hit, loop = false, variants, make } = effect;

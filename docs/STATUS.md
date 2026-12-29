@@ -1,5 +1,17 @@
 # Status
 
+**sound-machine as an MCP.** Phase 0, the starting point, is measured (2026-12-29). Phase 1, folders apart and compilation in isolation, is approved (2026-12-29). Phase 2, the MCP itself, is built and waits for the owner to install it (2026-12-29). Phase 3, whether it is of use to a session that does not know this repo, has not started. See [mcp.md](mcp.md).
+
+| Part | State |
+| --- | --- |
+| Baseline of the three published songs | No Wall, No Words and No Lights, rendered with `main` at `5d4a69f`, Node 24.24.0 and the `recordings.json` of each one. The three WAV files are identical to the approved ones, by SHA-256. |
+| The three songs with the new code | The three WAV files are identical to the approved ones, by SHA-256, with Node 24.24.0 (2026-12-29). |
+| Folders | The program, the work and the cache of recordings are apart: `sm --work`. With nothing said, all is as before. |
+| Isolation | Every score compiles in a process without files, network, programs or environment, 10 seconds at most. See [isolation.md](isolation.md). The five bad scores fail, each with its message. |
+| Node 26 | The project uses 26.15.1 since 2026-12-29. With it the three songs give the same hashes, 77 of 78 scores compile the same as with 24.24.0 (the other is random on purpose, for a test), and Node alone stops the network too. The whole suite passes with it: 382 tests, none skipped, and the three slow ones of `scripts/`. |
+| `sm mcp` | Eight tools, tested with the official client from a folder that is not the repo, without a `PATH`, in the present protocol and in an older one. The five bad scores fail there too. The three songs still give the same hashes. Not tried yet inside Claude Code or the Claude app. |
+| If something covers the melody | New in `check` of the MCP. Agrees with the few verdicts that we have; not proven with others. |
+
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 
 | Part | State |

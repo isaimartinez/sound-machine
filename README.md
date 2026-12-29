@@ -36,7 +36,7 @@ For new songs there is [a library](docs/library.md): every sound that a score ma
 
 ## Try it
 
-Needs Node 24 and ffmpeg.
+Needs Node 26 and ffmpeg.
 
 ```bash
 npm ci --ignore-scripts
@@ -45,7 +45,8 @@ npx sm render scores/tracks/night-drive.js
 npx sm check out/tracks/night-drive
 ```
 
-The first render downloads the recordings it needs (CC0, MIT or Unlicense).
+The first render downloads the recordings it needs (CC0, MIT or Unlicense) to a cache folder of the user.
+Scores and results go in this repo, or in another folder with `--work <folder>`.
 
 | Command | What it does |
 | --- | --- |
@@ -56,6 +57,7 @@ The first render downloads the recordings it needs (CC0, MIT or Unlicense).
 | `sm apart <audio>` | Takes a finished song apart: drums (split further), bass, voice and the rest (split into its main line, its chords and the background), on a page like the one of `sm view`, with estimated hits, notes (also those of the chords), chords and bars. `--voice` also gives the voice alone and the song without it, and `--not-voice 1-10` says in which bars nobody sings. See [docs/take-apart.md](docs/take-apart.md). |
 | `sm like` | Finds the sound of ours that is closest to a short piece of audio, and says how far it is. See [docs/library.md](docs/library.md). |
 | `sm library` | Measures every sound that a score may use, and writes a page to listen to them. See [docs/library.md](docs/library.md). |
+| `sm mcp` | Gives eight tools to a session of Claude. See [docs/mcp.md](docs/mcp.md). |
 
 The folder has `audio.wav`, `audio.mp3`, `beats.json`, `stems/`, `credits.json` and `report.json`.
 [docs/output.md](docs/output.md) explains each one, the stems and every check.
@@ -79,12 +81,25 @@ npx sm render scores/sfx/general/hit-soft.js
 
 Passing the checks means there are no technical faults. It does not mean that it sounds good.
 
+## Use it from Claude
+
+`sm mcp` gives eight tools to a session of Claude, so that you can ask for a song from any project: it writes a sketch, you listen to it on a page and say what you think, and it corrects it.
+
+1. Install Node 26 and ffmpeg (`brew install ffmpeg`). It works on macOS.
+2. In a copy of this repo: `npm ci --ignore-scripts`.
+3. In Claude Code, with full paths: `claude mcp add --scope user sound-machine -- /path/of/node /path/of/sound-machine/bin/sm.mjs mcp`
+4. In a new session: "make me a dark sketch of 30 seconds".
+
+The songs go to `~/Music/sound-machine`. **A score is code:** it compiles isolated from your files and the network, but read [what that does not cover](docs/isolation.md).
+[docs/mcp.md](docs/mcp.md) has the tools and how to add it to the Claude app.
+
 ## Scores
 
 For a whole song, read [piano-wall-full.js](scores/edm/piano-wall-full.js): it is No Wall, published by 0xisai, and it renders with one command.
 
 A score is a JavaScript file for [Walzer](https://github.com/DominikScholz/walzer). It is code, so
-only files inside this repo are run. It says a few things in comments:
+only files of the work folder are run, and each one compiles in a process that cannot read your files or use the network.
+See [docs/isolation.md](docs/isolation.md), also for what that does not cover. A score says a few things in comments:
 
 ```js
 // @type track
