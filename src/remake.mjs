@@ -129,7 +129,7 @@ async function heading(id, song) {
 const power = ({ left, right }) => { let sum = 0; for (let i = 0; i < left.length; i++) sum += left[i] ** 2 + right[i] ** 2; return sum / left.length; };
 const add = (to, from, gain = null) => { for (const side of SIDES) for (let i = 0; i < to[side].length; i++) to[side][i] += (from[side][i] ?? 0) * (gain ? gain[i] : 1); };
 
-/** One page with "Original" and "Rehecha". `cut` under 1 makes the rows lighter, never the two mixes. */
+/** One page with "Original" and "Remade". `cut` under 1 makes the rows lighter, never the two mixes. */
 export async function page(id, { score = "score.js", cut = 1, target = join(ROOT, "out", "remake", `${id}.html`) } = {}) {
   const folder = folderOf(id), at = (...path) => join(folder, ...path), { song: file } = await json(at("remake.json"));
   const { rows, note, off } = await json(at("rows.json")), found = await json(at("original", "apart.json")), sung = await json(at("voices", "voices.json")).catch(() => null);
