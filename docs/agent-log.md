@@ -237,3 +237,4 @@
 - `scripts/sung.mjs` lets a score be sung by the vowels of the library. The three hit the notes within 0.1 semitones.
 - Moving a pattern with `.early(2)` in a song that does not loop takes away its last two bars. Turn the list of bars instead.
 - A step from one sample to the next as big as two thirds of the peak looked like a click. It is the pulse of the voice: the take has it too, every few periods.
+- The owner heard the song and keeps the three: "Sí, las tres".
