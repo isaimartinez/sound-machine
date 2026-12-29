@@ -2,6 +2,7 @@
 // Private study. Everything stays in out/remake/<id>/, which git ignores. The method is in docs/remake-method.md; scripts/remake.mjs is the command.
 //   score.js     the remake, a Walzer score of type track; its bar 1 is the first bar line of the song
 //   rows.json    { note, rows: { row of sm apart: [component, or { name, bars: [[from, to]…] }] } }, with bars counted from 1, both ends included
+//                "voice": "spoken" when the original voice talks: it has no notes to draw, and what is ours in its row sounds behind it and is not a copy of it
 //   original/    what sm apart found, with one FLAC for each row
 //   voices/      the main voice and the second one (scripts/remake.py voices)
 //   parts/       our components and our mix, in WAV
@@ -83,6 +84,17 @@ export function theirRows(id, found, sung) {
 }
 const secondVoice = (bars) => `Another voice behind the main one: it sings another note, or sings when the main one is silent. It can only be separated when it is wide to the sides. Bars: ${bars.map(([a, b]) => (a === b ? a : `${a} to ${b}`)).join(", ")}.`;
 
+/** The voices of a song where somebody talks: when each phrase sounds, without the tune that talking does not have. */
+export function spoken(sung) {
+  const joined = (hits) => hits.reduce((out, { t, d }) => {
+    const last = out.at(-1);
+    if (last && t - (last.t + last.d) < 0.3) last.d = Math.max(last.d, t + d - last.t);
+    else out.push({ t, d, force: 1 });
+    return out;
+  }, []);
+  return { ...sung, main: joined(sung.main), second: joined(sung.second), spoken: true };
+}
+
 /** Our rows, with the names and the order of theirs. `off` names the components of the score that were silenced on purpose. The voice of the original is there too, in rows of its own: the owner asked for it. */
 export function ourRows(theirs, song, rows, found, sung, off = []) {
   const all = new Map(song.tracks.map((track) => [track.name, track]));
@@ -101,7 +113,7 @@ export function ourRows(theirs, song, rows, found, sung, off = []) {
   if (!sung) return tracks;
   const at = tracks.findIndex(({ name }) => name === "vocals"), group = theirs.tracks.find(({ name }) => name === "vocals")?.group ?? "voice";
   const moved = (hits) => hits.map((hit) => ({ ...hit, t: ((hit.t - found.first) / found.bar) * song.bar })).filter(({ t }) => t >= 0);
-  if (at >= 0) Object.assign(tracks[at], { name: "synth", label: "Voice on synth", off: true }); // off at the start: the original voice sings the same. Its own name: rows with one name share one switch in both versions
+  if (at >= 0) Object.assign(tracks[at], sung.spoken ? { name: "behind", label: "Voices behind" } : { name: "synth", label: "Voice on synth", off: true }); // off at the start: the original voice sings the same. Its own name: rows with one name share one switch in both versions
   tracks.splice(at < 0 ? tracks.length : at, 0,
     { name: "vocals", group, label: "Original voice", tall: 1.5, sounds: [], about: "The main voice, separated from the original song. The original voices are the only thing in this version that is not ours.", hits: moved(sung.main) },
     ...(sung.bars.length ? [{ name: "voice2", group, label: "Original second voice", tall: 1.5, sounds: [], about: secondVoice(sung.bars), hits: moved(sung.second) }] : []));
@@ -132,7 +144,9 @@ const add = (to, from, gain = null) => { for (const side of SIDES) for (let i = 
 /** One page with "Original" and "Remade". `cut` under 1 makes the rows lighter, never the two mixes. */
 export async function page(id, { score = "score.js", cut = 1, target = join(ROOT, "out", "remake", `${id}.html`) } = {}) {
   const folder = folderOf(id), at = (...path) => join(folder, ...path), { song: file } = await json(at("remake.json"));
-  const { rows, note, off } = await json(at("rows.json")), found = await json(at("original", "apart.json")), sung = await json(at("voices", "voices.json")).catch(() => null);
+  const { rows, note, off, voice: kind = "sung" } = await json(at("rows.json")), found = await json(at("original", "apart.json"));
+  if (!["sung", "spoken"].includes(kind)) throw new Error(`rows.json: "voice" is "sung" or "spoken", not "${kind}"`);
+  const voices = await json(at("voices", "voices.json")).catch(() => null), sung = voices && kind === "spoken" ? spoken(voices) : voices;
   if (!found.bar) throw new Error("sm apart found no bars in this song, so both versions cannot be put side by side.");
   const theirs = theirRows(id, found, sung), { score: written, groups, beats } = (await open(at(score), {})).components(), song = songData("score", { type: "track", score: written, groups, beats });
   const tracks = ourRows(theirs, song, rows, found, sung, off), frames = Math.round(song.seconds * RATE);

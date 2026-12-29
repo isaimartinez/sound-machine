@@ -26,7 +26,7 @@ const lists = new Intl.ListFormat("en", { type: "conjunction" });
 const chordOf = (key) => { const [note, mode] = key.split(" "); return `${note}${mode === "minor" ? "m" : ""}`; };
 
 /** What the page draws, from the contents of apart.json. */
-export function apartData(id, { seconds, bpm, bar, first, problems, quality, harmony, sections, chords, rows, not_voice = [] }) {
+export function apartData(id, { seconds, bpm, bar, first, problems, quality, harmony, sections, chords, rows, not_voice = [], bar_at }) {
   const loose = !bar, key = `${chordOf(harmony.key)}${harmony.sure ? "" : ` (or ${chordOf(harmony.runner_up)}, not sure)`}`;
   const present = rows.filter(({ share_db }) => share_db > -90), missing = rows.filter((row) => !present.includes(row)).map(({ name }) => ROWS[name]);
   const tracks = present.map(({ name, group, kind, faint, share_db, hits }) => ({
@@ -37,6 +37,7 @@ export function apartData(id, { seconds, bpm, bar, first, problems, quality, har
     `Everything marked here is estimated from the audio. Separated: a model separates the bass, the voice, the melody with the chords and the whole drums, and each keeps remains of the others. Split: those rows are divided afterwards and are less certain; the drums, by hits and bands, and the melody, by following the note that is heard most. "Leftovers" is what no hit explains: toms, noise, hand percussion or remains. The rows of a group, together, sound the same as the separated part.`,
     `A finished mix cannot be divided into each instrument that was recorded: two synths that play the same chords stay together in "Chords". The notes and the chords are the best guess, not the score. And if the song has no voice, the row Voice can hold a synth that the model took for one.`,
     present.some(({ name }) => name === "second") && `"Second line": where two melodies play at once, the upper one goes in "Main line" and the lower one in this row. If it is a long note over an arpeggio, the long one goes in "Main line" and the arpeggio here.`,
+    bar_at != null && `Corrected by hand: a bar begins at second ${bar_at}.`,
     not_voice.length && `Corrected by hand: nobody sings in ${not_voice.length > 1 || not_voice[0][0] !== not_voice[0][1] ? "bars" : "bar"} ${lists.format(not_voice.map(([a, b]) => (a === b ? `${a}` : `${a} to ${b}`)))}, and what the model took for a voice is in "Melody and chords".`,
     loose && `No bars or chords are marked, because no steady pulse of four beats was found. The lines come every ${LOOSE} seconds.`,
     missing.length && `Not found: ${lists.format(missing)}.`,
@@ -66,7 +67,7 @@ export async function apartSong(file, target, options = {}) {
   const id = idOf(file, await readFile(file)), folder = join(ROOT, "out/apart", id);
   target ??= join(ROOT, "out/apart", `${id}.html`);
   const { python, env } = await demucs();
-  await run(python, [join(ROOT, "scripts/apart.py"), resolve(file), "--out", folder, ...(options.voice ? ["--voice"] : []), ...(options.notVoice ? ["--not-voice", options.notVoice] : [])], { env, maxBuffer: 1 << 26 })
+  await run(python, [join(ROOT, "scripts/apart.py"), resolve(file), "--out", folder, ...(options.voice ? ["--voice"] : []), ...(options.notVoice ? ["--not-voice", options.notVoice] : []), ...(options.barAt ? ["--bar-at", options.barAt] : [])], { env, maxBuffer: 1 << 26 })
     .catch(({ stderr, message }) => { throw new Error(`The song could not be taken apart:\n${(stderr || message).trim().split("\n").slice(-4).join("\n")}`); });
   const found = JSON.parse(await readFile(join(folder, "apart.json"), "utf8")), files = new Map(found.rows.map((row) => [row.name, row.file]));
   const { song, sounds } = await withAudio(apartData(id, found), () => readPcm(file), ({ name }) => readPcm(join(folder, files.get(name))), false, "7", "128k");

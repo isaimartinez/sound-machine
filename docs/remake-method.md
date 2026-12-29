@@ -41,6 +41,8 @@ Bars count from 1, steps are sixteenths and go from 1 to 16.
 - **Look at:** the tempo, bar 1 and the sections, on the page. Play the voice row alone, or ask the owner to: is somebody singing in every bar where it sounds?
 - **Passes when** the bar lines are on the beat from the first bar to the last, and each bar with sound in the voice row has a voice or is in the list of those that do not.
 - **If not:** the list of bars without a voice is often known only after step 2. Then, in this order: `npx sm apart` with `--not-voice 1-10,30`, `start`, `look` again, and `voices` if it was already run. Without a steady beat of four, stop: everything after this goes by bars.
+- **If the bar line is wrong,** and the drop does not start on one: `npx sm apart` with `--bar-at 68.07`, a second where a bar begins, before `--not-voice`, which counts bars. The folder remembers it.
+- **A held line in the voice row, where nobody speaks or sings, can be a part of the song.** Do not put it aside as a leak before looking: if it holds its own notes for many bars, at one level, it is a sound to make. In `ref-8` it was a choir behind the whole song. It was taken for a leak of another synth, and the owner heard that it was missing.
 - **The separator moves one sound from row to row,** from one bar to the next: a low drum and a held low note, for example. "Missing" in one row and "only ours" in another can be the same sound.
 
 ### 2. Read the song before writing a note
@@ -114,6 +116,7 @@ This step is new. It is not known yet how much it saves.
 3. **The drums,** one pattern for each stretch that `look` prints. A rise can be an engine of two drums that take turns, and not a kick. Few claps.
 4. **The chords and the lines,** which make room for the core: in `ref-1` they are 11 dB under it over 700 Hz when it plays.
 5. **The voice,** as a synth in a row of its own, with its phrases tied until the level falls. The second voice is another row.
+   If the original voice **talks**, it has no tune to copy: write `"voice": "spoken"` in `rows.json`. Its rows show when it talks, without notes, and what is ours in the voice row, a choir for example, is "Voices behind", which stays on and in the mix.
 6. **The ends:** tails, what grows before a drop, what is taken away, the last bar.
 
 Then `node scripts/remake.mjs render ref-N`, and `$PY scripts/remake.py voices ref-N` for the two voices of the original.
@@ -197,6 +200,7 @@ A remix is another work, with its own score, and it was done once (2026-12-29, f
 All of these, or the reason why not, in writing:
 
 - [ ] Every bar of the voice row has a voice, or is marked as not voice.
+- [ ] What holds in the voice row where nobody sings was made, or there is a reason to say that it is a leak.
 - [ ] Every picture of `look` was opened, and each section has its list of sounds.
 - [ ] Every line was looked for before the bar where it comes in, with `under` and in the picture.
 - [ ] The core sound has its list of bars from `again`, and ours plays it in all of them, with its slides.

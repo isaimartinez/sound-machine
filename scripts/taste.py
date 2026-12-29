@@ -175,6 +175,8 @@ def grid(kick, all_onsets, loud, hits, claps, bpm):
     best, line = -np.inf, first
     for start in (first, (first + beat / 2) % beat):
         level = db(by_bar(loud, np.arange(start, len(loud), beat)))
+        # Near silence is all the same. If not, one sound after the end of a song is its biggest jump, and it need not be on a bar line.
+        level = np.maximum(level, np.percentile(level, 90) - 15)
         jump = np.array([level[i: i + 4].mean() - level[max(i - 4, 0): i].mean() if i else 0 for i in range(len(level) - 3)])
         votes = np.array([np.sort(jump[k::4])[-2:].mean() for k in range(4)]) / 6
         for t, weight in ((kicks, 1), (claps, -1)):
@@ -230,9 +232,10 @@ def rounded(value, digits=2):
     return round(float(value), digits) if isinstance(value, (float, np.floating)) else int(value) if isinstance(value, np.integer) else value
 
 
-def read(audio, stems, path="", lenient=False):
+def read(audio, stems, path="", lenient=False, bar_at=None):
     """`lenient` accepts a slide of a third of a sixteenth when nearly every kick is on the grid: a muffled kick that
-    takes turns with a clear one does that, and the bars are still cut in the right place."""
+    takes turns with a clear one does that, and the bars are still cut in the right place.
+    `bar_at` is a second where the owner says that a bar begins: the closest half beat to it is the bar line."""
     mono = {k: v.mean(0) for k, v in stems.items()} | {"mix": audio.mean(0)}
     drums, tonal = mono["drums"], mono["bass"] + mono["other"] + mono["vocals"]
     kicks, claps = find(drums, RATE, 35, 110, 0.12, 0.3, place_kick), snares(drums, RATE)
@@ -249,6 +252,9 @@ def read(audio, stems, path="", lenient=False):
     alike = repeats(beats / beats.std() + low / low.std())
     bpm, clear = tempo(every + low, alike)
     line, bar = grid(low, every, loud, kicks, claps, bpm)
+    if bar_at is not None:
+        line += np.round((bar_at * RATE / HOP - line) / (bar / 8)) * bar / 8
+        line -= bar * np.floor(line / bar + 0.1)
     bpm = 240 * RATE / HOP / bar
     meter, (missed, slide) = odd_meter(alike, bar / 4, claps), off_grid(kicks, line, bar)
 

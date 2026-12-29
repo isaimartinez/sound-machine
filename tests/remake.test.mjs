@@ -1,7 +1,7 @@
 // The page and the parts of a remake. The checks against the song are in tests/test_remake.py.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gateOf, limit, ourRows, theirRows } from "../src/remake.mjs";
+import { gateOf, limit, ourRows, spoken, theirRows } from "../src/remake.mjs";
 
 const row = (name, group, more) => ({ name, group, kind: "split", share_db: -6, faint: false, hits: [{ t: 0.5, d: 1, note: 60, force: 1 }], file: `row-${name}.wav`, ...more });
 const found = { seconds: 17, bpm: 120, bar: 2, first: 0.5, problems: [], quality: { codec: "mp3", kbps: 320, faults: [] }, harmony: { key: "C minor", sure: true, runner_up: "Eb major" }, sections: [{ name: "full", from: 0, to: 17 }], chords: [],
@@ -22,6 +22,15 @@ test("ours has the rows of the song, and the two voices of the original beside t
   assert.equal(ours.find(({ name }) => name === "voice2").hits[0].t, 4, "on our bars, not on those of the file");
   assert.deepEqual(ours.filter(({ off }) => off).map(({ name }) => name), ["synth"], "the original voice sings the same, so only the synth starts off");
   assert.ok(ourRows(theirRows("ref-1", found, null), song, rows, found, null, ["hiss"]).every(({ off }) => !off), "without the original voice, the synth is the only one that sings");
+});
+
+test("a voice that talks has no notes, and what is ours in its row stays on behind it", () => {
+  const talk = spoken({ bars: [[3, 4]], main: [{ t: 0.5, d: 0.5, note: 60, force: 0.4 }, { t: 1.1, d: 0.4, note: 67, force: 1 }, { t: 3, d: 1, note: 62, force: 1 }], second: sung.second });
+  assert.deepEqual(talk.main, [{ t: 0.5, d: 1, force: 1 }, { t: 3, d: 1, force: 1 }]);
+  const theirs = theirRows("ref-1", found, talk), ours = ourRows(theirs, song, rows, found, talk, ["hiss"]);
+  assert.ok(theirs.tracks.filter(({ group }) => group === "voice").every(({ hits }) => hits.every(({ note }) => note === undefined)));
+  assert.deepEqual(ours.map(({ name }) => name), ["kick", "hats", "vocals", "voice2", "behind", "tune", "back"]);
+  assert.ok(ours.every(({ off }) => !off));
 });
 
 test("a component can be in one row in some bars and in another in the rest", () => {

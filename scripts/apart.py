@@ -4,6 +4,7 @@ chords, bars and sections that can be estimated. `sm apart` runs this and makes 
   apart.py song.mp3 --out out/apart/ref-1     writes a WAV for each row, and apart.json
       --voice also writes two files to use in another program: the voice alone, and the song without it
       --not-voice 1-10,94-103 moves the voice of those bars to the rest, because nobody sings there; the folder remembers it
+      --bar-at 68.07 says that a bar begins at that second, when the bar line came out wrong; the folder remembers it too
 
 Two kinds of row, and the page says which is which: `separated` is what the model gives; `split` is our own division and is less
 certain: of the drums, by hits and by bands, and of the rest, by following the note of the tune. The rows of each add up to the
@@ -591,17 +592,24 @@ def settled(harmony, found):
 
 # ---- The song
 
+def whole(folder, saved, sha):
+    """Is this song separated here, with all its parts? To make room, somebody may delete them and leave the list of what there was."""
+    return saved.get("sha256") == sha and all((folder / f"{n}.flac").exists() for n in saved["parts"])
+
+
 def separated(file, folder):
     """The parts that the model gives, kept in the folder so that a second run does not separate again."""
     import soundfile as sf
     from demucs.pretrained import get_model
     audio, sha = taste.load(file), hashlib.sha256(Path(file).read_bytes()).hexdigest()
-    kept, model = folder / "separated.json", None
-    if not kept.exists() or json.loads(kept.read_text()).get("sha256") != sha:
-        model = get_model("htdemucs").eval()
-        stems = taste.separate(audio, model, "cpu")
+    kept = folder / "separated.json"
+    before = json.loads(kept.read_text()) if kept.exists() else {}
+    if not whole(folder, before, sha):
+        stems = taste.separate(audio, get_model("htdemucs").eval(), "cpu")
         folder.mkdir(parents=True, exist_ok=True)
         keep(folder, stems, sha)
+        by_hand = {k: before[k] for k in ("not_voice", "bar_at") if k in before and before["sha256"] == sha}
+        kept.write_text(json.dumps(json.loads(kept.read_text()) | by_hand) + "\n")
     saved = json.loads(kept.read_text())
     return audio, {n: sf.read(folder / f"{n}.flac", dtype="float32", always_2d=True)[0].T * saved["scale"] for n in saved["parts"]}, sha
 
@@ -666,10 +674,10 @@ def voice_files(file, folder, audio, stems, found):
                     "worst_voice": worst(rest / power(stems["vocals"]), sings), "worst_without": worst(power(stems["vocals"] - other) / rest, sings)}
 
 
-def grid(audio, stems):
+def grid(audio, stems, bar_at=None):
     """What taste.py says of the song, or why its bars cannot be trusted."""
     try:
-        song = taste.read(audio, stems, "This song", lenient=True)
+        song = taste.read(audio, stems, "This song", lenient=True, bar_at=bar_at)
         return song, song["problems"]
     except SystemExit as stopped:  # no drums, or under four bars
         return None, [str(stopped).removeprefix("This song: ")]
@@ -692,9 +700,11 @@ def find_hits(drums):
     return {"kick": own, "low": low, "snare": claps, "hats": ticks(drums, kicks, claps)}
 
 
-def take(audio, stems, silent=()):
-    """Everything the page draws, and the audio of each row. In the bars of `silent` nobody sings, whatever the model says."""
-    song, problems = grid(audio, stems)
+def take(audio, stems, silent=(), bar_at=None):
+    """Everything the page draws, and the audio of each row. In the bars of `silent` nobody sings, whatever the model says. A bar begins at `bar_at`."""
+    song, problems = grid(audio, stems, bar_at)
+    if bar_at is not None and problems:
+        sys.exit("--bar-at needs a steady beat, and it could not be found.")
     if silent and problems:
         sys.exit("--not-voice needs the bars of the song, and they could not be found.")
     if silent:
@@ -730,7 +740,7 @@ def take(audio, stems, silent=()):
         row["faint"] = row["share_db"] <= EMPTY
     seconds = audio.shape[1] / RATE
     tones, low = taste.chroma(tonal), taste.chroma(mono["bass"])
-    out = {"seconds": round(seconds, 3), "problems": problems, "rows": rows, "not_voice": [list(b) for b in silent]}
+    out = {"seconds": round(seconds, 3), "problems": problems, "rows": rows, "not_voice": [list(b) for b in silent], "bar_at": bar_at}
     if problems:
         return out | {"bpm": None, "bar": None, "first": 0, "harmony": (song or {}).get("harmony") or taste.key_of(tones, low), "sections": [], "chords": []}
     bar, first = 240 / song["tempo"]["bpm"], song["first_bar_at"]
@@ -758,6 +768,15 @@ def bars_of(text):
     return [[p[0], p[-1]] for p in pairs]
 
 
+def second_of(text):
+    """"68.07" is 68.07, and "none" is None."""
+    if text == "none":
+        return None
+    if not re.fullmatch(r"\d+(\.\d+)?", text):
+        sys.exit("--bar-at takes a second of the song, as 68.07, or none.")
+    return float(text)
+
+
 def main():
     import soundfile as sf
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -765,6 +784,7 @@ def main():
     args.add_argument("--out", required=True)
     args.add_argument("--voice", action="store_true")
     args.add_argument("--not-voice", help="bars where nobody sings, as 1-10,94-103; kept for the next time, and none forgets them")
+    args.add_argument("--bar-at", help="a second where a bar begins, when the bar line came out wrong; kept for the next time, and none forgets it")
     args = args.parse_args()
     folder = Path(args.out)
     audio, stems, sha = separated(args.file, folder)
@@ -772,7 +792,10 @@ def main():
     if args.not_voice:
         kept["not_voice"] = bars_of(args.not_voice)
         (folder / "separated.json").write_text(json.dumps(kept) + "\n")
-    found = take(audio, stems, kept.get("not_voice", ()))
+    if args.bar_at:
+        kept["bar_at"] = second_of(args.bar_at)
+        (folder / "separated.json").write_text(json.dumps(kept) + "\n")
+    found = take(audio, stems, kept.get("not_voice", ()), kept.get("bar_at"))
     for row in found["rows"]:
         x = row.pop("audio")
         row["file"] = f"row-{row['name']}.wav"

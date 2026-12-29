@@ -53,6 +53,8 @@ A song without a steady beat of four gets a line every few seconds, and no bars 
 **When the model takes a synth for a voice**, say so: `sm apart song.mp3 --not-voice 1-10,94-103`. What it had put in "Voice" in those bars goes to the rest and is split like it. The folder of the song remembers it, `--not-voice none` forgets it, and the page says that it was corrected by hand.
 Nothing in the sound tells them apart for sure: in `ref-1` a hum that the owner hears as a synth is separated as a voice every time that it plays.
 
+**When the bar line is wrong**, give a second where a bar begins: `sm apart song.mp3 --bar-at 68.07`. The closest half beat to it becomes the bar line, so it does not need to be exact. It is remembered in the same way. Bars given to `--not-voice` are counted from the new line.
+
 What stays on disk is the page, `apart.json`, and the four separated parts in FLAC, so that a second run does not separate again. The rows are inside the page.
 
 No language model and no chance: the same file gives the same page. Made twice, the page of `ref-5` was the same byte by byte.
