@@ -63,7 +63,7 @@ What the remake taught goes with it as judgement and not as a measure.
 
 ## The index
 
-One page for each artist in the repository `0xisai`, folder `learned/`, and one entry for each song. Its `README.md` has the form and the limits. It has names, so it stays in that private repository.
+One page for each artist in the repository `0xisai`, folder `learned/`, and one entry for each song. Its `README.md` has the limits, and [song-cards.md](../../../docs/song-cards.md) has three entries as examples. It has names, so it stays in that private repository.
 Agree with the session that keeps that profile before writing, use your own worktree, commit there, and ask before pushing.
 
 - **For the song:** bass, drums, chords, lines, voices, rises, drops; the sound that it is built on; its palette, in words; what was hard to make again; what the owner likes, in their words; what of it we could use.
