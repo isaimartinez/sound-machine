@@ -1,11 +1,14 @@
 # Status
 
-**sound-machine as an MCP.** Phase 0, the starting point, is measured (2026-12-29). Phase 1 has not started.
+**sound-machine as an MCP.** Phase 0, the starting point, is measured (2026-12-29). Phase 1, folders apart and compilation in isolation, is built and waits for the owner (2026-12-29). Phase 2, the MCP itself, has not started.
 
 | Part | State |
 | --- | --- |
 | Baseline of the three published songs | No Wall, No Words and No Lights, rendered with `main` at `5d4a69f`, Node 24.24.0 and the `recordings.json` of each one. The three WAV files are identical to the approved ones, by SHA-256. |
-| What it is for | The next phase changes how a score is compiled. The three songs must give the same hashes with the new code. |
+| The three songs with the new code | The three WAV files are identical to the approved ones, by SHA-256, with Node 24.24.0 (2026-12-29). |
+| Folders | The program, the work and the cache of recordings are apart: `sm --work`. With nothing said, all is as before. |
+| Isolation | Every score compiles in a process without files, network, programs or environment, 10 seconds at most. See [isolation.md](isolation.md). The five bad scores fail, each with its message. |
+| Node 26 | Not installed on this Mac, so not tried. Today the sandbox alone stops the network. The network permission of Node was tried with 25.2.1. If Node 26 is installed, the three hashes come first; it can also be used only to compile, with `SM_COMPILE_NODE`. |
 
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 

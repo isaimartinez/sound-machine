@@ -38,7 +38,7 @@ for (const [i, sounds] of SONGS.entries()) {
   const folder = join(ROOT, "out/like-test", `song-${i + 1}`), wav = join(folder, "mix.wav");
   await mkdir(folder, { recursive: true });
   if (!(await access(join(folder, "other.flac")).then(() => true, () => false))) {
-    await writeFile(wav, wav24(await renderApart(await compileSource(score(sounds)))));
+    await writeFile(wav, wav24(await renderApart(await compileSource(score(sounds), { own: true }))));
     await promisify(execFile)(python, [join(ROOT, "scripts/apart.py"), wav, "--out", folder], { env, maxBuffer: 1 << 26 });
   }
   for (const source of ["whole song", "parts"]) for (const [role, name] of Object.entries(sounds)) {

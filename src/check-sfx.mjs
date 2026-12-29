@@ -3,7 +3,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { format, loudness, readPcm, saturation, silences, stepAt } from "./audio.mjs";
-import { hashOf, ROOT } from "./export.mjs";
+import { hashOf } from "./export.mjs";
+import { WORK } from "./folders.mjs";
 import { closest, FIELDS, findHit, LEVELS, licenceOf, measured, octaves, profile } from "./sfx.mjs";
 import { RATE } from "./synth.mjs";
 
@@ -122,7 +123,7 @@ export async function checkSfx(folder, report, again) {
   const fact = JSON.stringify(licenceOf(report.score.file));
   add("licences", each(({ facts }) => JSON.stringify(facts.licence) !== fact && "its licence is not the one of a sound made by this code"), "made by code, with no recordings");
 
-  const now = await hashOf(join(ROOT, report.score.file)).catch(() => undefined);
+  const now = await hashOf(join(WORK, report.score.file)).catch(() => undefined);
   add("identical", [now === report.score.sha256 ? await again() : now ? `${report.score.file} changed after this export; render it again` : `${report.score.file} is gone, so it cannot be exported again`],
     `a second export in another process gives the same ${Object.keys(report.files).length} files`);
   return results;

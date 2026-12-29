@@ -244,3 +244,16 @@ The owner asked for the basic tools of Ableton and Blender that are worth it her
 - **Saving a note copies all of them.** The pane of the Claude app forgets them when its tab closes, so the clipboard always has the last list.
 - **The page is in English,** because the owner asked for it on 2026-12-29. The text that it copies is too. The page of the library and the note beside the voice files of `sm apart` stay in Spanish: they were not part of it.
 - **Slower is one audio with everything that sounds,** and not one for each row: rows that are stretched apart move against each other, and the place of things is what one listens for.
+
+## 23. A score compiles in isolation, and the program is apart from the work (2026-12-29)
+
+The first step to use sound-machine from any session, as an MCP. The owner's plan: "Aísla solo la compilación". How it works and what it does not cover: [isolation.md](isolation.md).
+
+- **Every score, also ours.** One way to compile is easier to trust than two, and it costs about a tenth of a second.
+- **Two layers, because each one has a hole.** Node 24 does not stop the network, and `sandbox-exec` is only in macOS.
+- **The sandbox forbids everything and allows a short list.** Allowing everything and forbidding what is known to be bad would leave out what nobody thought of.
+- **The answer of a score is not trusted.** The addresses, the hashes and the licences come from the lists of Walzer and of `library/`. So `samples()` in a score is refused before it downloads anything; before, it was refused after.
+- **An effect does not run outside this repo.** It is code during the render too, so isolating its compilation would not be enough.
+- **Without a sandbox, only the scores of this repo compile.** They are as trusted as the program that reads them.
+- **The recordings are in a cache of the user.** A new worktree does not download them again.
+- **A sound that does not exist says its line and the closest names,** and only names that are registered.

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, relative, resolve } from "node:path";
 import { scoreHits } from "./beats.mjs";
 import { open } from "./engines/index.mjs";
-import { ROOT } from "./export.mjs";
+import { inWork, WORK } from "./folders.mjs";
 import { evenGain } from "./level.mjs";
 import { voiceBand } from "./voice.mjs";
 
@@ -14,7 +14,7 @@ export const PANEL = 20e6; // bytes: the file pane of the Claude app does not op
 const GAP = 4800, QUIET = 10 ** (-72 / 20); // a component is cut where it is this far under its own peak
 
 /** scores/edm/x.js goes to out/view/edm/x.html, and with other versions to x-versions.html */
-export const pageFor = (file, several = false) => resolve(ROOT, "out/view", relative(ROOT, file).replace(/^scores\//, "").replace(/\.\w+$/, `${several ? "-versions" : ""}.html`));
+export const pageFor = (file, several = false) => resolve(WORK, "out/view", inWork(file).replace(/^scores\//, "").replace(/\.\w+$/, `${several ? "-versions" : ""}.html`));
 
 /** "New bass=scores/x.js" is that score under that name; without a name, the page uses the title of the score. */
 export function versionOf(text) {

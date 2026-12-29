@@ -45,7 +45,8 @@ npx sm render scores/tracks/night-drive.js
 npx sm check out/tracks/night-drive
 ```
 
-The first render downloads the recordings it needs (CC0, MIT or Unlicense).
+The first render downloads the recordings it needs (CC0, MIT or Unlicense) to a cache folder of the user.
+Scores and results go in this repo, or in another folder with `--work <folder>`.
 
 | Command | What it does |
 | --- | --- |
@@ -84,7 +85,8 @@ Passing the checks means there are no technical faults. It does not mean that it
 For a whole song, read [piano-wall-full.js](scores/edm/piano-wall-full.js): it is No Wall, published by 0xisai, and it renders with one command.
 
 A score is a JavaScript file for [Walzer](https://github.com/DominikScholz/walzer). It is code, so
-only files inside this repo are run. It says a few things in comments:
+only files of the work folder are run, and each one compiles in a process that cannot read your files or use the network.
+See [docs/isolation.md](docs/isolation.md), also for what that does not cover. A score says a few things in comments:
 
 ```js
 // @type track

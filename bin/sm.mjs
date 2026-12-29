@@ -23,7 +23,9 @@ Only for beds, in render, in view and in check of a score:
   --seconds <n>       how long it lasts, decimals included; 30 if left out
   --intensity <i>     from 0 to 1: 0.6 throughout, or 0:0.2,45:0.2,55:1 to change at those seconds; 0.5 if left out
 
-  --registry <file>   use another assets.json`;
+  --registry <file>   use another assets.json
+  --work <folder>     the folder of the scores and the results; this repo if left out. Downloads are kept in a cache of the user.
+                      Outside this repo, a score compiles in isolation or not at all; see docs/isolation.md`;
 
 const shown = (path) => relative(process.cwd(), path) || ".";
 
@@ -52,9 +54,13 @@ async function like(target, { as, from, to, notes, json }) {
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, "bar-at": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, "bar-at": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, work: { type: "string" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
+  if (values.work !== undefined) {
+    if (!values.work.trim()) throw new Error("--work: say which folder.");
+    process.env.SM_WORK = resolve(values.work); // read by src/folders.mjs, here and in the processes that this one starts
+  }
   if (command === "library" && !target) return library();
   if (!["new", "render", "check", "view", "apart", "library", "like"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);

@@ -9,18 +9,17 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { readPcm } from "../audio.mjs";
 import { fromDetectedHits } from "../beats.mjs";
+import { PROGRAM, WORK } from "../folders.mjs";
 import { wav24 } from "../wav.mjs";
 
 const run = promisify(execFile);
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 export async function open({ audio, title, type = "track", loop = false }, file) {
   if (typeof audio !== "string" || !audio) throw new Error(`${file}: "audio" must be the path of the file to import`);
-  const path = resolve(ROOT, audio);
+  const path = resolve(WORK, audio);
   const bytes = await readFile(path); // the bytes that are checked are the bytes that are used
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   return {
@@ -46,13 +45,13 @@ export async function open({ audio, title, type = "track", loop = false }, file)
 async function estimate(folder, name, seconds) {
   const { python, env } = await demucs();
   const audio = join(folder, `${name}.wav`);
-  const script = (file, ...args) => run(python, [join(ROOT, "scripts", file), ...args], { env, maxBuffer: 1 << 26 });
+  const script = (file, ...args) => run(python, [join(PROGRAM, "scripts", file), ...args], { env, maxBuffer: 1 << 26 });
   await script("detect_hits.py", "--out", folder, audio);
   const hits = JSON.parse(await readFile(join(folder, `${name}.found.json`), "utf8"));
   let grid;
   try {
     await script("taste.py", "read", audio, "--name", name);
-    const [song] = JSON.parse(await readFile(join(ROOT, "out", "taste", name, "profile.json"), "utf8")).songs;
+    const [song] = JSON.parse(await readFile(join(PROGRAM, "out", "taste", name, "profile.json"), "utf8")).songs;
     // A song with problems has no steady tempo, so it gets no beats.
     if (!song.problems.length) grid = { bpm: song.tempo.bpm, firstBar: song.first_bar_at };
   } catch (error) {
@@ -64,7 +63,7 @@ async function estimate(folder, name, seconds) {
 
 /** demucs lives in .engines of the main checkout, which a git worktree does not have. */
 export async function demucs() {
-  const { stdout } = await run("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT });
+  const { stdout } = await run("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: PROGRAM });
   const home = join(dirname(stdout.trim()), ".engines", "demucs"), python = join(home, "venv", "bin", "python");
   await readFile(python).catch(() => { throw new Error(`This needs demucs, and it is not in ${home}`); });
   return { home: dirname(home), python, env: { ...process.env, TORCH_HOME: join(home, "torch"), PYTHONDONTWRITEBYTECODE: "1" } };

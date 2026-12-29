@@ -7,7 +7,7 @@ import { basename, extname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { readPcm } from "./audio.mjs";
 import { demucs } from "./engines/import.mjs";
-import { ROOT } from "./export.mjs";
+import { PROGRAM, WORK } from "./folders.mjs";
 import { withAudio, writePage } from "./view.mjs";
 
 const run = promisify(execFile);
@@ -64,10 +64,10 @@ export function voiceNote(id, { bpm, first, harmony, voice }) {
 }
 
 export async function apartSong(file, target, options = {}) {
-  const id = idOf(file, await readFile(file)), folder = join(ROOT, "out/apart", id);
-  target ??= join(ROOT, "out/apart", `${id}.html`);
+  const id = idOf(file, await readFile(file)), folder = join(WORK, "out/apart", id);
+  target ??= join(WORK, "out/apart", `${id}.html`);
   const { python, env } = await demucs();
-  await run(python, [join(ROOT, "scripts/apart.py"), resolve(file), "--out", folder, ...(options.voice ? ["--voice"] : []), ...(options.notVoice ? ["--not-voice", options.notVoice] : []), ...(options.barAt ? ["--bar-at", options.barAt] : [])], { env, maxBuffer: 1 << 26 })
+  await run(python, [join(PROGRAM, "scripts/apart.py"), resolve(file), "--out", folder, ...(options.voice ? ["--voice"] : []), ...(options.notVoice ? ["--not-voice", options.notVoice] : []), ...(options.barAt ? ["--bar-at", options.barAt] : [])], { env, maxBuffer: 1 << 26 })
     .catch(({ stderr, message }) => { throw new Error(`The song could not be taken apart:\n${(stderr || message).trim().split("\n").slice(-4).join("\n")}`); });
   const found = JSON.parse(await readFile(join(folder, "apart.json"), "utf8")), files = new Map(found.rows.map((row) => [row.name, row.file]));
   const { song, sounds } = await withAudio(apartData(id, found), () => readPcm(file), ({ name }) => readPcm(join(folder, files.get(name))), false, "7", "128k");
