@@ -258,3 +258,16 @@ The first step to use sound-machine from any session, as an MCP. The owner's pla
 - **Without a sandbox, only the scores of this repo compile.** They are as trusted as the program that reads them.
 - **The recordings are in a cache of the user.** A new worktree does not download them again.
 - **A sound that does not exist says its line and the closest names,** and only names that are registered.
+
+## 24. The MCP is a thin door, and its user cannot hear (2026-12-29)
+
+The owner's plan: "El ciclo es el producto, no la canción de un solo intento". How to use it: [mcp.md](mcp.md).
+
+- **The tools are plain functions, apart from the protocol.** They are tested without a server, and `sm mcp` only passes them on.
+- **The official SDK, with an exact version.** The tools have their own JSON Schema, so no second library describes them.
+- **A song has versions, and none is written over.** The user's words are kept beside them, because they are what the next version starts from.
+- **The licences are looked at when a score is saved,** and not only when it is rendered: a session learns at once that it has to choose another sound.
+- **A slow job is a process and not a thread.** Killing it is the only way to stop ffmpeg and the engine in the middle and leave nothing.
+- **Never on the folder of the program.** There a score would be trusted as one of ours.
+- **If the melody is covered is measured by bands,** after the plain level called covered some melodies that are heard.
+- **The guide has no quotes and no names of songs.** It says what worked with one listener, and says that it is one listener.

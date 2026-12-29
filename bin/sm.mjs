@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // sm: a score goes in, a finished audio comes out. See README.md.
-import { relative, resolve } from "node:path";
+import { homedir } from "node:os";
+import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 const HELP = `sm new <name> --type track|cue|bed   write a starter score in scores/tracks, cues or beds
@@ -16,6 +17,8 @@ sm library                           measure every sound that a score may use: l
 sm like <audio> --as <kind>          the sounds of ours closest to a short piece of audio, how far each one is and what is different;
                                      kind: kick, snare, clap, hat, cymbal, perc, bass, lead or chord
                                      --from <s> --to <s> take a part of a longer file; --notes c3,g3 are the notes of the piece; --json
+sm mcp [--work folder]               give eight tools to a session of Claude, over stdin and stdout; see docs/mcp.md.
+                                     The songs go to ~/Music/sound-machine if no folder is said
 
 A sound effect (@type sfx) gives a WAV and a JSON for each variant instead. See docs/sfx.md.
 
@@ -51,6 +54,15 @@ async function like(target, { as, from, to, notes, json }) {
   console.log(json ? JSON.stringify(found, null, 2) : toText(found));
 }
 
+async function mcp() {
+  const [major] = process.versions.node.split(".").map(Number);
+  if (major < 26) throw new Error(`sm mcp needs Node 26 or later, which keeps a score from the network, and this is ${process.version}: ${process.execPath}. Start it with the full path of a newer one. To install it: https://nodejs.org`);
+  const { default: { name } } = await import("../package.json", { with: { type: "json" } });
+  process.env.SM_WORK ??= join(homedir(), "Music", name);
+  const { serve } = await import("../src/mcp.mjs");
+  return serve();
+}
+
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
@@ -62,7 +74,8 @@ async function main() {
     process.env.SM_WORK = resolve(values.work); // read by src/folders.mjs, here and in the processes that this one starts
   }
   if (command === "library" && !target) return library();
-  if (!["new", "render", "check", "view", "apart", "library", "like"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
+  if (command === "mcp" && !target) return mcp();
+  if (!["new", "render", "check", "view", "apart", "library", "like", "mcp"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
   if (values.voice && command !== "apart") throw new Error("--voice goes with sm apart.");
   if (values["not-voice"] && command !== "apart") throw new Error("--not-voice goes with sm apart.");

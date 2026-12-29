@@ -17,6 +17,10 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
     "walzerjs": "0.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
   }
 }
