@@ -45,6 +45,15 @@ export const sounds = {
       { make: hiss({ high: 4500, seconds: 0.03, fall: 0.022 }), gain: -2 },
     ]),
   },
+  kick_full: {
+    group: "kick", note: "con cuerpo, de 80 a 250 Hz", bus: { drive: 3 },
+    takes: four.map((n) => [
+      { make: thump({ high: 230, low: 52, quick: 0.022, seconds: 0.45 }), gain: -3, hold: 130, fall: 200 },
+      { make: thump({ high: 260, low: 110, quick: 0.05, seconds: 0.25 }), high: 85, low: 400, gain: 0, hold: 40, fall: 130 },
+      { from: `meadowlark/Snappy/Kickmess Snappy ${n}`, high: 2200, gain: -10, fall: 25 },
+      { make: hiss({ high: 4500, seconds: 0.03, fall: 0.022 }), gain: -2 },
+    ]),
+  },
   kick_deep: {
     group: "kick", note: "hondo y suave, 45 Hz", bus: { drive: 2 },
     takes: four.map((n) => [
@@ -134,6 +143,13 @@ export const sounds = {
     takes: [1, 2, 3].map((n) => [
       { from: "fsa/hihats/distkit-hatopen", high: 4500, gain: 0, hold: 130, fall: 260 },
       { from: `virtuosity/oh/hh/oh_hh_open_vl4_rr${n}`, high: 4000, gain: -4, hold: 120, fall: 260 },
+    ]),
+  },
+  hat_short: {
+    group: "hat", note: "abierto, corto, para ritmos rápidos", bus: { level: -3 },
+    takes: [1, 2, 3].map((n) => [
+      { from: "fsa/hihats/distkit-hatopen", high: 4500, gain: 0, hold: 50, fall: 85 },
+      { from: `virtuosity/oh/hh/oh_hh_open_vl4_rr${n}`, high: 4000, gain: -4, hold: 45, fall: 85 },
     ]),
   },
   hat_half: {

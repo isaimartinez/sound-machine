@@ -19,10 +19,10 @@ These names work in any score, as those of Walzer do. They are in [library/drums
 
 | Group | Names |
 | --- | --- |
-| Kicks | `kick_long`, `kick_deep`, `kick_tight` |
+| Kicks | `kick_long`, `kick_full`, `kick_deep`, `kick_tight` |
 | Snares | `snare_crack`, `snare_wide`, `snare_dry` |
 | Claps | `clap_wide`, `clap_tight`, `clap_room` |
-| Hats | `hat_air`, `hat_crisp`, `hat_metal`, `hat_open`, `hat_half` |
+| Hats | `hat_air`, `hat_crisp`, `hat_metal`, `hat_open`, `hat_short`, `hat_half` |
 | Cymbals | `crash_wide`, `ride_air` |
 | Percussion | `tom_low` |
 
@@ -50,14 +50,21 @@ What the score writes after it wins. An instrument holds only the sound: no note
 
 | Group | From approved scores | New, wider and brighter |
 | --- | --- | --- |
-| Basses | `bass_sub` `bass_tied` `bass_ladder` `bass_lean` `bass_roller` `bass_reese` `bass_talk` `bass_gallop` `bass_drive` `bass_answer` `bass_fall` `bass_tuba` `bass_engine` | `bass_wide` |
-| Leads | `lead_festival` `lead_square` `lead_bend` `lead_above` `lead_glide` `lead_soft` `lead_halo` `lead_hum` `lead_cells` | `lead_wide` `lead_slide` `lead_turns` `lead_drops` |
-| Chords | `chord_wall` `chord_haze` `chord_pad` `chord_breath` `chord_cuts` `chord_jabs` `chord_bed` `chord_wave` `chord_stabs` `chord_calm` `chord_glow` `chord_strings` | `chord_wide` `chord_air` `chord_rush` |
+| Basses | `bass_sub` `bass_tied` `bass_ladder` `bass_lean` `bass_roller` `bass_reese` `bass_talk` `bass_gallop` `bass_drive` `bass_answer` `bass_fall` `bass_tuba` `bass_engine` | `bass_wide` `bass_drum` |
+| Leads | `lead_festival` `lead_square` `lead_bend` `lead_above` `lead_glide` `lead_soft` `lead_halo` `lead_hum` `lead_cells` | `lead_wide` `lead_slide` `lead_turns` `lead_drops` `lead_pluck` `lead_pluck_open` `lead_rise` `lead_aah` |
+| Chords | `chord_wall` `chord_haze` `chord_pad` `chord_breath` `chord_cuts` `chord_jabs` `chord_bed` `chord_wave` `chord_stabs` `chord_calm` `chord_glow` `chord_strings` | `chord_wide` `chord_air` `chord_rush` `chord_hold` `chord_swell` |
 
 - **The ones from approved scores are the same sound.** A test writes each score again with the instrument in place of its track, and the compiled score has to be equal, event by event.
 - `lead_slide(p).penv("[0 3 -5 2]")`: each note slides from the one before it. The numbers are how many semitones the line moves to get there.
 - `lead_turns(p, "1 1 0 0", "0 0 1 1")`: two instruments take turns in one line. The strings say who plays in each part of the bar.
 - `lead_drops(p)`: one tone that falls four semitones in every note.
+
+- `lead_rise(p, seconds)`: one curve from two octaves under the note up to it. Give it one long note, and its length in seconds.
+- `chord_swell(p, opens, closes)`: brass that opens and closes once in each note, in seconds. In a song of `bpm`, a bar is `240 / bpm`.
+- `lead_pluck_open(p, apart)`: its two echoes are `apart` bars from each other, 3/16 if nothing is said.
+- `bass_drum(p)`: a drum that plays notes. `chord_hold(p)`: ends with its note and leaves no tail.
+
+`scores/practice/missing-1.js` is a short song with these seven and with two drums, `kick_full` and `hat_short`.
 
 ### Adding an instrument
 
@@ -109,12 +116,13 @@ The kinds are `kick`, `snare`, `clap`, `hat`, `cymbal`, `perc`, `bass`, `lead` a
 
 - Take the piece from a part of `sm apart` and not from the whole song.
 - Choose a moment where the sound is alone, from its start until the next one. With `--from`, what was already sounding before a hit is taken away.
+- For a sound that opens slowly, ask from where it begins to open, and not from the bar line where it is already whole.
 - For a chord, say its notes. For a bass or a lead, say the note if you know it: each instrument is played on it.
 - Ask with two or three moments. If the first place changes, it is in doubt whatever it says.
 
 ### How often it is right
 
-Measured on 2026-12-28 with sounds of ours whose name is known.
+Measured on 2026-12-29 with sounds of ours whose name is known.
 
 **In three short songs of ours, mixed and then taken apart by `sm apart`** (`scripts/test-alike-mix.mjs`). It is the test that is most like a real song, and it is small: three songs of eight bars.
 
@@ -125,26 +133,26 @@ Measured on 2026-12-28 with sounds of ours whose name is known.
 | Clap | 3 of 6 | 6 of 6 | 3 of 6 |
 | Hat | 12 of 18 | 18 of 18 | 14 of 18 |
 | Bass | 4 of 9 | 7 of 9 | 0 of 9 |
-| Chord | 3 of 6 | 6 of 6 | 0 of 6 |
+| Chord | 2 of 6 | 6 of 6 | 0 of 6 |
 | Lead | 0 of 9 | 3 of 9 | 0 of 9 |
 
-From the parts it said "close" 33 times, and 4 of them had another sound in the first place: three basses and a chord. A lead shares its part with the chords, and `sm apart` changes it too: **do not trust the first place for a lead.**
+From the parts it said "close" 31 times, and 3 of them had another sound in the first place, all of them basses. A lead shares its part with the chords, and `sm apart` changes it too: **do not trust the first place for a lead.**
 
-**With each sound alone** (`scripts/test-alike.mjs`): as an MP3 of 128 kbps the right one is first 93 to 100 % of the times. Darker, with a room and with noise 20 dB under it, from 63 % (bass, chords) to 100 % (hats).
+**With each sound alone** (`scripts/test-alike.mjs`): as an MP3 of 128 kbps the right one is first 93 to 100 % of the times. Darker, with a room and with noise 20 dB under it, from 64 % (bass) to 100 % (hats).
 
 **With the right one taken out of the library**, so that no answer is right:
 
 | Kind | Close | In doubt | Nothing close |
 | --- | --- | --- | --- |
-| Kick | 25 % | 32 % | 43 % |
-| Snare | 52 % | 38 % | 10 % |
-| Clap | 20 % | 68 % | 12 % |
-| Hat | 20 % | 55 % | 25 % |
-| Cymbal | 38 % | 42 % | 20 % |
-| Percussion | 30 % | 52 % | 18 % |
-| Bass | 23 % | 54 % | 23 % |
-| Lead | 11 % | 24 % | 65 % |
-| Chord | 9 % | 45 % | 46 % |
+| Kick | 24 % | 31 % | 46 % |
+| Snare | 51 % | 38 % | 11 % |
+| Clap | 18 % | 70 % | 12 % |
+| Hat | 18 % | 52 % | 30 % |
+| Cymbal | 38 % | 28 % | 34 % |
+| Percussion | 29 % | 53 % | 19 % |
+| Bass | 22 % | 46 % | 32 % |
+| Lead | 8 % | 26 % | 66 % |
+| Chord | 8 % | 44 % | 48 % |
 
 "Close" there is a sound within 4 dB, and we have many snares that are almost the same. Whether it is close to the ear, no number says. So "in doubt" is the common answer for a sound that we do not have, and it means listen.
 
@@ -152,6 +160,7 @@ From the parts it said "close" 33 times, and 4 of them had another sound in the 
 
 A sound is 28 bands of frequency by up to eight moments since its start, in dB against its own total, so loudness does not count. The distance is the usual difference between two of them. No model and nothing learned: the same piece gives the same answer.
 
+- How it starts counts apart (`START`): each moment, against the loudest one still to come. It makes it less common that a sound that opens slowly is answered with one that is whole at once: with a start of 0.6 s, from 27 to 15 of 150 leads and from 13 to 9 of 144 chords. For basses it changes nothing: none of ours opens slowly. The weight, 0.4, is the largest one tried that lost nothing in the three songs; with 0.7 a chord fell out of the first five. `scripts/test-alike-start.mjs` measures it.
 - What is 35 dB under the whole does not count. In a song that is other instruments.
 - Each kind is compared from a frequency up, because under it there are the kick and the bass: 2,500 Hz for a hat, 350 for a clap.
 - What was sounding before the hit covers what is under it, and what is covered is not compared. If it covers more than half, the answer is never "close".

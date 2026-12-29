@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alike, differences, distance, hitProfiles, profile, rank, toText } from "../src/alike.mjs";
+import { alike, attack, differences, distance, hitProfiles, profile, rank, toText } from "../src/alike.mjs";
 import { instrumentList, ours, player } from "../src/catalogue.mjs";
 import { render } from "../src/engines/walzer.mjs";
 import { loadAssets } from "../src/licenses.mjs";
@@ -73,4 +73,17 @@ test("what was already sounding before a hit is not taken for part of it", async
 test("a hit that is cut by the next one is compared only for as long as it sounds", () => {
   const short = { ...clap, left: clap.left.slice(0, 5000), right: clap.right.slice(0, 5000) };
   assert.ok(profile(short).whole === false && distance(profile(short), profile(clap)) < 2);
+});
+test("a sound that opens slowly is not taken for the same one whole at once", () => {
+  const tone = (rise, fall = 0) => { const side = Float32Array.from({ length: RATE }, (_, i) => { const t = i / RATE; return 0.3 * Math.sin(2 * Math.PI * 440 * t) * (rise ? Math.min(1, t / rise) ** 2 : 1) * Math.exp(-fall * t); }); return profile({ left: side, right: side, sampleRate: RATE }); };
+  const [slow, slower, atOnce, falls] = [tone(0.5), tone(0.7), tone(0), tone(0, 3)];
+  assert.ok(distance(slow, atOnce) > 2 * distance(slow, slower));
+  assert.ok(distance(slow, atOnce) > distance(slow, atOnce, 0, 0) + 1, "the start adds to the distance");
+  assert.ok(distance(atOnce, falls) - distance(atOnce, falls, 0, 0) < 0.2, "two that are whole at once do not differ in their start");
+});
+test("something loud that comes later is not the start of a sound", () => {
+  const side = (rise, bump) => Float32Array.from({ length: 2 * RATE }, (_, i) => { const t = i / RATE; return 0.1 * Math.sin(2 * Math.PI * 440 * t) * (rise ? Math.min(1, t / rise) : 1) * (bump && t > 1.8 ? 3 : 1); });
+  const of = (...how) => attack({ left: side(...how), right: side(...how), sampleRate: RATE });
+  assert.ok(of(0, true) < 15);
+  assert.ok(of(0.5, false) > 250 && of(0.5, true) > 250);
 });

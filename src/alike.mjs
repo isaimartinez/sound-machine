@@ -28,6 +28,9 @@ const OVER = { snare: 200, clap: 350, hat: 2500, cymbal: 700, lead: 150, chord: 
 export const LIMITS = { close: 4, doubt: 7 };
 export const verdict = (dB) => (dB <= LIMITS.close ? "close" : dB <= LIMITS.doubt ? "in doubt" : "nothing close");
 
+/** How much the start counts beside the picture, as a part of the mean of its squares. From scripts/test-alike-start.mjs. */
+const START = 0.4;
+
 const SIZE = 2048, HOP = 240, BANDS = 28, LOW = 40, HIGH = 16000, FLOOR = -35;
 const EDGES = [0, 0.015, 0.04, 0.09, 0.18, 0.35, 0.7, 1.4, 2.8]; // seconds after the start
 const WINDOW = Float64Array.from({ length: SIZE }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SIZE));
@@ -90,10 +93,19 @@ export function sounded({ left, right }, at) {
 }
 
 /**
+ * How a sound starts: how many dB each moment is under the loudest one that is still to come. A sound that is whole at once and then
+ * holds or falls is all zeros, and one that opens slowly is not. `cells(i)` are the bands of a moment, in dB.
+ */
+function rise(cells, moments) {
+  const levels = Array.from({ length: moments }, (_, i) => dB(cells(i).reduce((sum, v) => sum + 10 ** (v / 10), 0)));
+  return levels.map((v, i) => Math.max(-20, v - Math.max(...levels.slice(i))));
+}
+
+/**
  * How far a sound of ours is from a piece, in dB: 0 is the same sound. Only over `over` Hz and, when the piece is cut, only for as
  * long as it lasts; in what is left each one is measured against its own total. Bands that are silent in both do not count.
  */
-export function distance(piece, ours, over = 0) {
+export function distance(piece, ours, over = 0, start = START) {
   const moments = piece.whole === false ? piece.picture.length : ours.whole === false ? ours.picture.length : Math.max(piece.picture.length, ours.picture.length);
   const bands = REACHED.filter((band) => CENTRE[band] >= over);
   const covered = (i, band) => piece.under && (piece.picture[i]?.[band] ?? -99) <= -70 && piece.under[band] > -70;
@@ -106,7 +118,10 @@ export function distance(piece, ours, over = 0) {
     const x = covered(i, band) ? Math.min(y, Math.max(FLOOR, piece.under[band] - x0)) : Math.max(FLOOR, (piece.picture[i]?.[band] ?? -99) - x0), w = Math.max(x, y) - FLOOR;
     sum += w * Math.min(30, Math.abs(x - y)) ** 2; weights += w;
   }
-  const shape = weights ? sum / weights : 0;
+  // The moments are longer and longer, so without this a slow start is a few cells of a long sound and hardly counts.
+  const clear = bands.filter((band) => { for (let i = 0; i < moments; i++) if (covered(i, band)) return false; return true; });
+  const [up, ourUp] = [piece, ours].map(({ picture }) => rise((i) => clear.map((band) => picture[i]?.[band] ?? -99), moments));
+  const shape = (weights ? sum / weights : 0) + start * (up.reduce((x, v, i) => x + (v - ourUp[i]) ** 2, 0) / moments);
   if (!piece.width || !ours.width) return Math.sqrt(shape); // a mono piece says nothing of the width
   return Math.sqrt(shape + 0.1 * (piece.width.reduce((x, v, i) => x + (v - ours.width[i]) ** 2, 0) / 3));
 }
@@ -136,11 +151,12 @@ function facts(audio) {
   const m = measure(audio);
   return m && { attack: attack(audio), bright: m.bright, air: m.air, length: m.length, width: m.width, pitch: m.pitch };
 }
-/** ms from the start of a sound until it is about as loud as it gets. */
-function attack(audio) {
+/** ms from the start of a sound until it is about as loud as in its louder quarter: not its loudest moment, which in a song may be another thing. */
+export function attack(audio) {
   const { from, to } = sounding(audio, 50), step = 0.005 * RATE, levels = [];
   for (let i = from; i < to; i += step) { let sum = 0; for (let j = i; j < Math.min(to, i + step); j++) sum += audio.left[j] ** 2 + audio.right[j] ** 2; levels.push(dB(sum)); }
-  return Math.max(0, levels.findIndex((v) => v > Math.max(...levels) - 3)) * 5;
+  const loud = levels.toSorted((a, b) => b - a)[Math.floor(levels.length / 4)];
+  return Math.max(0, levels.findIndex((v) => v > loud - 3)) * 5;
 }
 export function differences(piece, ours, { length = true } = {}) {
   const list = [], say = (text) => list.push(text);
@@ -158,10 +174,10 @@ export function differences(piece, ours, { length = true } = {}) {
 }
 
 /** Every family of a list, closest first, each with its best take: [{ entry, distance }]. */
-export function rank(piece, list, kind, over = OVER[kind]) {
+export function rank(piece, list, kind, over = OVER[kind], start = START) {
   const best = new Map();
   for (const entry of list) {
-    const far = distance(piece, entry, over);
+    const far = distance(piece, entry, over, start);
     if (!(best.get(entry.family)?.distance <= far)) best.set(entry.family, { entry, distance: far });
   }
   return [...best.values()].sort((a, b) => a.distance - b.distance);
