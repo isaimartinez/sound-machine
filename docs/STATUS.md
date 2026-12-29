@@ -1,5 +1,12 @@
 # Status
 
+**sound-machine as an MCP.** Phase 0, the starting point, is measured (2026-12-29). Phase 1 has not started.
+
+| Part | State |
+| --- | --- |
+| Baseline of the three published songs | No Wall, No Words and No Lights, rendered with `main` at `5d4a69f`, Node 24.24.0 and the `recordings.json` of each one. The three WAV files are identical to the approved ones, by SHA-256. |
+| What it is for | The next phase changes how a score is compiled. The three songs must give the same hashes with the new code. |
+
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 
 | Part | State |
