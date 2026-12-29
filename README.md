@@ -48,7 +48,7 @@ npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:
 
 Short sound effects are another type, `sfx`: each score gives three variants, as WAV and JSON. [docs/sfx.md](docs/sfx.md) explains it.
 
-[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us, and [docs/three-songs.md](docs/three-songs.md) what three finished songs of others do.
+[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us, and [docs/three-songs.md](docs/three-songs.md) what three finished songs of others do. Making those three again with our own sounds, in private, gave a [method](docs/remake-method.md), its scripts (`scripts/remake.mjs`, `scripts/remake.py`) and a [record of every round](docs/remake-record.md). It is not proven yet on a new song.
 
 ```bash
 npx sm render scores/sfx/general/hit-soft.js
@@ -57,6 +57,8 @@ npx sm render scores/sfx/general/hit-soft.js
 Passing the checks means there are no technical faults. It does not mean that it sounds good.
 
 ## Scores
+
+For a whole song, read [piano-wall-full.js](scores/edm/piano-wall-full.js): it is No Wall, published by 0xisai, and it renders with one command.
 
 A score is a JavaScript file for [Walzer](https://github.com/DominikScholz/walzer). It is code, so
 only files inside this repo are run. It says a few things in comments:
@@ -79,6 +81,9 @@ To use an audio of your own, write a JSON score instead:
 It needs demucs, in `.engines/demucs`, and it must be in `assets.json` first.
 
 ## Licences
+
+The code is [MIT](LICENSE). The music is not: the scores in `scores/` are examples to read, render and learn from, and [their rights are reserved](scores/LICENSE.md).
+What you write with the tool is yours.
 
 Every recording must be in `assets.json` with its source, author, licence and link, as `"use": "final"`.
 `sm render` refuses anything else and gives the SHA-256 to register. For the recordings of Walzer:

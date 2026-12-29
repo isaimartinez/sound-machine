@@ -90,6 +90,9 @@ async function store(path, bytes) {
   await rename(part, path);
 }
 
+// Two scores rendered at once may need the same recording: the second waits for the first.
+const downloads = new Map();
+
 async function download(source) {
   if (!source.url || !["wav", "flac", "webaudiofont"].includes(source.format))
     throw new Error(`Unsupported sample source: ${JSON.stringify(source)}`);
@@ -98,12 +101,8 @@ async function download(source) {
     ? source.url
     : new URL(source.url.replace(/^\/?audio\//, "").replace(/\?.*$/, ""), AUDIO_URL).href;
   const path = join(CACHE, `${createHash("sha256").update(url).digest("hex")}.${source.format}`);
-  let bytes = await readFile(path).catch(() => undefined);
-  if (!bytes) {
-    bytes = await fetchBytes(url);
-    await mkdir(CACHE, { recursive: true });
-    await store(path, bytes);
-  }
+  if (!downloads.has(path)) downloads.set(path, stored(url, path).finally(() => downloads.delete(path)));
+  const bytes = await downloads.get(path);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   if (source.hash && !sha256.startsWith(source.hash)) throw new Error(`Hash mismatch: ${url}`);
   return source.format === "webaudiofont" ? zoneOf(path, bytes, url, source.zone) : { url, path, sha256 };
@@ -118,6 +117,15 @@ async function zoneOf(path, bytes, url, zone) {
     await store(file, audio);
   }
   return { url: `${url}#zone-${zone}`, path: file, sha256: createHash("sha256").update(audio).digest("hex") };
+}
+
+async function stored(url, path) {
+  const kept = await readFile(path).catch(() => undefined);
+  if (kept) return kept;
+  const bytes = await fetchBytes(url);
+  await mkdir(CACHE, { recursive: true });
+  await store(path, bytes);
+  return bytes;
 }
 
 /** Decodes at the file's own rate, so no resampler is involved. */
