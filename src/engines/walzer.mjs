@@ -3,7 +3,7 @@
 // The npm package compiles a song to a score and ships the WASM engine, but it does not
 // export an offline renderer, so this module drives the engine's WASM exports directly.
 // Everything here depends on 0.2.0 internals: recheck it before changing the version.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
@@ -25,12 +25,34 @@ const WARM_UP = 8; // seconds of a looping score played before the pass that is 
 // Sample sources cleared for commercial use. Anything else stops the render.
 const CLEARED = [/^CC0/i, /^MIT/i, /^Unlicense/i];
 
+// Recordings that are not what the name of the sound says. The zither has no plucked note 59 in Walzer's map: a tremolo fills the gap, which
+// swells for two seconds and covers a mix. Its neighbour, the plucked 61, plays those notes instead, two semitones down.
+const REPLACED = { "vcsl/dantranh/5": { sample: "vcsl/dantranh/6", root: 61, file: ["Tremolo/B2_Trem_1.wav", "Normal/C%233_mf_1.wav"] } };
+
+function replaceRecordings({ score, sources, ...rest }) {
+  sources = { ...sources };
+  const assets = { ...score.assets };
+  for (const [old, { sample, root, file }] of Object.entries(REPLACED)) {
+    if (!sources[old]) continue;
+    if (!sources[old].url.endsWith(file[0])) throw new Error(`${old} is another recording now: review REPLACED.`);
+    sources[sample] ??= { ...sources[old], url: sources[old].url.replace(...file), root };
+    assets[sample] ??= assets[old];
+    delete sources[old];
+    delete assets[old];
+  }
+  const events = score.events.map((event) => {
+    const other = REPLACED[event.src.sample];
+    return other ? { ...event, src: { ...event.src, sample: other.sample, root: other.root } } : event;
+  });
+  return { ...rest, sources, score: { ...score, assets, events } };
+}
+
 /** Compiles a score file. Scores are code, so only files inside this repo are accepted. */
 export async function compile(file) {
   file = await realpath(file); // a link inside the repo may point outside
   if (!file.startsWith(await realpath(ROOT) + sep)) throw new Error(`Refusing to run a score outside this repo: ${file}`);
   const program = evaluate(await readFile(file, "utf8"));
-  const compiled = await compileWithPacks(() => compileProgram(program));
+  const compiled = replaceRecordings(await compileWithPacks(() => compileProgram(program)));
   const warnings = [...program.warnings, ...compiled.warnings];
   if (warnings.length) throw new Error(`Score has warnings:\n${warnings.join("\n")}`);
   if (compiled.deferred.length) throw new Error("Length-dependent sample controls are not supported.");
@@ -50,8 +72,15 @@ async function fetchBytes(url, attempts = 3) {
   }
 }
 
+/** Whole or not at all, also when two notes of one file arrive together. */
+async function store(path, bytes) {
+  const part = `${path}.${randomUUID()}.part`;
+  await writeFile(part, bytes);
+  await rename(part, path);
+}
+
 async function download(source) {
-  if (!source.url || !["wav", "flac"].includes(source.format))
+  if (!source.url || !["wav", "flac", "webaudiofont"].includes(source.format))
     throw new Error(`Unsupported sample source: ${JSON.stringify(source)}`);
   // Bundled files are named relative to the package's public folder ("audio/x.flac?v=…").
   const url = /^https?:/.test(source.url)
@@ -62,12 +91,22 @@ async function download(source) {
   if (!bytes) {
     bytes = await fetchBytes(url);
     await mkdir(CACHE, { recursive: true });
-    await writeFile(`${path}.${process.pid}.part`, bytes);
-    await rename(`${path}.${process.pid}.part`, path);
+    await store(path, bytes);
   }
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   if (source.hash && !sha256.startsWith(source.hash)) throw new Error(`Hash mismatch: ${url}`);
-  return { url, path, sha256 };
+  return source.format === "webaudiofont" ? zoneOf(path, bytes, url, source.zone) : { url, path, sha256 };
+}
+
+/** A soundfont of FluidR3 is a JavaScript file with one MP3 for each range of notes, as text. It is read and never run. */
+async function zoneOf(path, bytes, url, zone) {
+  const found = [...bytes.toString("latin1").matchAll(/\bfile\s*:\s*'([A-Za-z0-9+/=]+)'/g)][zone];
+  if (!found) throw new Error(`${url} has no audio for zone ${zone}`);
+  const audio = Buffer.from(found[1], "base64"), file = path.replace(/\.webaudiofont$/, `-${zone}.mp3`);
+  if (!(await readFile(file).catch(() => undefined))?.equals(audio)) {
+    await store(file, audio);
+  }
+  return { url: `${url}#zone-${zone}`, path: file, sha256: createHash("sha256").update(audio).digest("hex") };
 }
 
 /** Decodes at the file's own rate, so no resampler is involved. */
@@ -80,7 +119,10 @@ async function decode(path) {
     { encoding: "buffer", maxBuffer: 1 << 29 });
   const pcm = new Float32Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + stdout.length));
   const frames = pcm.length / channels;
-  const pick = (c) => Float32Array.from({ length: frames }, (_, i) => pcm[i * channels + c]);
+  // An MP3 can come out a hair over full scale, and the engine refuses that.
+  let peak = 1;
+  for (const v of pcm) if (Math.abs(v) > peak) peak = Math.abs(v);
+  const pick = (c) => Float32Array.from({ length: frames }, (_, i) => pcm[i * channels + c] / peak);
   return { sampleRate, frames, data: pick(0), right: channels === 2 ? pick(1) : undefined };
 }
 
@@ -119,6 +161,9 @@ async function eachSource(sources, use) {
 export async function provenance({ name, link }) {
   if (link.startsWith("https://raw.githubusercontent.com/sgossner/VCSL/"))
     return { source: "Versilian Community Sample Library (VCSL)", author: "Versilian Studios LLC", link };
+  // The notices: "a conversion of the FluidR3 GM SoundFont by Frank Wen (MIT)", for every file with this name.
+  if (/\/felixroos\/webaudiofontdata\/.*_FluidR3_GM_sf2_file\.js(#zone-\d+)?$/.test(link))
+    return { source: "FluidR3 GM SoundFont, from github.com/felixroos/webaudiofontdata", author: "Frank Wen", link };
   const notices = await readFile(join(PACKAGE, "THIRD_PARTY_NOTICES.txt"), "utf8");
   const file = link.split("/").at(-1);
   const at = notices.search(new RegExp(`^(.*: )?${file.replaceAll(".", "\\.")}( — .*)?$`, "m"));
