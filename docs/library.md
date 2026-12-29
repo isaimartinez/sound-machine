@@ -88,6 +88,7 @@ It has to be ours: written in code, or a recording whose licence is in `assets.j
   dry = named("vowel_soul").sing(curve([[0, 71], [1.5, 71], [2, 70], [6, 68]], 0.117))   # [step, MIDI note], seconds in a step
   ```
 
+- **In a song:** name a row of a score after a vowel and give it `lead_aah`, then `node scripts/sung.mjs scores/practice/vowels-1.js`. It writes the page of the song and a WAV in `out/sung/`, with those rows sung. Notes that touch are one breath, and slide. Each row is as loud as the synth in its place, so the score still sets the levels. With the commands of `sm` the synth is what plays, and `sm view` writes over that page.
 - **To hear one:** `$PY scripts/vowel.py out.wav vowel_soul 64:0.5 r:0.5 67:0.5`, where each part is a note and its seconds, and `r` is a rest.
 - **The audio is on the owner's machine only**, in `.engines/voices` of the main checkout. Git ignores it and no worktree owns it. [library/voices.json](../library/voices.json) has the note, the length, the hash and the take that each one was cut from. In a new clone there are none, and the catalogue and the search go on without them.
 - **Their colour is that of the take.** Nothing in them was measured on a song of others.

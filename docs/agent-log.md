@@ -232,6 +232,13 @@
 - What did mislead was the line of the differences: "whole after 1840 ms". It measured until the loudest moment, which was of another instrument. Now it is until the louder quarter.
 - The first try cut the reference a second too early, and its numbers were thrown away. What showed it: with the old weight it did not give the old answer.
 
+## 2026-12-29: a song for the sung vowels
+
+- `scripts/sung.mjs` lets a score be sung by the vowels of the library. The three hit the notes within 0.1 semitones.
+- Moving a pattern with `.early(2)` in a song that does not loop takes away its last two bars. Turn the list of bars instead.
+- A step from one sample to the next as big as two thirds of the peak looked like a click. It is the pulse of the voice: the take has it too, every few periods.
+- The owner heard the song and keeps the three: "Sí, las tres".
+
 ## 2026-12-29: tools from Ableton and Blender for the live view
 
 - Three were built: any stretch, notes and a volume for each row. The rest is in [view-tools.md](view-tools.md). The owner tried them and asked for the rest.
