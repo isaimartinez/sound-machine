@@ -194,7 +194,7 @@ The owner asked for it: "esto es mas que nada no para copiar, sino para entender
 - **What is general is in the repository; what is of one song is not.** The scripts read, compare and draw. The score of a remake would hold the tune, so not even its numbers are here.
 - **No language model in the code.** The scripts say where ours is different. Whether it matters, and what to do, is judged by whoever follows the skill `remake-a-song`, and by the owner's ear.
 - **The checks were run on the first versions too,** to know what they would have found: 11 of 19 corrections. It is written down because a check that finds what it was made for proves little.
-- **What is learned of an artist goes to `0xisai`,** which is private, with names. Here a song is `ref-N`.
+- **What is learned of an artist goes to `0xisai`,** which is private, with names. Here a song is `ref-N`. The first three songs stay here as examples, without names: [song-cards.md](song-cards.md).
 
 ## 18. The repository opens as it is, and the music keeps its rights (2026-12-28)
 

@@ -141,7 +141,7 @@ Say which bars to compare first and what is known to be different, in plain word
 ### 9. Take what it teaches
 
 - **The taste of the song,** with the reader that exists: `scripts/study.py read`, and the skill `taste-and-style`. There is no second one.
-- **The entry in the index** of `0xisai`: how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, its palette in words and without audio, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
+- **The entry in the index** of `0xisai`, with the form of the three examples in [song-cards.md](song-cards.md): how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, its palette in words and without audio, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
 
 ## Before the owner hears the first version
 
