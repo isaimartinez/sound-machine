@@ -21,7 +21,7 @@
 | Catalogue | Every sound that a score may use, with its measures, in `library/catalogue.json` and on a private page. The owner has not marked any yet. |
 | Drums | 17 sounds of ours made of layers, from 116 new CC0 recordings. Heard as a kit in one song, and not one by one. |
 | New kit against the present one | `scores/practice/kit-1.js`: an approved song with only its drums changed. Asked which one sounds better, the owner chose "El nuevo" (2026-12-28). |
-| Instruments of ours | 42 by name in `library/instruments.js`: 34 are the sound of a track of an approved score, proved by a test, and 8 are new, wider and brighter. The owner has not heard the new ones. |
+| Instruments of ours | 42 by name in `library/instruments.js`: 34 are the sound of a track of an approved score, proved by a test, and 8 are new, wider and brighter. Asked if the 8 new ones stay, the owner said "Sí, se quedan" (2026-12-29). They have not been heard in a song yet. |
 | Sung vowels | 3, played by `scripts/vowel.py`. Their audio is on the owner's machine only. The owner liked the main line of `ref-1` made with them, in that song (2026-12-28); they have not heard them alone. |
 | Search by likeness | `sm like`. It says close, in doubt or nothing close. How often it is right is in [library.md](library.md); it is weak with leads that play together with chords. |
 
