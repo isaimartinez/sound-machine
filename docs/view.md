@@ -28,6 +28,13 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Silence one, or a whole group | its switch; a group with some on goes to all on first | ↑ ↓ to choose the row, then M; 1 drums, 2 bass, 3 melody |
 | Hear only one, or only a group | Solo; again to go back to what there was | ↑ ↓, then S |
 | Move the volume of one | drag the number beside its name; two clicks put it back to 0 | ↑ ↓, then + or - |
+| Move the volume of a whole group | the number beside its name | ↑ ↓ to a folded group, then + or - |
+| Hear what repeats slower, with the same pitch | Speed | H, half and back |
+| Zoom | two fingers apart or together, or the list | |
+| Look elsewhere without moving the sound | two fingers sideways | |
+| See only what repeats, or the marked stretch | | Z, and again to go back |
+| Fold or open a group | its name | F, the group of the chosen row |
+| Make a row tall, to read its notes | ↕ beside its name | N |
 | Hear everything again | Hear all; once more, the volumes that were moved come back | 0 |
 | Copy a hit | the hit | |
 | Open another version | its name, or its drawing | V, the next one |
@@ -35,7 +42,7 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | Write down what you hear, there | Comment, and Enter; all of them are in Comments | A |
 
 A drag marks every bar that it touches; at 4 bars on the screen it goes by beats, and at 1 or 2 by sixteenths. The edges of the stretch can be dragged. A click outside stops the repeat, and Range brings it back.
-While it repeats, the arrows go around inside. Another version repeats the same bars. A finger scrolls and does not mark. All the keys are in the button Keys.
+While it repeats, the arrows go around inside. Another version repeats the same bars. A finger does not mark. All the keys are in the button Keys.
 
 What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · bar 19, beat 2.75`, and for a stretch `festival-zither-long · bars 26 to 34 · 0:46.88 to 1:03.75`, with bar 34 inside. Beat 2.75 is three quarters of the way from 2 to 3.
 
@@ -46,6 +53,21 @@ It changes nothing in the score: whoever edits the score puts those dB in the ga
 
 Any volume that is not 0 opens the components in place of the finished mix, like a switch does. Measured: +3 and -6 dB on a row alone gave +3.00 and -6.00. Peaks over 0.9 are rounded, because a row turned up can pass what the speakers take:
 with the whole bass at +6 dB that was 0.1 % of the drop, and with every row at +6 dB, 3 %.
+
+The volume of a group adds to those of its rows, and is copied as `Drums (all) +3 dB`.
+
+## Slower
+
+At 75 or 50% of the speed, only what repeats: a bar, a section or the marked stretch. If nothing does, it takes the last stretch, or else this bar; a click outside goes back to normal. The page makes that audio each time something changes, so a switch takes about a tenth of a second more to be heard.
+
+Measured in `festival-zither-long` at 50%: 13 to 18 ms to make one bar and 110 ms for twelve; the level 0.1 to 0.35 dB lower; drums, bass and zither at most 2.5 ms from their place; and the playhead 0 ms from the sound in 92 of 93 moments, with the other one too unlike to say.
+It is for hearing the order and the place of things. The texture of a held chord or of a cymbal is not that of the song, so it says nothing about how a sound is made.
+
+## Close and far
+
+Two fingers go from half a bar to the whole song, and the bar under them stays there. After moving the view by hand, the page waits for the sound to come by before it follows again; a jump or Play brings it back.
+A folded group draws all its rows on one line, and its number, Solo and switch stay. A click there still copies the exact hit. One row at a time can be tall: a lane for each semitone, the names on the left, and in each note when it is wide enough (2 bars or less for sixteenths).
+A finger on a touch screen scrolls up and down, and sideways it moves the view.
 
 ## Notes
 

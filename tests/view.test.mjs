@@ -11,7 +11,7 @@ import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { dataOf, misplaced, pack, songData, versionOf, viewScore } from "../src/view.mjs";
-import { clock, describe, heardText, notesText, oddBars, placeOf, positionAt, rounded, stretchOf, stretchText, switches, volumesText, withEdge } from "../src/view/timeline.js";
+import { clock, describe, heardText, notesText, oddBars, placeOf, positionAt, readAt, rounded, slower, stretchOf, stretchText, switches, volumesText, withEdge } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 let folder;
@@ -189,6 +189,40 @@ test("a volume that is turned up rounds the peaks and leaves the rest alone", ()
 test("the playhead follows the passes that were sent, repeats included", () => {
   const passes = [{ when: 10, from: 5, to: 8 }, { when: 13, from: 6, to: 8 }, { when: 15, from: 6, to: 8 }];
   for (const [moment, song] of [[9, 5], [10, 5], [12.5, 7.5], [13, 6], [14.9, 7.9], [15, 6], [99, 8]]) assert.ok(Math.abs(positionAt(passes, moment) - song) < 1e-9, `${moment}`);
+});
+
+test("the playhead of a slower pass goes at its pace", () => {
+  const passes = [{ when: 10, from: 5, to: 8, speed: 0.5 }, { when: 16, from: 5, to: 8, speed: 1 }];
+  for (const [moment, song] of [[10, 5], [12, 6], [15.9, 7.95], [17, 6]]) assert.ok(Math.abs(positionAt(passes, moment) - song) < 1e-9, `${moment}`);
+});
+
+test("a slower copy keeps the pitch and the level, and each hit sounds once and in its place", () => {
+  const rate = 48000, lead = 4800;
+  const tone = new Float32Array(2 * rate + 2 * lead).map((_, i) => 0.5 * Math.sin((2 * Math.PI * 110 * i) / rate));
+  const [slow] = slower([tone], 0.5, [], lead);
+  assert.equal(slow.length, 4 * rate + 2 * lead);
+  let turns = 0;
+  for (let i = lead + 1; i < slow.length - lead; i++) if (slow[i - 1] < 0 && slow[i] >= 0) turns++;
+  assert.ok(Math.abs(turns / 4 - 110) < 0.5, `${turns / 4} Hz`);
+  for (let at = lead; at < slow.length - lead; at += 2400) assert.ok(Math.abs(Math.max(...slow.subarray(at, at + 2400)) - 0.5) < 0.01, "the level does not move");
+
+  const hits = [0, 5625, 11250, 11850, 22500, 23700, 40000], drums = new Float32Array(rate + 2 * lead), other = new Float32Array(drums.length); // 12.5 and 25 ms apart, two and two
+  for (const hit of hits) for (let i = 0; i < 400; i++) drums[lead + hit + i] = 0.8 * Math.exp(-i / 60) * Math.cos(i);
+  for (const speed of [0.75, 0.5]) {
+    const sides = slower([drums, other], speed, hits, lead), found = [];
+    for (let i = 0; i < sides[0].length; i++) if (Math.abs(sides[0][i]) > 0.4 && !(i - lead - found.at(-1) < 300)) found.push(i - lead);
+    assert.equal(found.length, hits.length, `${speed}: ${found}`);
+    hits.forEach((hit, i) => assert.ok(Math.abs(found[i] - hit / speed) <= 0.003 * rate, `${speed}: ${found[i]} for ${hit / speed}`));
+    assert.ok(sides[1].every((v) => v === 0), "each channel is its own");
+  }
+});
+
+test("next to a hit the slower copy reads at the normal pace, and it ends where the original does", () => {
+  const marks = [0, 10000, 20000], read = (at) => readAt(at, marks, 0.5, 1200).from;
+  for (const at of [0, 20000, 40000]) assert.equal(read(at), at / 2);
+  assert.equal(read(21000) - read(20000), 1000);
+  assert.equal(read(20000) - read(19000), 1000);
+  for (let at = 0; at < 40000; at += 50) assert.ok(read(at + 50) >= read(at), "it never goes back");
 });
 
 test("a switch or a Solo, of a row or of a group, says what sounds and gives back what there was", () => {

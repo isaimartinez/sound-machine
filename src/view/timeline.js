@@ -105,7 +105,71 @@ export function oddBars(hits, bar, sections) {
  */
 export function positionAt(passes, moment) {
   const pass = passes.findLast(({ when }) => when <= moment) ?? passes[0];
-  return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when));
+  return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when) * (pass.speed ?? 1));
+}
+/** How many seconds of the audio clock a pass takes. */
+export const lasts = ({ from, to, speed = 1 }) => (to - from) / speed;
+
+/**
+ * Where a slower copy reads: for a sample `at` of the copy, the sample of the original, the marks around it and whether it is `close` to one.
+ * Every mark stays exactly in its place, and next to it the copy goes at the speed of the original, so that an attack is heard once and as it is.
+ * `marks` are samples in order, the start and the end of the stretch included. `half` is how far a mark reaches, and less when two are together.
+ */
+export function readAt(at, marks, speed, half) {
+  const i = Math.max(0, Math.min(marks.length - 2, marks.findLastIndex((mark) => mark / speed <= at))), [a, b] = [marks[i], marks[i + 1]];
+  const edge = Math.min(half, (b - a) * 0.3), after = at - a / speed, left = b / speed - at;
+  if (after < edge || left < edge) return { from: after < left ? a + after : b - left, close: true, a, b };
+  return { from: a + edge + ((after - edge) * (b - a - 2 * edge)) / ((b - a) / speed - 2 * edge), close: false, a, b };
+}
+
+/**
+ * The same sound, slower and with the same pitch: short pieces of the original, one over the next, each taken where it continues the last one best.
+ * `sides` are the channels, with `lead` samples before the stretch and as many after it, and the copy has them too. `hits`: samples from the start of the stretch.
+ */
+export function slower(sides, speed, hits, lead, rate = 48000) {
+  const size = sides[0].length - 2 * lead, total = Math.round(size / speed) + 2 * lead, COARSE = 6, marks = [0];
+  for (const hit of [...hits].sort((a, b) => a - b)) if (hit - marks.at(-1) > rate / 100 && size - hit > rate / 100) marks.push(hit); // layers of one hit are one mark
+  marks.push(size);
+  const mono = sides[0].map((_, i) => sides.reduce((sum, side) => sum + side[i], 0)), rough = new Float32Array(Math.floor(mono.length / COARSE));
+  for (let i = 0; i < rough.length; i++) for (let k = 0; k < COARSE; k++) rough[i] += mono[i * COARSE + k];
+  /** Of the pieces that end between `from` and `to`, the one that looks most like the piece that ends at `x`. */
+  const best = (list, x, from, to, long, step) => {
+    let found = from, most = -Infinity;
+    for (let y = from; y <= to; y++) {
+      let xy = 0, yy = 1e-9;
+      for (let i = 1; i <= long; i += step) { const a = list[x - i] ?? 0, b = list[y - i] ?? 0; xy += a * b; yy += b * b; }
+      if (xy / Math.sqrt(yy) > most) [found, most] = [y, xy / Math.sqrt(yy)];
+    }
+    return found;
+  };
+  /** The copy from the sample `begin` to `end`, with a piece at every `hop`, each twice as long. */
+  const lay = (hop, begin, end) => {
+    const out = sides.map(() => new Float32Array(end - begin)), fade = Float32Array.from({ length: 2 * hop }, (_, i) => Math.sin((Math.PI * i) / (2 * hop)) ** 2);
+    let last = null; // the middle of the last piece, in the original
+    for (let at = begin; at - hop < end; at += hop) {
+      const { from, close, a, b } = readAt(at - lead, marks, speed, hop), aim = Math.round(from) + lead, far = close ? Math.round(hop / 10) : hop >> 1;
+      // No piece away from a hit may hold its attack: it would be heard twice.
+      const low = close ? aim - far : Math.min(aim, Math.max(aim - far, a + lead + hop)), high = close ? aim + far : Math.max(aim, Math.min(aim + far, b + lead - hop));
+      let middle = last === null ? aim : last + hop; // where the last piece goes on by itself
+      if (middle < low || middle > high) {
+        const from = Math.ceil(low / COARSE), guess = COARSE * best(rough, Math.round(middle / COARSE), from, Math.max(from, Math.floor(high / COARSE)), hop / COARSE, 1);
+        middle = best(mono, middle, Math.max(low, guess - COARSE), Math.min(high, guess + COARSE), hop, 2);
+      }
+      const start = at - begin - hop;
+      for (const [c, side] of sides.entries()) for (let i = Math.max(0, -start); i < 2 * hop && start + i < end - begin; i++) out[c][start + i] += (side[middle - hop + i] ?? 0) * fade[i];
+      last = middle;
+    }
+    return out;
+  };
+  const LONG = Math.round(rate / 40), SHORT = LONG / 4, out = lay(LONG, 0, total);
+  // Two hits that are nearly together need short pieces: a long one holds both. The rest keeps the long ones, which are better for low notes.
+  for (let i = 1; i < marks.length; i++) if (marks[i] - marks[i - 1] < 2 * LONG) {
+    const begin = Math.max(0, lead + Math.round(marks[i - 1] / speed) - 2 * LONG);
+    while (i + 1 < marks.length && marks[i + 1] - marks[i] < 2 * LONG) i++;
+    const end = Math.min(total, lead + Math.round(marks[i] / speed) + 2 * LONG), short = lay(SHORT, begin, end);
+    for (const [c, side] of short.entries()) for (let k = 0; k < side.length; k++) { const part = Math.min(1, k / SHORT, (side.length - k) / SHORT); out[c][begin + k] += (side[k] - out[c][begin + k]) * part; }
+  }
+  return out;
 }
 
 /** A sample over 0.9 bends towards 1 and never gets there; the rest stays as it is. */

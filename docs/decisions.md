@@ -243,3 +243,4 @@ The owner asked for the basic tools of Ableton and Blender that are worth it her
 - **A drag marks whole bars from far away,** because that is how the owner speaks, and beats or sixteenths from near.
 - **Saving a note copies all of them.** The pane of the Claude app forgets them when its tab closes, so the clipboard always has the last list.
 - **The page is in English,** because the owner asked for it on 2026-12-29. The text that it copies is too. The page of the library and the note beside the voice files of `sm apart` stay in Spanish: they were not part of it.
+- **Slower is one audio with everything that sounds,** and not one for each row: rows that are stretched apart move against each other, and the place of things is what one listens for.
