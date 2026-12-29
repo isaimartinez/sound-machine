@@ -49,7 +49,13 @@ Measured in the built-in browser with two versions of a song of 2:47: ten change
 ## What you hear
 
 With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps (192 in a page that would not fit in 20 MB, see [Limits](#limits)). With anything switched off, the components, which do
-[not add up to the mix](output.md#stems): they are before the master chain, in mono, and all with one same gain. The page says which of the two sounds.
+[not add up to the mix](output.md#stems): they are before the master chain and in mono. The page says which of the two sounds.
+
+All the components share one gain, so their balance does not change, and that gain follows the mix along the song ([`src/level.mjs`](../src/level.mjs)): together they are as loud as the mix in each part.
+Before, it was one number for the whole song, held down by the highest peak. The owner heard it on 2026-12-28: "cuando lo muteo siento que baja el volumen de la cancion". Switching off any row, even a silent one,
+took 3 to 9 dB from a remake. What goes down now is what that row was playing.
+
+A page with several scores still uses one number for each, because then a component that two versions share is the same audio and goes in the page once. There the level can still go down.
 
 ## Is it on time?
 

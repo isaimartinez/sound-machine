@@ -127,6 +127,8 @@ Then `node scripts/remake.mjs render ref-N`, and `$PY scripts/remake.py voices r
 `node scripts/remake.mjs page ref-N` writes `out/remake/ref-N.html`: "Original" and "Rehecha", the same rows, the same bar. Under 20 MB, or the file pane of the app does not open it (`--cut 0.95`).
 
 - Open a copy, change version, use the solo of each row, and look for errors in the console. Do not touch the tab in which the owner is listening.
+- Switch off a row in bars where it is silent: nothing may go down. The owner heard that once as a voice that took the body of the song with it.
+- If the owner has already heard a page of this song, compare the data of both: only what was meant to change may differ.
 - **One page for each song, always the same file.** Not a page for each trial.
 
 ### 8. Let the owner listen
@@ -141,7 +143,7 @@ Say which bars to compare first and what is known to be different, in plain word
 ### 9. Take what it teaches
 
 - **The taste of the song,** with the reader that exists: `scripts/study.py read`, and the skill `taste-and-style`. There is no second one.
-- **The entry in the index** of `0xisai`: how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, its palette in words and without audio, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
+- **The entry in the index** of `0xisai`, with the form of the three examples in [song-cards.md](song-cards.md): how the bass, the drums, the chords, the lines, the voices, the rises and the drops are made, the sound that it is built on, its palette in words and without audio, what was hard, what the owner likes in their words, and what of it we could use. Style and ways of working only.
 
 ## Before the owner hears the first version
 

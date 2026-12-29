@@ -14,6 +14,7 @@ import { readPcm } from "./audio.mjs";
 import { open } from "./engines/index.mjs";
 import { demucs } from "./engines/import.mjs";
 import { ROOT } from "./export.mjs";
+import { ceiling } from "./level.mjs";
 import { songData, withAudio, writePage } from "./view.mjs";
 import { wav24 } from "./wav.mjs";
 
@@ -63,18 +64,9 @@ export function gateOf(bars, bar, frames, rate = RATE, fade = FADE) {
 
 /** Turns down only the peaks, 5 ms ahead. Turning the whole song down for a few of them would make it too quiet. */
 export function limit(audio, top = 0.95, rate = RATE) {
-  const frames = audio.left.length, need = new Float32Array(frames).fill(1), ahead = Math.round(0.005 * rate), back = Math.exp(-1 / (0.08 * rate));
-  for (let i = 0; i < frames; i++) {
-    const peak = Math.max(Math.abs(audio.left[i]), Math.abs(audio.right[i]));
-    if (peak > top) for (let k = Math.max(0, i - ahead); k <= i; k++) need[k] = Math.min(need[k], top / peak);
-  }
-  let gain = 1, least = 1;
-  for (let i = 0; i < frames; i++) {
-    gain = Math.min(need[i], 1 - (1 - gain) * back);
-    least = Math.min(least, gain);
-    for (const side of SIDES) audio[side][i] *= gain;
-  }
-  return least;
+  const gain = ceiling((i) => Math.max(Math.abs(audio.left[i]), Math.abs(audio.right[i])), audio.left.length, top, rate);
+  for (const side of SIDES) for (let i = 0; i < gain.length; i++) audio[side][i] *= gain[i];
+  return gain.reduce((least, v) => Math.min(least, v), 1);
 }
 
 /** The rows of the song as the page shows them: small ones joined, and the voice in two when a second one was found. */

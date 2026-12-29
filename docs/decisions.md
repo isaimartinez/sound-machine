@@ -194,7 +194,7 @@ The owner asked for it: "esto es mas que nada no para copiar, sino para entender
 - **What is general is in the repository; what is of one song is not.** The scripts read, compare and draw. The score of a remake would hold the tune, so not even its numbers are here.
 - **No language model in the code.** The scripts say where ours is different. Whether it matters, and what to do, is judged by whoever follows the skill `remake-a-song`, and by the owner's ear.
 - **The checks were run on the first versions too,** to know what they would have found: 11 of 19 corrections. It is written down because a check that finds what it was made for proves little.
-- **What is learned of an artist goes to `0xisai`,** which is private, with names. Here a song is `ref-N`.
+- **What is learned of an artist goes to `0xisai`,** which is private, with names. Here a song is `ref-N`. The first three songs stay here as examples, without names: [song-cards.md](song-cards.md).
 
 ## 18. The repository opens as it is, and the music keeps its rights (2026-12-28)
 
@@ -205,7 +205,15 @@ The owner: "siento que ya es momento de hacer publico el repo". A copy without h
 - **MIT for the code, rights reserved for `scores/`.** A licence cannot be taken back from who already has it, so the music starts closed. It can be opened later.
 - **Songs that are not published stay out**, on branches too: a branch of a public repository is public.
 
-## 19. Our own sounds are made of layers when a score is read (2026-12-28)
+## 19. Versions are few, and not for each change (2026-12-29)
+
+The owner asked if versions were too much. A full practice would be: nobody depends on this yet. So there is one from time to time.
+
+- **0.1.0 is the first one.** The next comes with something big, like the sound library once it is approved. It stays at 0.x while the scores or the output may still change.
+- **No npm package, no changelog file and no new number for each pull request.** What changed goes in the release on GitHub.
+- **A song does not need it:** its recipe keeps the exact commit that made it.
+
+## 20. Our own sounds are made of layers when a score is read (2026-12-28)
 
 The owner, on two of the songs made again: "no le llegaste al sonido original. como que los assets faltan. no sé".
 
@@ -215,7 +223,7 @@ The owner, on two of the songs made again: "no le llegaste al sonido original. c
 - **A source is pinned to one revision, and its licence was read there.** Kits under CC-BY and those with terms of their own are left out, also when they are free.
 - **In a comparison, each drum is as loud as the one it replaces**, and so are the two mixes. Without that the louder one wins.
 
-## 20. An instrument of ours is a function that a score imports, and a search may say that nothing is close (2026-12-28)
+## 21. An instrument of ours is a function that a score imports, and a search may say that nothing is close (2026-12-28)
 
 - **A function and not a preset.** A score is still Walzer code: the functions that it uses are copied under its text before it is compiled. A score without the import is not touched.
 - **The same sound, by test.** For each instrument that came from an approved score, that track is written again with it and the compiled score has to be equal.

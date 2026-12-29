@@ -5,6 +5,7 @@ import { basename, dirname, relative, resolve } from "node:path";
 import { scoreHits } from "./beats.mjs";
 import { open } from "./engines/index.mjs";
 import { ROOT } from "./export.mjs";
+import { evenGain } from "./level.mjs";
 import { voiceBand } from "./voice.mjs";
 
 const RATE = 48000, STEP = 960; // a level every 20 ms
@@ -66,36 +67,40 @@ async function readSong(file, options, light) {
   const song = songData(basename(file).replace(/\.\w+$/, ""), { ...job, score, groups, beats });
   const wrong = misplaced(song, beats);
   if (wrong.length) throw new Error(`The page would not agree with beats.json:\n${wrong.join("\n")}`);
-  return withAudio(song, mix, ({ name }) => part(name), light);
+  return withAudio(song, mix, ({ name }) => part(name), light, undefined, undefined, !light);
 }
 
 /**
  * The song with its levels, and its audios as text. `mix` and `part(track)` give { left, right } at 48 kHz. `lightest` is for the
  * smaller copy of each component, as an option of ffmpeg. `least` is for one more copy of the mix, the smallest.
  */
-export async function withAudio(song, mix, part, light, lightest = "5", least) {
+export async function withAudio(song, mix, part, light, lightest = "5", least, even = true) {
   const frames = Math.round(song.seconds * RATE), sum = new Float32Array(frames);
-  // Added up in the order of the tracks, whichever is ready first: in another order the last decimals change, and so would the page.
-  const added = song.tracks.map(() => Promise.withResolvers());
-  const [whole, ...parts] = await Promise.all([
-    mix().then(async (audio) => ({ lufs: voiceBand(audio).lufs, level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], ...await both(marked([audio.left, audio.right]), ["-b:a", light ? "192k" : "320k"], ["-b:a", "192k"], least && ["-b:a", least]) })),
-    ...song.tracks.map(async (track, at) => {
-      const { left, right } = await part(track), mono = left.map((v, i) => (v + right[i]) / 2);
-      if (at) await added[at - 1].promise;
-      for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
-      added[at].resolve();
-      const peak = Math.max(peakOf(mono), 1e-6), { regions, packed } = pack(mono, peak);
-      return { level: levels({ left, right }), peak, regions, ...await both(marked([packed]), ["-q:a", "4"], ["-q:a", lightest]) };
+  const [whole, ...monos] = await Promise.all([
+    mix().then(async (audio) => ({ audio, lufs: voiceBand(audio).lufs, level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], texts: await both(marked([audio.left, audio.right]), ["-b:a", light ? "192k" : "320k"], ["-b:a", "192k"], least && ["-b:a", least]) })),
+    ...song.tracks.map(async (track) => {
+      const { left, right } = await part(track);
+      return { mono: left.map((v, i) => (v + right[i]) / 2), level: levels({ left, right }) };
     }),
   ]);
-  // One gain for all the components, which keeps their balance: as loud as the mix, unless their sum would clip.
-  const gain = Math.min(Math.sqrt(whole.power / Math.max(power({ left: sum, right: sum }), 1e-12)), 0.9 / Math.max(peakOf(sum), 1e-6));
+  // In the order of the tracks: in another order the last decimals change, and so would the page.
+  for (const { mono } of monos) for (let i = 0; i < frames; i++) sum[i] += mono[i] ?? 0;
+  // As loud as the mix, all with the same gain, which keeps their balance. `even`: at every moment. Without it, one number for the whole song, and lower
+  // if their sum would clip: then a component is the same audio in every version that has it, and a page with several holds it once.
+  const moving = even && evenGain(whole.audio, sum, RATE);
+  const gain = moving ? 1 : Math.min(Math.sqrt(whole.power / Math.max(power({ left: sum, right: sum }), 1e-12)), 0.9 / Math.max(peakOf(sum), 1e-6));
+  const parts = await Promise.all(monos.map(async ({ mono, level }) => {
+    if (moving) mono = mono.map((v, i) => v * (moving[i] ?? 0));
+    const peak = Math.max(peakOf(mono), 1e-6), { regions, packed } = pack(mono, peak);
+    return { level, peak, regions, texts: await both(marked([packed]), ["-q:a", "4"], ["-q:a", lightest]) };
+  }));
+  if (moving) for (let i = 0; i < frames; i++) sum[i] *= moving[i];
   song.level = whole.level;
   song.regions = whole.regions;
   song.lead = (LEAD - MARK) / RATE;
-  song.partsDb = Math.round(200 * Math.log10(gain)) / 10;
-  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: Number((gain * parts[i].peak / 0.7).toPrecision(6)) })); // rounded: the parts are added as they finish, and the order moves the last digits
-  return { song, lufs: whole.lufs, sounds: [whole, ...parts].map(({ audio, less, least }) => ({ audio, less, least: least ?? less })) };
+  song.partsDb = Math.round(100 * Math.log10(Math.max(gain ** 2 * power({ left: sum, right: sum }), 1e-12) / Math.max(whole.power, 1e-12))) / 10; // all the components against the mix
+  song.tracks.forEach((track, i) => Object.assign(track, { level: parts[i].level, regions: parts[i].regions, gain: Number((gain * parts[i].peak / 0.7).toPrecision(6)) }));
+  return { song, lufs: whole.lufs, sounds: [whole, ...parts].map(({ texts: { audio, less, least } }) => ({ audio, less, least: least ?? less })) };
 }
 
 /** Everything the page draws, from the score and never from the audio. */
