@@ -187,6 +187,64 @@ export function bass_wide(p) {
   ).adsr(0.004, 0.1, 0.9, 0.04).gate(0.96).gain(0.7);
 }
 
+/** Short and dark, as a string held with the palm. */
+export function lead_pluck(p) {
+  return stack(
+    p.sound("sawtooth").unison(3).detune(0.09).spread(0.9).lpf(500).lpenv(2.4).lpdecay(0.045).lpsustain(0).lpq(2),
+    p.sound("triangle").lpf(900).velocity(0.7),
+    p.sound("pink").adsr(0.0005, 0.008, 0, 0.004).hpf(900).lpf(3500).velocity(0.25),
+  ).adsr(0.002, 0.085, 0, 0.025).gate(0.9).hpf(130).gain(1.2);
+}
+/** The same one without the palm, with two echoes at the sides that keep the time of the song: `apart` is in bars. */
+export function lead_pluck_open(p, apart = 3 / 16) {
+  const string = (one) => stack(
+    one.sound("sawtooth").unison(3).detune(0.09).lpf(1100).lpenv(2.6).lpdecay(0.16).lpsustain(0.1).lpq(2),
+    one.sound("triangle").lpf(1500),
+  );
+  return stack(
+    string(p).spread(0.9).velocity(1), string(p.late(apart)).spread(0).pan(0.12).velocity(0.42), string(p.late(2 * apart)).spread(0).pan(0.88).velocity(0.2),
+  ).adsr(0.002, 0.42, 0, 0.12).gate(1).hpf(130).gain(0.8);
+}
+/** A drum that plays notes: each hit falls from an octave and a half over its note. */
+export function bass_drum(p) {
+  return stack(
+    p.sound("sine").shape(0.35).penv(-18).pattack(0.045).pdecay(0.01).psustain(1).adsr(0.001, 0.34, 0, 0.06).velocity(1),
+    p.transpose(19).sound("sine").penv(-12).pattack(0.03).pdecay(0.01).psustain(1).adsr(0.001, 0.07, 0, 0.02).velocity(0.3),
+    p.sound("pink").adsr(0.0005, 0.02, 0, 0.01).hpf(500).lpf(5000).velocity(0.4),
+  ).gate(1).gain(0.8);
+}
+/** Holds at one level and ends with its note, with no tail: the silence after it is part of the sound. */
+export function chord_hold(p) {
+  return stack(
+    p.sound("supersaw").unison(5).detune(0.16).spread(1).hpf(200).lpf(4200),
+    p.sound("pulse").pw(0.3).pan(0.5).hpf(200).lpf(2600).velocity(0.5),
+    p.transpose(12.07).sound("sawtooth").pan(0).hpf(3500).velocity(0.6), p.transpose(11.93).sound("sawtooth").pan(1).hpf(3500).velocity(0.6),
+  ).distort(0.4).adsr(0.002, 0.05, 0.92, 0.003).gate(1).gain(0.38);
+}
+/** Brass that opens and closes once in each note: `opens` and `closes` are seconds. */
+export function chord_swell(p, opens = 0.4, closes = 0.8) {
+  return stack(
+    p.sound("sawtooth").unison(5).detune(0.12).spread(0.9).velocity(1), p.transpose(-12).sound("sawtooth").pan(0.5).velocity(0.4),
+  ).hpf(150).lpf(320).lpq(1.5).lpenv(3.6).lpattack(opens).lpdecay(closes).lpsustain(0).vib(4.6).vibmod(0.06)
+    .adsr(opens * 0.8, closes, 0, 0.1).gate(1).gain(0.42);
+}
+/** One curve from two octaves under the note up to it, tone and wind together. `seconds` is how long it takes: the length of the note. */
+export function lead_rise(p, seconds = 1) {
+  return stack(
+    p.sound("sawtooth").unison(3).detune(0.15).spread(1).penv(24).pattack(seconds).pdecay(0.01).psustain(1).hpf(200).lpf(700).lpenv(3).lpattack(seconds).lpdecay(0.01).lpsustain(1).velocity(1),
+    p.sound("white").pan(0.1).bpf(500).bpq(1.2).bpenv(4).bpattack(seconds).bpdecay(0.01).bpsustain(1).velocity(0.5),
+    p.sound("pink").pan(0.9).bpf(500).bpq(1.2).bpenv(4).bpattack(seconds).bpdecay(0.01).bpsustain(1).velocity(0.7),
+  ).adsr(seconds * 0.9, 0.01, 1, 0.01).gate(1).gain(0.75);
+}
+/** A held "ah" made by code, to sit behind a voice and in its silences. For one that slides there is scripts/vowel.py. */
+export function lead_aah(p) {
+  return stack(
+    p.sound("sawtooth").vowel("a").pan(0.5).velocity(1),
+    p.transpose(0.09).sound("sawtooth").vowel("a").pan(0.1).velocity(0.7), p.transpose(-0.09).sound("sawtooth").vowel("a").pan(0.9).velocity(0.7),
+    p.sound("pink").hpf(3000).lpf(9000).velocity(0.05),
+  ).vib(5.2).vibmod(0.12).adsr(0.09, 0.2, 0.9, 0.22).gate(1).hpf(180).gain(1.2);
+}
+
 export const about = {
   bass_sub: { group: "bass", note: "grave limpio, notas sueltas", from: "edm/drum-and-bass-2.js", track: "sub" },
   bass_tied: { group: "bass", note: "grave limpio, notas ligadas", from: "practice/round-9-a.js", track: "sub" },
@@ -230,4 +288,11 @@ export const about = {
   chord_wide: { group: "chord", note: "nuevo: tanto a los lados como en medio" },
   chord_air: { group: "chord", note: "nuevo: lento, con aire arriba" },
   chord_rush: { group: "chord", note: "nuevo: áspero, cae al entrar" },
+  lead_pluck: { group: "lead", note: "nuevo: punteo apagado y corto" },
+  lead_pluck_open: { group: "lead", note: "nuevo: el mismo punteo, abierto y con eco" },
+  bass_drum: { group: "bass", note: "nuevo: tambor grave que toca notas" },
+  chord_hold: { group: "chord", note: "nuevo: se sostiene y corta en seco" },
+  chord_swell: { group: "chord", note: "nuevo: metal que se abre y se cierra" },
+  lead_rise: { group: "lead", note: "nuevo: sube de corrido, tono y viento" },
+  lead_aah: { group: "lead", note: "nuevo: un \"ah\" sostenido, hecho con código" },
 };

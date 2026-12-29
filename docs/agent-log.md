@@ -218,9 +218,23 @@
 - The vowels of the invented singers were in the folder of another session, and would have been lost with it. They are copied, with their hashes, to a place that no worktree owns.
 - Asked if the 8 new instruments stay, the owner said "Sí, se quedan" (2026-12-29). The sung vowels were not part of the question.
 
+## 2026-12-29: the sounds that two remakes missed
+
+- The list came from the session that made `ref-6` and `ref-7` again. Only the roles were taken: no notes, and no level or filter measured on them.
+- `lead_rise` went down in its first version. In Walzer a positive `penv` with an attack starts under the note, and a negative one starts over it. A test now asks that it goes up.
+- `kick_full` has 4 to 5 dB more between 80 and 250 Hz than `kick_long`, against what each one has under 80. `hat_short` lasts 100 ms, and `hat_open` 260.
+- The owner heard the nine in the short song: "SE QUEDAN; DUROOOOOO". And of the row of `lead_pluck_open`: "los echoes están cabrones".
+
+## 2026-12-29: how a sound starts, in the search
+
+- The complaint was that `sm like` gave an organ, whole at once, for a brass that opens slowly. The start now has a weight of its own. It helps with sounds whose answer is known, and it did not change that answer.
+- The answer was right for what was asked: the piece began on the bar line, where the brass was already open. Asked from half a bar before, the organ is not first, with the new weight or without it. The rule is in [library.md](library.md).
+- What did mislead was the line of the differences: "whole after 1840 ms". It measured until the loudest moment, which was of another instrument. Now it is until the louder quarter.
+- The first try cut the reference a second too early, and its numbers were thrown away. What showed it: with the old weight it did not give the old answer.
+
 ## 2026-12-29: tools from Ableton and Blender for the live view
 
-- Three were built: any stretch, notes and a volume for each row. The rest is in [view-tools.md](view-tools.md). The owner has not tried them yet.
+- Three were built: any stretch, notes and a volume for each row. The rest is in [view-tools.md](view-tools.md). The owner tried them and asked for the rest.
 - The first message about notes said "they are kept in this browser", and in the pane of the Claude app it was false: they lasted through a reload and were gone after closing the tab. It was seen because it was tried, and the page now says which case it is.
 - Clicks of a test in the page write to the clipboard of the owner, and the measure of the playhead sounds in their headphones. Replace `navigator.clipboard` in the page before clicking, and use an `OfflineAudioContext` for levels.
 - A page that already exists can be tried with a new viewer without rendering again: take its data and its audio out and put them in the present `page.html`. It took a second, while the heavy lock was busy for 13 minutes.
