@@ -25,6 +25,10 @@ The owner listened to the seven and closed with "OK todos OK" (2026-12-29). Sket
 
 An OK for a sketch is not a finished song. The drum and bass goes on, in the same session, towards the whole one.
 
+| Step of the drum and bass | Time | Versions | What failed | What the owner said |
+| --- | --- | --- | --- | --- |
+| Longer, 84 s, with the liked drop kept | 6:28 | 2 | `@changes` without its commas, refused; and 0.1 s too much of silence at the end, which `check` found | Not known yet |
+
 | Request | Time | Versions | Scores refused before the first one |
 | --- | --- | --- | --- |
 | Slow and warm, to study at night | 1:51 | 2 | 2 |
