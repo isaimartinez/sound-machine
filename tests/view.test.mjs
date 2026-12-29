@@ -11,7 +11,7 @@ import { compile } from "../src/engines/walzer.mjs";
 import { open } from "../src/engines/index.mjs";
 import { exportScore, ROOT } from "../src/export.mjs";
 import { dataOf, misplaced, pack, songData, versionOf, viewScore } from "../src/view.mjs";
-import { clock, describe, heardText, notesText, oddBars, placeOf, positionAt, stretchOf, stretchText, switches, withEdge } from "../src/view/timeline.js";
+import { clock, describe, heardText, notesText, oddBars, placeOf, positionAt, rounded, stretchOf, stretchText, switches, volumesText, withEdge } from "../src/view/timeline.js";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 let folder;
@@ -172,6 +172,18 @@ test("the notes go to the chat as one text, with the file of each when there are
   const notes = [{ name: "a", place: "compases 34 a 36", text: "le falta cuerpo", heard: "solo Bajo" }, { name: "b", place: "compás 2, tiempo 1", text: "ya quedó", heard: "" }];
   assert.equal(notesText(notes.slice(0, 1), false), "Apuntes de a\n1. compases 34 a 36: le falta cuerpo [oía solo Bajo]");
   assert.equal(notesText(notes, true), "Apuntes\n1. a · compases 34 a 36: le falta cuerpo [oía solo Bajo]\n2. b · compás 2, tiempo 1: ya quedó");
+});
+
+test("only the volumes that were moved are said", () => {
+  const tracks = [{ label: "Kick", name: "kick" }, { label: "Bajo", name: "drive" }, { label: "Arpa", name: "arpa" }];
+  assert.equal(volumesText(tracks, [-2, 3, 0]), "Kick -2 dB, Bajo (drive) +3 dB");
+  assert.equal(volumesText(tracks, [0, 0, 0]), "");
+});
+
+test("a volume that is turned up rounds the peaks and leaves the rest alone", () => {
+  for (const v of [0, 0.3, -0.9]) assert.equal(rounded(v), v);
+  assert.ok(rounded(1.5) <= 1 && rounded(-4) >= -1);
+  for (let v = 0; v < 1.2; v += 0.01) assert.ok(rounded(v + 0.01) > rounded(v), "it never goes back down");
 });
 
 test("the playhead follows the passes that were sent, repeats included", () => {

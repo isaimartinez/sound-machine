@@ -12,7 +12,8 @@ const SMALLEST = matchMedia("(pointer: coarse)").matches ? 30 : 20; // pixels of
 // A component is on or off in all the versions at once, so the switches are for every component of any of them.
 const idOf = ({ group, name }) => `${group}/${name}`, ids = [...new Set(versions.flatMap(({ tracks }) => tracks.map(idOf)))];
 for (const version of versions) version.tracks = version.tracks.map((track) => ({ ...track, id: ids.indexOf(idOf(track)), color: color(track.group) }));
-const state = switches(ids.length);
+const state = switches(ids.length), LOUDEST = 6, SOFTEST = -24;
+let volumes = ids.map(() => 0), before = null; // dB of each component, and the ones that Oír todo put back to 0
 let song = versions[0], tracks = song.tracks;
 
 // ---- Sound. Everything is started on one clock, the one of the AudioContext.
@@ -23,16 +24,21 @@ function buildSound() {
   ctx = new AudioContext();
   output = ctx.createGain();
   output.connect(ctx.destination);
+  // The components together, with a volume up, can pass what a file holds. Over 0.9 this rounds the peaks instead of cutting them; under it, it changes nothing.
+  const soft = ctx.createWaveShaper(), less = ctx.createGain(), ROOM = 4, HALF = 8192;
+  less.gain.value = 1 / ROOM;
+  soft.curve = Float32Array.from({ length: 2 * HALF + 1 }, (_, i) => rounded((i / HALF - 1) * ROOM));
+  less.connect(soft).connect(output);
   for (const voice of versions.flatMap((version) => version.voices)) {
     voice.gate = ctx.createGain();
-    voice.gate.connect(output);
+    voice.gate.connect(voice.track ? less : output);
   }
   route(true);
 }
-const heard = (track) => state.on[track.id];
-const apart = () => !tracks.every(heard);
-/** With everything on, the finished mix sounds and the components are closed. With any component off, the opposite. */
-const gainOf = ({ track }) => song.volume * (track ? (apart() && heard(track) ? track.gain : 0) : apart() ? 0 : 1);
+const heard = (track) => state.on[track.id], raised = (track) => 10 ** (volumes[track.id] / 20);
+const apart = () => !tracks.every(heard) || tracks.some(({ id }) => volumes[id]);
+/** With everything on and no volume moved, the finished mix sounds and the components are closed. If not, the opposite. */
+const gainOf = ({ track }) => song.volume * (track ? (apart() && heard(track) ? track.gain * raised(track) : 0) : apart() ? 0 : 1);
 function route(now) {
   if (ctx) for (const voice of voices) now ? (voice.gate.gain.value = gainOf(voice)) : voice.gate.gain.setTargetAtTime(gainOf(voice), ctx.currentTime, 0.008);
 }
@@ -188,11 +194,12 @@ function makeRows() {
     const line = document.createElement("div"), meter = document.createElement("span"), name = nameOf(track.label);
     line.className = "row";
     meter.className = "meter";
-    meter.append(document.createElement("i"));
+    meter.append(document.createElement("i"), document.createElement("b"));
     meter.firstChild.style.background = track.color;
+    volumeOn(meter, track, i);
     if (ownName(track)) name.append(Object.assign(document.createElement("small"), { textContent: ownName(track) }));
     name.title = track.about ?? `${track.name}: ${track.sounds.join(", ")}`;
-    Object.assign(track, { line, meter: meter.firstChild });
+    Object.assign(track, { line, meter: meter.firstChild, number: meter.lastChild });
     track.odd = new Set(track.group === "drums" && !taken() ? oddBars(track.hits, song.bar, song.sections) : []);
     line.append(meter, name, ...controlsFor(track.id, `${track.label} (${track.name})`, track.color));
     line.onclick = () => choose(i);
@@ -205,9 +212,47 @@ function choose(i) {
 }
 /** Presses the switch ("flip") or the Solo button ("solo") of a row, by its number, or of a group, if the song has it. */
 const press = (key, which) => controls.find((control) => control.key === (tracks[key]?.id ?? key))?.[which].click();
+/** The finished mix. The volumes that were moved go to 0 and are remembered: pressed again, they come back, to compare. */
 function hearAll() {
+  const back = !apart() && before;
   state.reset();
+  before = back ? null : volumes.some(Boolean) ? volumes : before;
+  volumes = back || ids.map(() => 0);
+  if (back) $("said").textContent = `Tus volúmenes: ${volumesNow()}. Oír todo, la mezcla final.`;
+  else if (before) $("said").textContent = "La mezcla final, con todo en 0. Oír todo otra vez regresa tus volúmenes.";
   switched();
+}
+const volumesNow = () => volumesText(tracks, tracks.map(({ id }) => volumes[id]));
+function setVolume(track, db) {
+  db = Math.max(SOFTEST, Math.min(LOUDEST, Math.round(db)));
+  if (db === volumes[track.id]) return;
+  volumes = volumes.with(track.id, db);
+  before = null;
+  switched();
+  $("said").textContent = `${track.label}: ${signed(db)} dB`;
+}
+const copyVolumes = () => (volumesNow() ? copy([song.name, `volumen: ${volumesNow()}`].join(" · ")) : ($("said").textContent = "Todos los volúmenes están en 0."));
+/** A drag to the right or up raises it, 4 pixels for each dB, and two clicks put it back to 0. */
+function volumeOn(meter, track, i) {
+  let from = null;
+  meter.title = "Volumen, en dB: arrástralo. Doble clic: 0";
+  meter.onpointerdown = (event) => {
+    if (event.button) return;
+    choose(i);
+    meter.setPointerCapture(event.pointerId);
+    from = { at: event.clientX - event.clientY, db: volumes[track.id], first: volumes[track.id] };
+  };
+  meter.onpointermove = (event) => { if (from) setVolume(track, from.db + (event.clientX - event.clientY - from.at) / 4); };
+  meter.onpointerup = meter.onpointercancel = () => {
+    if (from && volumes[track.id] !== from.first) copyVolumes();
+    from = null;
+  };
+  meter.ondblclick = () => { if (volumes[track.id]) { setVolume(track, 0); copyVolumes(); } };
+}
+function nudge(db) {
+  const track = tracks[chosen];
+  setVolume(track, volumes[track.id] + db);
+  copyVolumes();
 }
 function switched() {
   for (const { key, inside, flip, solo } of controls) {
@@ -215,9 +260,13 @@ function switched() {
     flip.ariaChecked = on.every(Boolean) ? "true" : on.some(Boolean) ? "mixed" : "false";
     solo.ariaPressed = state.alone === key;
   }
-  for (const track of tracks) track.line.classList.toggle("off", !heard(track));
+  for (const track of tracks) {
+    track.line.classList.toggle("off", !heard(track));
+    track.number.textContent = signed(volumes[track.id]);
+    track.number.parentElement.classList.toggle("set", volumes[track.id] !== 0);
+  }
   route();
-  $("all").disabled = !apart();
+  $("all").disabled = !apart() && !before;
   $("note").textContent = !tracks.some(heard) ? "Nada suena: aquí todo lo que tiene esta versión está apagado." : taken() ? (apart() ? "Oyes las partes separadas, en mono." : "Oyes el archivo original.") : apart() ? "Oyes los componentes sueltos, en mono y sin el acabado final." : "Oyes la mezcla final.";
   layout();
 }
@@ -375,7 +424,7 @@ function drawOver() {
   if (picked) for (const m of marks) if (m.hit === picked) { g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(m.x - 4, m.track.y + 1, Math.max(m.w, 3) + 8, m.track.h - 3); }
   if (x >= 0 && x <= w) g.fillRect(x - 1, 0, 2, height);
   for (const { canvas, song: drawn } of maps) canvas.style.background = drawn === song ? `linear-gradient(#fff,#fff) ${(t / song.seconds) * (canvas.clientWidth - 2)}px 0/2px 100% no-repeat` : "";
-  for (const track of tracks) track.meter.style.transform = `scaleX(${playing && heard(track) ? (track.level[Math.floor(t / STEP)] ?? 0) / 99 : 0})`;
+  for (const track of tracks) track.meter.style.transform = `scaleX(${playing && heard(track) ? Math.min(1, ((track.level[Math.floor(t / STEP)] ?? 0) / 99) * raised(track)) : 0})`;
   $("time").replaceChildren(Object.assign(document.createElement("b"), { textContent: clock(t) }), [song.loose ? "" : placeText(Math.floor(((t - lineOf(0)) / song.bar) * 16 + 1e-3) / 16 * song.bar + lineOf(0), song), sectionName(sectionAt(t)), song.chords?.find(({ from, to }) => t >= from && t < to)?.name].filter(Boolean).join(" · "));
 }
 function frame() {
@@ -510,7 +559,7 @@ function writeNote(open) {
 $("writing").onsubmit = (event) => {
   event.preventDefault();
   const text = $("noteText").value.trim();
-  if (text) notes.push({ ...anchor, text, heard: heardText(tracks, tracks.map(heard), GROUPS) });
+  if (text) notes.push({ ...anchor, text, heard: [heardText(tracks, tracks.map(heard), GROUPS), volumesNow()].filter(Boolean).join("; ") });
   writeNote(false);
   if (text) changed(), copyNotes();
 };
@@ -616,13 +665,14 @@ const KEYS = {
   Space: toggle, ArrowRight: () => step(1), ArrowLeft: () => step(-1),
   ArrowDown: () => choose(chosen + 1), ArrowUp: () => choose(chosen - 1),
   KeyS: () => press(chosen, "solo"), KeyM: () => press(chosen, "flip"),
-  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyT: () => setLoop("stretch"), KeyC: copyMoment, KeyA: () => writeNote(true),
+  Digit1: () => press("drums", "flip"), Digit2: () => press("bass", "flip"), Digit3: () => press(taken() ? "voice" : "melody", "flip"), Digit4: () => press("other", "flip"), Digit0: hearAll, KeyR: () => setLoop("bar"), KeyT: () => setLoop("stretch"), KeyC: copyMoment, KeyA: () => writeNote(true), "+": () => nudge(1), "=": () => nudge(1), "-": () => nudge(-1),
   KeyV: () => change(versions[(versions.indexOf(song) + 1) % versions.length]),
 };
 addEventListener("keydown", (event) => {
-  if (["SELECT", "INPUT"].includes(event.target.tagName) || event.metaKey || event.ctrlKey || event.altKey || !KEYS[event.code]) return;
+  if (["SELECT", "INPUT"].includes(event.target.tagName) || event.metaKey || event.ctrlKey || event.altKey || !(KEYS[event.code] ?? KEYS[event.key])) return;
   event.preventDefault();
-  if (!event.repeat || event.code.startsWith("Arrow")) KEYS[event.code]();
+  // + and - by what they write: their place changes with the keyboard.
+  if (!event.repeat || event.code.startsWith("Arrow") || KEYS[event.key]) (KEYS[event.code] ?? KEYS[event.key])();
 }, true);
 addEventListener("keyup", (event) => { if (event.code === "Space" && event.target.tagName === "BUTTON") event.preventDefault(); }, true);
 addEventListener("resize", layout);

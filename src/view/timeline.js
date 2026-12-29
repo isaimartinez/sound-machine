@@ -42,9 +42,15 @@ export const noteName = (note) => `${NOTES[Math.round(note) % 12]}${Math.floor(M
 /** "Kick" says enough for the track "kick"; "Hi-hats" does not for "ticks". */
 export const ownName = ({ label, name, tag }) => tag ?? (label.toLowerCase() === name ? "" : name);
 
+const fullName = (track) => (ownName(track) ? `${track.label} (${ownName(track)})` : track.label);
+
+/** The rows whose volume was moved, for the chat: "Bajo (drive) +3 dB, Kick -2 dB". `volumes` has one for each track, in dB. */
+export const volumesText = (tracks, volumes) => tracks.map((track, i) => volumes[i] && `${fullName(track)} ${signed(volumes[i])} dB`).filter(Boolean).join(", ");
+export const signed = (db) => (db > 0 ? `+${db}` : `${db}`);
+
 /** The text to paste in a chat. The name of the track in the score goes too: that is what has to be edited. */
 export const describe = (song, track, hit) => [
-  song.name, ownName(track) ? `${track.label} (${ownName(track)})` : track.label, clock(hit.t), placeText(hit.t, song),
+  song.name, fullName(track), clock(hit.t), placeText(hit.t, song),
   ...(hit.note === undefined || track.group === "drums" ? [] : [`nota ${noteName(hit.note)}`]),
 ].filter(Boolean).join(" · ");
 
@@ -54,7 +60,7 @@ export function heardText(tracks, on, groups) {
   for (const group of new Set(tracks.map((track) => track.group))) {
     const own = tracks.map((track, i) => [track, on[i]]).filter(([track]) => track.group === group);
     if (own.every(([, sounds]) => sounds === own[0][1])) lists[own[0][1]].push(groups[group]);
-    else for (const [track, sounds] of own) lists[sounds].push(ownName(track) ? `${track.label} (${ownName(track)})` : track.label);
+    else for (const [track, sounds] of own) lists[sounds].push(fullName(track));
   }
   if (!lists.false.length) return "";
   if (!lists.true.length) return "nada";
@@ -101,6 +107,9 @@ export function positionAt(passes, moment) {
   const pass = passes.findLast(({ when }) => when <= moment) ?? passes[0];
   return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when));
 }
+
+/** A sample over 0.9 bends towards 1 and never gets there; the rest stays as it is. */
+export const rounded = (v) => (Math.abs(v) <= 0.9 ? v : Math.sign(v) * (0.9 + 0.1 * Math.tanh((Math.abs(v) - 0.9) / 0.1)));
 
 /**
  * Which components are on. `inside` says which ones a switch or a Solo button is for: one row, or a whole group.
