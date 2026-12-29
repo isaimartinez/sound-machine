@@ -8,9 +8,31 @@ One score, rendered: the stems, sections and hit times of [festival-zither-long.
 
 ![The live view of the same song, stopped in the first drop. On top, the whole song with its sections; below, bars 17 to 20 with one row per component, in three groups: drums, bass and melody. Every hit and note is a mark at its real time, and each row has a Solo button and a switch.](docs/images/viewer.png)
 
-The same song in the live view, `sm view`: one page to play it, turn each component on and off, and point at the sound that is wrong. The page is in Spanish.
+The same song in the live view, `sm view`: one page to play it, turn each component on and off, and point at the sound that is wrong. The page is in English.
 
 The name is provisional. What works today and what is next: [docs/STATUS.md](docs/STATUS.md).
+
+## Music and the viewer
+
+<!-- VIDEO: drag the file here in the GitHub editor, in place of this line. -->
+
+
+
+A remake in the viewer: a tribute to "Carmen" by Airmow & Reiyo The Giant (8181 Enzo Remix). The voices are theirs, from the original recording; everything else was made again with this tool.
+
+The music is written as code and judged by ear. Somebody listens in the viewer, points at the sound that is wrong, and the score changes. In one page you can:
+
+- See every hit and every note at its real time, one row for each part, and hear any part alone or without it.
+- Repeat a bar, a section or any stretch that you mark, and copy the exact moment to say where something is wrong.
+- Pin comments to a moment, a stretch or a hit, and copy them all together.
+- Change the volume of each row, and copy the change in dB.
+- Change between versions of a song at the same bar, all equally loud.
+- Open a finished song taken apart with `sm apart`, and put a remake with other sounds beside the original.
+
+Songs made this way, by 0xisai: [No Wall](https://soundcloud.com/0xisai/no-wall), [No Words](https://soundcloud.com/0xisai/no-words) and [No Lights](https://soundcloud.com/0xisai/no-lights).
+The score of the first one is here: [piano-wall-full.js](scores/edm/piano-wall-full.js).
+
+For new songs there is [a library](docs/library.md): every sound that a score may use, measured, with drums and instruments of our own.
 
 ## Try it
 
@@ -49,7 +71,7 @@ npx sm render scores/beds/starter.js --seconds 47.3 --intensity 0:0.2,35:0.2,44:
 
 Short sound effects are another type, `sfx`: each score gives three variants, as WAV and JSON. [docs/sfx.md](docs/sfx.md) explains it.
 
-[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us, and [docs/three-songs.md](docs/three-songs.md) what three finished songs of others do. Making those three again with our own sounds, in private, gave a [method](docs/remake-method.md), its scripts (`scripts/remake.mjs`, `scripts/remake.py`) and a [record of every round](docs/remake-record.md). It is not proven yet on a new song.
+[docs/song-lessons.md](docs/song-lessons.md) collects what the approved songs taught us, and [docs/three-songs.md](docs/three-songs.md) what three finished songs of others do. Making those three again with our own sounds, in private, gave a [method](docs/remake-method.md), its scripts (`scripts/remake.mjs`, `scripts/remake.py`) and a [record of every round](docs/remake-record.md). Two more songs have been made again with it since. How well it works on a new song is still being written down.
 
 ```bash
 npx sm render scores/sfx/general/hit-soft.js

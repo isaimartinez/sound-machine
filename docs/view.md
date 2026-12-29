@@ -7,7 +7,7 @@ Several scores make one page with a version in each: `sm view "Before=scores/x.j
 
 A finished song by somebody else goes on a page like this with `sm apart`: see [take-apart.md](take-apart.md).
 
-It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The page is in Spanish, for the owner. It has audio inside, so it never goes to git.
+It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The page is in English since 2026-12-29: the owner asked for it ("ponlo en inglés toda la interfaz"). What they write in it, and the chat, stay in Spanish. It has audio inside, so it never goes to git.
 
 ## What it shows
 
@@ -23,15 +23,44 @@ It takes `--out page.html`, and `--seconds` and `--intensity` for a bed. The pag
 | --- | --- | --- |
 | Play and pause | Play | space |
 | Jump | an empty place, or the drawing of the whole song | ← → one bar |
-| Repeat | Repetir compás, Repetir sección | R, the bar |
+| Repeat a bar or a section | Loop: Bar, Section | R, the bar |
+| Mark any stretch, repeat it and copy it | drag over the bars, or over the drawing of the whole song | T, stop and repeat again |
 | Silence one, or a whole group | its switch; a group with some on goes to all on first | ↑ ↓ to choose the row, then M; 1 drums, 2 bass, 3 melody |
 | Hear only one, or only a group | Solo; again to go back to what there was | ↑ ↓, then S |
-| Hear everything again | Oír todo | 0 |
+| Move the volume of one | drag the number beside its name; two clicks put it back to 0 | ↑ ↓, then + or - |
+| Hear everything again | Hear all; once more, the volumes that were moved come back | 0 |
 | Copy a hit | the hit | |
 | Open another version | its name, or its drawing | V, the next one |
-| Copy the moment that sounds | Copiar momento | C |
+| Copy the moment that sounds | Copy moment | C |
+| Write down what you hear, there | Comment, and Enter; all of them are in Comments | A |
 
-What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · compás 19, tiempo 2.75`. Beat 2.75 is three quarters of the way from 2 to 3.
+A drag marks every bar that it touches; at 4 bars on the screen it goes by beats, and at 1 or 2 by sixteenths. The edges of the stretch can be dragged. A click outside stops the repeat, and Range brings it back.
+While it repeats, the arrows go around inside. Another version repeats the same bars. A finger scrolls and does not mark. All the keys are in the button Keys.
+
+What is copied: `festival-zither-long · Hi-hats (ticks) · 0:34.57 · bar 19, beat 2.75`, and for a stretch `festival-zither-long · bars 26 to 34 · 0:46.88 to 1:03.75`, with bar 34 inside. Beat 2.75 is three quarters of the way from 2 to 3.
+
+## The volume of each row
+
+For saying how much, and not only "it is too low". It goes from -24 to +6 dB, and what was moved is copied: `festival-zither-long · volume: Bass (drive) +3 dB, Bass (answer) -2 dB`. It also goes with each note.
+It changes nothing in the score: whoever edits the score puts those dB in the gain of the track, and the master chain then reacts to them, so the finished mix will not move by exactly that.
+
+Any volume that is not 0 opens the components in place of the finished mix, like a switch does. Measured: +3 and -6 dB on a row alone gave +3.00 and -6.00. Peaks over 0.9 are rounded, because a row turned up can pass what the speakers take:
+with the whole bass at +6 dB that was 0.1 % of the drop, and with every row at +6 dB, 3 %.
+
+## Notes
+
+Copy moment copies one place at a time, and the owner often has five things to say. A note goes to the hit that was just chosen, or else to the stretch that repeats, or else to the moment that sounds; its place is shown before writing.
+The song keeps playing meanwhile. Each note has its number over the bars, and in Comments a click goes back there, with its version and its stretch.
+
+Saving one copies all of them, so that the last thing to do is always to paste. What was sounding goes too, if it was not everything:
+
+```
+Comments on festival-zither-long
+1. bars 3 to 5 · 0:03.75 to 0:09.38: le falta cuerpo grave
+2. Kick (thud) · 0:00.94 · bar 1, beat 3: este kick entra tarde [heard: only Bass (drive)]
+```
+
+They are kept by the browser, by the names of the scores, so a page that is made again still has them. In the file pane of the Claude app they last until the tab is closed, also through a reload, and the page says so. Tried in both on 2026-12-29.
 
 ## Several versions
 
@@ -48,7 +77,7 @@ Measured in the built-in browser with two versions of a song of 2:47: ten change
 
 ## What you hear
 
-With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps (192 in a page that would not fit in 20 MB, see [Limits](#limits)). With anything switched off, the components, which do
+With everything on, the finished mix, the same as `audio.wav`, as an MP3 of 320 kbps (192 in a page that would not fit in 20 MB, see [Limits](#limits)). With anything switched off, or a volume moved, the components, which do
 [not add up to the mix](output.md#stems): they are before the master chain and in mono. The page says which of the two sounds.
 
 All the components share one gain, so their balance does not change, and that gain follows the mix along the song ([`src/level.mjs`](../src/level.mjs)): together they are as loud as the mix in each part.

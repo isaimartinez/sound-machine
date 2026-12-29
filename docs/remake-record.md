@@ -173,6 +173,29 @@ Measured on what the page plays: switching off **any** row, even a silent one, t
 
 **Found on the way:** `scripts/remake.py voices` does not cut the second voice of `ref-2` in the same bars as the tool of round 2, which made the page that the owner heard. Nobody has judged which one is right, and `ref-2` and `ref-5` keep the cut of round 2.
 
+## The first two songs made with the method
+
+On 2026-12-29 another session made `ref-6` and `ref-7` with the skill, without having been in the first three.
+
+| | Rounds of corrections | What the owner said |
+| --- | --- | --- |
+| `ref-6` | 0 | "la ref-6 la escuché desde un principio y esta decente". It is a pass, and not praise |
+| `ref-7` | 1, for one fault | After it, "sí, propón el remix". It is a yes to go on, and not a verdict on the whole song |
+
+Both remakes took about an hour together, and the correction 20 minutes. The core sound was sent alone, as the method asks; there was no answer, and the work went on without it.
+**So there is one song with no correction and one with one round,** against up to eight. It is good evidence and not a proof: they are two versions of one song, and not two different ones.
+
+**Heard:** "porque en ref-7 no está la linea principal hasta el compas 19?", and then "si hay una linea es lo del compas 19 pero muuuuuuuy por debajo subiendo poco a poco".
+
+- **Really wrong:** the line of bar 19 is under the chords from bar 11, about 18 dB softer, and its highs open little by little. Ours started in 19.
+- **Why it was not seen:** `check` compares rows, and `again` compares recordings. Neither looks for a line under others. `check` did say "ours is silent" in that row; it was put aside as a matter of rows, the owner was not told, and the first answer to them was wrong.
+- **Fixed with** the shape of a bar where the line is clear, against every bar before it, by bands. It is now `under`.
+
+**What else the test changed,** in the method and in the scripts: `bands`, because the tool that compared theirs and ours by band was the one used most; `put`, because nothing said how sung audio enters a song; the warning of an old mix; the list of rows that are empty in ours; the order of the commands after `--not-voice`; the limits of the score.
+**What did help:** the pictures, `check` for a slide in the wrong bars and for two low notes, and "who comes in first" for a bass that enters two steps after the kick. The list of levels had 105 lines and was of little use.
+
+**Not done yet:** in the page, the synth of the voice should start switched off in our version, because the original voice is there too.
+
 ## What the owner added to the method
 
 After the eighth round: "tal vez parte de este proceso de rehacer una cancion sea definir el sistema de audio(libreria) a usar en la cancion. no crees?". It is step 4 of the method. No round of these three songs was made with it.

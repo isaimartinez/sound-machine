@@ -103,6 +103,16 @@ class Checks(unittest.TestCase):
         self.assertEqual([f["text"] for f in found], ["tune, bars 1-6: ours is silent"])
 
 
+    def test_an_empty_row_is_told_with_the_row_where_the_sound_may_be(self):
+        x = tone([(a, b, 69, 69) for a, b, *_ in LINE], 12)
+        a, b = song(rest=x), song(rest=x)
+        empty = np.zeros_like(x)
+        a.rows, b.rows = {"tune": x, "back": empty + 1e-6}, {"tune": empty, "back": x}
+        told = remake.to_tell(remake.levels(a, b, 0))
+        self.assertEqual(len(told), 1)
+        self.assertIn("tune, bars 1-6; only ours sounds in back (1-6)", told[0])
+
+
 class Before(unittest.TestCase):
     def test_the_same_recording_is_found_cut_moved_and_softer(self):
         phrase = tone([(0.1, 0.9, 71, 67), (0.9, 1.9, 63, 66)], 2, over=(1, 0.8, 0.6, 0.4))
@@ -127,6 +137,51 @@ class Before(unittest.TestCase):
         image = lambda notes: remake.picture(tone(notes, 4), 0, BAR, 2)
         self.assertEqual(len(remake.slides(image([(0.5, 1.2, 60, 67)]))), 1)
         self.assertEqual(remake.slides(image([(0.5 + k * 0.25, 0.75 + k * 0.25, 60 + 4 * k, 60 + 4 * k) for k in range(5)])), [])
+
+
+class Under(unittest.TestCase):
+    """A line of short notes with a rhythm of its own, over a held chord."""
+    RHYTHM = (0, 3, 4, 7, 9, 10, 13)
+
+    def line(self, bars, levels, rhythm=RHYTHM):
+        x = np.zeros((int(bars * BAR * RATE), 2), "float32")
+        for b, level in levels.items():
+            x += tone([((b - 1) * BAR + s * STEP, (b - 1) * BAR + (s + 0.6) * STEP, 72, 72) for s in rhythm], bars * BAR, level, (1, 0.8, 0.6, 0.5, 0.5, 0.4, 0.4))
+        return x
+
+    def look(self, x):
+        rng = np.random.default_rng(2)
+        chord = tone([(0, 24, n, n) for n in (57, 60, 64)], 24, 0.02) + 0.002 * rng.standard_normal((len(x), 2)).astype("float32")
+        return remake.under(x + chord, 0.0, BAR, 12, [9, 10, 11, 12])
+
+    def test_a_line_18_db_softer_is_found_before_it_comes_in(self):
+        clear = {b: 0.1 for b in range(9, 13)}
+        found = remake.sure(self.look(self.line(12, {**{b: 0.0126 for b in range(5, 9)}, **clear})))
+        self.assertEqual([f["bar"] for f in found], [5, 6, 7, 8])
+        for f in found:
+            self.assertAlmostEqual(f["db"], -18, delta=2)
+
+    def test_nothing_is_found_where_there_is_no_line_or_another_rhythm(self):
+        clear = self.line(12, {b: 0.1 for b in range(9, 13)})
+        self.assertEqual(remake.sure(self.look(clear)), [])
+        self.assertEqual(remake.sure(self.look(clear + self.line(12, {b: 0.05 for b in range(1, 9)}, (0, 4, 8, 12)))), [])
+
+
+class Put(unittest.TestCase):
+    def test_the_mix_changes_only_where_the_part_changed(self):
+        held, old = tone([(0, 8, 45, 45)], 8, 0.2), tone([(0, 8, 69, 69)], 8, 0.1)
+        new = old.copy()
+        i, j = 4 * RATE, 6 * RATE
+        new[i:j] = tone([(0, 2, 76, 76)], 2, 0.1)
+        mix = 0.7 * (held + old)  # what a compressor left
+        out = remake.again_mixed(mix, held + old, held + new)
+        far = np.r_[0: i - RATE // 5, j + RATE // 5: len(mix)]
+        self.assertTrue(np.array_equal(out[far], mix[far]))
+        self.assertLess(np.abs(out[i + RATE // 5: j - RATE // 5] - 0.7 * (held + new)[i + RATE // 5: j - RATE // 5]).max(), 0.02)
+
+    def test_a_peak_does_not_pass_the_top(self):
+        held, loud = tone([(0, 4, 45, 45)], 4, 0.3), tone([(1, 2, 69, 69)], 4, 0.9)
+        self.assertLessEqual(float(np.abs(remake.again_mixed(held, held, held + loud)).max()), 0.96)
 
 
 class Kept(unittest.TestCase):

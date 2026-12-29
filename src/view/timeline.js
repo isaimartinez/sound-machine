@@ -15,8 +15,26 @@ export function placeOf(t, bar) {
 export const placeText = (t, { bar, first = 0, loose }) => {
   if (loose) return "";
   const place = placeOf(t - first, bar);
-  return `compás ${place.bar}, tiempo ${+place.beat.toFixed(2)}`;
+  return `bar ${place.bar}, beat ${+place.beat.toFixed(2)}`;
 };
+
+/** The stretch that a drag from `a` to `b` marks, in bars from 0: every step of the grid that it touches, and one at least. */
+export function stretchOf(a, b, step) {
+  const from = Math.floor(Math.min(a, b) / step + 1e-6) * step, to = Math.ceil(Math.max(a, b) / step - 1e-6) * step;
+  return { from, to: Math.max(to, from + step) };
+}
+/** A stretch with its start ("from") or its end ("to") at the step closest to `at`, and never shorter than a step. */
+export const withEdge = ({ from, to }, edge, at, step) => {
+  const near = Math.round(at / step) * step;
+  return edge === "from" ? { from: Math.min(near, to - step), to } : { from, to: Math.max(near, from + step) };
+};
+/** Whole bars are said as people do: bars 34 to 36 are three, with the last one inside. */
+export function stretchText({ from, to }, song) {
+  const [a, b] = [from, to].map((at) => (song.first ?? 0) + at * song.bar), times = `${clock(Math.max(0, a))} to ${clock(Math.min(song.seconds ?? b, b))}`;
+  if (song.loose) return times;
+  if (Number.isInteger(from) && Number.isInteger(to)) return `${to - from === 1 ? `bar ${to}` : `bars ${from + 1} to ${to}`} · ${times}`;
+  return `from ${placeText(a, song)} to ${placeText(b, song)} · ${times}`;
+}
 
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 export const noteName = (note) => `${NOTES[Math.round(note) % 12]}${Math.floor(Math.round(note) / 12) - 1}`;
@@ -24,11 +42,36 @@ export const noteName = (note) => `${NOTES[Math.round(note) % 12]}${Math.floor(M
 /** "Kick" says enough for the track "kick"; "Hi-hats" does not for "ticks". */
 export const ownName = ({ label, name, tag }) => tag ?? (label.toLowerCase() === name ? "" : name);
 
+const fullName = (track) => (ownName(track) ? `${track.label} (${ownName(track)})` : track.label);
+
+/** The rows whose volume was moved, for the chat: "Bass (drive) +3 dB, Kick -2 dB". `volumes` has one for each track, in dB. */
+export const volumesText = (tracks, volumes) => tracks.map((track, i) => volumes[i] && `${fullName(track)} ${signed(volumes[i])} dB`).filter(Boolean).join(", ");
+export const signed = (db) => (db > 0 ? `+${db}` : `${db}`);
+
 /** The text to paste in a chat. The name of the track in the score goes too: that is what has to be edited. */
 export const describe = (song, track, hit) => [
-  song.name, ownName(track) ? `${track.label} (${ownName(track)})` : track.label, clock(hit.t), placeText(hit.t, song),
-  ...(hit.note === undefined || track.group === "drums" ? [] : [`nota ${noteName(hit.note)}`]),
+  song.name, fullName(track), clock(hit.t), placeText(hit.t, song),
+  ...(hit.note === undefined || track.group === "drums" ? [] : [`note ${noteName(hit.note)}`]),
 ].filter(Boolean).join(" · ");
+
+/** What was sounding, in the fewest words: "only Bass", "without Kick, Snare", or nothing when all of it was. `groups` gives the names of whole groups. */
+export function heardText(tracks, on, groups) {
+  const lists = { true: [], false: [] };
+  for (const group of new Set(tracks.map((track) => track.group))) {
+    const own = tracks.map((track, i) => [track, on[i]]).filter(([track]) => track.group === group);
+    if (own.every(([, sounds]) => sounds === own[0][1])) lists[own[0][1]].push(groups[group]);
+    else for (const [track, sounds] of own) lists[sounds].push(fullName(track));
+  }
+  if (!lists.false.length) return "";
+  if (!lists.true.length) return "nothing";
+  return lists.true.length <= lists.false.length ? `only ${lists.true.join(", ")}` : `without ${lists.false.join(", ")}`;
+}
+
+/** All the notes of the owner as one text for the chat. With several versions, each line says which file it is about. */
+export function notesText(notes, several) {
+  const lines = notes.map(({ name, place, text, heard }, i) => `${i + 1}. ${several ? `${name} · ` : ""}${place}: ${text}${heard ? ` [heard: ${heard}]` : ""}`);
+  return [several ? "Comments" : `Comments on ${notes[0]?.name}`, ...lines].join("\n");
+}
 
 /**
  * The bars where a component does not play the rhythm it plays most in that section. When two rhythms
@@ -64,6 +107,9 @@ export function positionAt(passes, moment) {
   const pass = passes.findLast(({ when }) => when <= moment) ?? passes[0];
   return Math.min(pass.to, pass.from + Math.max(0, moment - pass.when));
 }
+
+/** A sample over 0.9 bends towards 1 and never gets there; the rest stays as it is. */
+export const rounded = (v) => (Math.abs(v) <= 0.9 ? v : Math.sign(v) * (0.9 + 0.1 * Math.tanh((Math.abs(v) - 0.9) / 0.1)));
 
 /**
  * Which components are on. `inside` says which ones a switch or a Solo button is for: one row, or a whole group.

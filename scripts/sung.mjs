@@ -17,7 +17,7 @@ import { pageFor, songData, withAudio, writePage } from "../src/view.mjs";
 import { voices } from "../src/voices.mjs";
 import { wav24 } from "../src/wav.mjs";
 
-const LABEL = { vowel_soul: "Voz redonda", vowel_bright: "Voz clara", vowel_soft: "Voz suave" }, TOP = 10 ** (-2.2 / 20);
+const LABEL = { vowel_soul: "Round voice", vowel_bright: "Bright voice", vowel_soft: "Soft voice" }, TOP = 10 ** (-2.2 / 20);
 const file = resolve(process.argv[2] ?? ""), known = (await voices()).map(({ name }) => name);
 const compiled = await compile(file), { score, sources } = compiled, indexOf = (name) => score.tracks.findIndex((track) => track.name === name);
 const sung = score.tracks.map(({ name }) => name).filter((name) => name.startsWith("vowel_")), missing = sung.filter((name) => !known.includes(name));

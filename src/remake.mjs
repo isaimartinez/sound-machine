@@ -74,14 +74,14 @@ export function theirRows(id, found, sung) {
   const whole = apartData(id, found), small = new Set(Object.entries(JOIN).flatMap(([to, from]) => from.filter((name) => name !== to)));
   const has = (name) => whole.tracks.some((track) => track.name === name);
   const tracks = whole.tracks.filter(({ name }) => !small.has(name) || !has(Object.keys(JOIN).find((to) => JOIN[to].includes(name)))).flatMap((track) => {
-    if (track.name === "hats") return [{ ...track, label: "Platos y efectos", hits: whole.tracks.filter(({ name }) => ["hats", "snare"].includes(name)).flatMap(({ hits }) => hits).sort((a, b) => a.t - b.t) }];
+    if (track.name === "hats") return [{ ...track, label: "Cymbals and effects", hits: whole.tracks.filter(({ name }) => ["hats", "snare"].includes(name)).flatMap(({ hits }) => hits).sort((a, b) => a.t - b.t) }];
     if (track.name !== "vocals" || !sung) return [track];
-    const main = { ...track, label: sung.bars.length ? "Voz principal" : "Voz", hits: sung.main, tall: 1.5 };
-    return sung.bars.length ? [main, { ...main, name: "voz2", label: "Segunda voz", hits: sung.second, about: secondVoice(sung.bars) }] : [main];
+    const main = { ...track, label: sung.bars.length ? "Main voice" : "Voice", hits: sung.main, tall: 1.5 };
+    return sung.bars.length ? [main, { ...main, name: "voice2", label: "Second voice", hits: sung.second, about: secondVoice(sung.bars) }] : [main];
   });
   return { ...whole, tracks };
 }
-const secondVoice = (bars) => `Otra voz detrás de la principal: canta otra nota, o canta cuando la principal calla. Solo se puede separar cuando está abierta a los lados. Compases: ${bars.map(([a, b]) => (a === b ? a : `${a} a ${b}`)).join(", ")}.`;
+const secondVoice = (bars) => `Another voice behind the main one: it sings another note, or sings when the main one is silent. It can only be separated when it is wide to the sides. Bars: ${bars.map(([a, b]) => (a === b ? a : `${a} to ${b}`)).join(", ")}.`;
 
 /** Our rows, with the names and the order of theirs. `off` names the components of the score that were silenced on purpose. The voice of the original is there too, in rows of its own: the owner asked for it. */
 export function ourRows(theirs, song, rows, found, sung, off = []) {
@@ -95,16 +95,16 @@ export function ourRows(theirs, song, rows, found, sung, off = []) {
   const nowhere = Object.keys(rows).filter((name) => rows[name].length && !theirs.tracks.some((track) => track.name === name));
   if (nowhere.length) throw new Error(`The song has no row called ${nowhere.join(", ")}. It has: ${theirs.tracks.map(({ name }) => name).join(", ")}`);
   const tracks = theirs.tracks.filter(({ name }) => pieces(name).length).map(({ name, group, label, tall }) => ({
-    name, group, label, tall, sounds: [], pieces: pieces(name), about: `Lo nuestro en esta fila: ${pieces(name).map(({ name }) => name).join(", ")}. Todo son sonidos nuestros.`,
+    name, group, label, tall, sounds: [], pieces: pieces(name), about: `What is ours in this row: ${pieces(name).map(({ name }) => name).join(", ")}. All of them are our own sounds.`,
     hits: pieces(name).flatMap((piece) => all.get(piece.name).hits.filter(({ t }) => inside(piece, t))).sort((a, b) => a.t - b.t),
   }));
   if (!sung) return tracks;
   const at = tracks.findIndex(({ name }) => name === "vocals"), group = theirs.tracks.find(({ name }) => name === "vocals")?.group ?? "voice";
   const moved = (hits) => hits.map((hit) => ({ ...hit, t: ((hit.t - found.first) / found.bar) * song.bar })).filter(({ t }) => t >= 0);
-  if (at >= 0) Object.assign(tracks[at], { name: "sinte", label: "Voz con sinte" }); // its own name: rows with one name share one switch in both versions
+  if (at >= 0) Object.assign(tracks[at], { name: "synth", label: "Voice on synth" }); // its own name: rows with one name share one switch in both versions
   tracks.splice(at < 0 ? tracks.length : at, 0,
-    { name: "vocals", group, label: "Voz original", tall: 1.5, sounds: [], about: "La voz principal, separada de la canción original. Las voces originales son lo único de esta versión que no es nuestro.", hits: moved(sung.main) },
-    ...(sung.bars.length ? [{ name: "voz2", group, label: "Segunda voz original", tall: 1.5, sounds: [], about: secondVoice(sung.bars), hits: moved(sung.second) }] : []));
+    { name: "vocals", group, label: "Original voice", tall: 1.5, sounds: [], about: "The main voice, separated from the original song. The original voices are the only thing in this version that is not ours.", hits: moved(sung.main) },
+    ...(sung.bars.length ? [{ name: "voice2", group, label: "Original second voice", tall: 1.5, sounds: [], about: secondVoice(sung.bars), hits: moved(sung.second) }] : []));
   return tracks;
 }
 
@@ -129,7 +129,7 @@ async function heading(id, song) {
 const power = ({ left, right }) => { let sum = 0; for (let i = 0; i < left.length; i++) sum += left[i] ** 2 + right[i] ** 2; return sum / left.length; };
 const add = (to, from, gain = null) => { for (const side of SIDES) for (let i = 0; i < to[side].length; i++) to[side][i] += (from[side][i] ?? 0) * (gain ? gain[i] : 1); };
 
-/** One page with "Original" and "Rehecha". `cut` under 1 makes the rows lighter, never the two mixes. */
+/** One page with "Original" and "Remade". `cut` under 1 makes the rows lighter, never the two mixes. */
 export async function page(id, { score = "score.js", cut = 1, target = join(ROOT, "out", "remake", `${id}.html`) } = {}) {
   const folder = folderOf(id), at = (...path) => join(folder, ...path), { song: file } = await json(at("remake.json"));
   const { rows, note, off } = await json(at("rows.json")), found = await json(at("original", "apart.json")), sung = await json(at("voices", "voices.json")).catch(() => null);
@@ -140,7 +140,7 @@ export async function page(id, { score = "score.js", cut = 1, target = join(ROOT
   const has = new Set(found.rows.map(({ name }) => name));
   const voice = (name) => readPcm(at("voices", `${name === "vocals" ? "main" : "second"}.wav`));
   async function theirPart({ name }) {
-    if (sung && (name === "vocals" || name === "voz2")) return voice(name);
+    if (sung && (name === "vocals" || name === "voice2")) return voice(name);
     const [first, ...more] = await Promise.all((JOIN[name] ?? [name]).filter((one) => has.has(one)).map((one) => readPcm(at("original", `row-${one}.flac`))));
     for (const one of more) add(first, one);
     return first;
@@ -149,7 +149,7 @@ export async function page(id, { score = "score.js", cut = 1, target = join(ROOT
   const lent = new Map(), ourMix = await readPcm(at("parts", "mix.wav"));
   if (sung) {
     const gain = Math.sqrt(power(ourMix) / power(await readPcm(file))), first = Math.round(found.first * RATE);
-    for (const { name } of tracks.filter(({ name }) => name === "vocals" || name === "voz2")) {
+    for (const { name } of tracks.filter(({ name }) => name === "vocals" || name === "voice2")) {
       const from = await voice(name), to = quiet(frames);
       for (const side of SIDES) for (let i = 0; i < frames; i++) to[side][i] = (from[side][Math.round(first + (i * found.bar) / song.bar)] ?? 0) * gain;
       lent.set(name, to);
@@ -163,7 +163,7 @@ export async function page(id, { score = "score.js", cut = 1, target = join(ROOT
     return out;
   }
   const place = (t) => Math.max(0, Math.min(song.seconds, Math.round((t - found.first) / found.bar) * song.bar));
-  const ours = { ...theirs, ...song, first: 0, loose: false, name: `${id}-ours`, type: "apart", title: `${id}, rehecha · ${song.bpm} bpm`, about: note ?? "Rehecha con sonidos nuestros para estudiar cómo está hecha. Es privada: copia la melodía y los acordes, y no se publica.", problems: [], tracks,
+  const ours = { ...theirs, ...song, first: 0, loose: false, name: `${id}-ours`, type: "apart", title: `${id}, remade · ${song.bpm} bpm`, about: note ?? "Remade with our own sounds to study how it is made. It is private: it copies the melody and the chords, and is not published.", problems: [], tracks,
     sections: theirs.sections.map(({ name, from, to }) => ({ name, from: place(from), to: place(to) })).filter(({ from, to }) => to > from) };
   delete ours.chords;
   const made = [];
@@ -171,8 +171,8 @@ export async function page(id, { score = "score.js", cut = 1, target = join(ROOT
   const quietest = Math.min(...made.map(({ lufs }) => lufs));
   const audios = await Promise.all(made.flatMap(({ song, sounds }) => sounds.map(({ less, least }, i) => (i ? opus(less, Math.round((LOW.includes(song.tracks[i - 1].name) ? 15 : 24) * cut)) : opus(least, 78)))));
   let next = 0;
-  const versions = made.map(({ song, sounds, lufs }, i) => ({ ...song, tracks: song.tracks.map(({ pieces, ...track }) => track), label: ["Original", "Rehecha"][i], volume: 10 ** ((quietest - lufs) / 20), audio: sounds.map(() => next++) }));
+  const versions = made.map(({ song, sounds, lufs }, i) => ({ ...song, tracks: song.tracks.map(({ pieces, ...track }) => track), label: ["Original", "Remade"][i], volume: 10 ** ((quietest - lufs) / 20), audio: sounds.map(() => next++) }));
   const { bytes } = await writePage(versions, audios, null, target);
-  await writeFile(target, (await readFile(target, "utf8")).replaceAll("Oyes el archivo original", "Oyes la mezcla completa").replaceAll("Original / Rehecha", await heading(id, file)));
+  await writeFile(target, (await readFile(target, "utf8")).replaceAll("You hear the original file", "You hear the whole mix").replaceAll("Original / Remade", await heading(id, file)));
   return { target, bytes, lufs: made.map(({ lufs }) => lufs), rows: versions.map(({ tracks }) => tracks.length) };
 }

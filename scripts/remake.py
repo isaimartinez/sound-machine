@@ -4,21 +4,24 @@
                                                 come back, how the drums take turns. Writes look.json and look/*.png, eight bars in each
   remake.py again ref-9 1                       takes the sound of bar 1 (a bar where the main sound plays alone) and finds by its waveform every
                                                 place where the same recording comes back: whole, cut, moved or pumped, and how loud
+  remake.py under ref-9 19-24 [--row rest]      is the line of bars 19-24 already there before, soft and under the others? By its rhythm, band by band
   remake.py voices ref-9                        the separated voice in two: the main one and the second one
   remake.py check ref-9 [--parts parts]         every check of the method, ours against the song. Writes check.json and prints the worst of each
+  remake.py bands ref-9 5-8 --row tune [--ours hook,pull] [--parts try]   while a sound is made: theirs and ours, by band and by sixteenth
+  remake.py put ref-9 hook sung.wav             our audio (scripts/vowel.py) in the place of a component, and the mix again with it
   remake.py picture ref-9 12-19 [--row tune]    notes against time, the song on top and ours below: --row all, drums, bass, rest, voice, or a row
   remake.py keep ref-9 BEFORE --bars 10-11,36-51   are the approved bars still the same? BEFORE is a folder with the parts of the approved version
 
 It says where to look, not whether something sounds good: only the ear of the owner says that. Bars count from 1. Everything stays in
 out/remake/<id>/. Run it with .engines/demucs/venv/bin/python after `. .engines/env.sh`.
 """
-import argparse, json, subprocess, sys
+import argparse, json, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.ndimage import binary_closing, label, maximum_filter, median_filter, uniform_filter, uniform_filter1d
+from scipy.ndimage import binary_closing, label, maximum_filter, maximum_filter1d, median_filter, uniform_filter, uniform_filter1d
 from scipy.signal import butter, fftconvolve, istft, resample_poly, sosfiltfilt, stft
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -296,6 +299,18 @@ def levels(theirs_, ours_, gain, least=4):
     return sorted(out, key=lambda f: -f["size"])
 
 
+def to_tell(faults):
+    """The rows that are empty in ours and not in the song: the owner sees them on the page, so they are told before. The separator can move one
+    sound from row to row, so the rows where only ours sounds in those bars are named: it may be the same sound."""
+    empty, extra = ([f for f in faults if f["text"].endswith(word)] for word in ("ours is silent", "only ours sounds"))
+    out = []
+    for row in dict.fromkeys(f["row"] for f in empty):
+        bars = sorted({b for f in empty if f["row"] == row for b in f["bars"]})
+        other = {f["row"]: spans(set(f["bars"]) & set(bars)) for f in extra if f["row"] != row and len(set(f["bars"]) & set(bars)) > 1}
+        out.append(f"{row}, bars {spans(bars)}" + (f"; only ours sounds in {', '.join(f'{r} ({b})' for r, b in other.items())}: the same sound in another row?" if other else ""))
+    return out
+
+
 def holes(theirs_, ours_, gain):
     """Stretches of two sixteenths or more where one of the two sounds and the other is silent: cut tails, broken phrases, notes too long."""
     out = []
@@ -452,6 +467,8 @@ def check(args):
         print(f"\n{title}: {len(faults) or 'none'}")
         for f in faults[: args.show]:
             print(f"  {f['text']}")
+    print("\nRows that are empty in ours and not in the song. Mend each one, or tell the owner when the page is sent:")
+    print("\n".join(f"  {line}" for line in to_tell(made["faults"]["levels"])) or "  none")
     for name, title in (("covered", "lines, chords and voice"), ("bass", "bass")):
         far = [(v, i + 1) for i, v in enumerate(made["alike"][name]) if v is not None and v < 0.6]
         print(f"\nBars where under 60 % of the notes of the song are in ours, {title}: {spans([b for _, b in far]) or 'none'}")
@@ -567,6 +584,69 @@ def again(args):
     print("In those places write the same sound, with its slides, and not a list of flat notes. What is not here can still be the same sound at another pitch.")
 
 
+# ---- A line under the others, before it seems to come in
+
+SHAPE = ((150, 400), (400, 1200), (1200, 2500), (2500, 6000))
+
+
+def under(x, first, bar, bars, clear, unit=1, per=STEPS * 4):
+    """Looks for the rhythm of the bars `clear` (from 1) in every bar before them, band by band: [{ bar, bands, likeness, db }].
+    A band counts only when the bar fits the pattern better as it is than moved by any other number of sixteenths: a pulse that is the same on every
+    beat fits as well moved, and does not count. `db` is how loud the pattern is there, against the clear bars."""
+    power = by_band(x, first, bar, bars, per, SHAPE)
+    level = db(np.maximum(power, power.max((1, 2), keepdims=True) * 1e-7))
+    flat = lambda v: v - v.mean()
+    take = lambda v, b: v[b - 1: b - 1 + unit].ravel()
+    move = per // STEPS
+    starts = list(range(clear[0], clear[-1] + 2 - unit, unit))
+    out = []
+    for b in range(clear[0] - unit, 0, -unit):
+        fits = {}
+        for k, band in enumerate(SHAPE):
+            shape, strokes_ = np.mean([flat(take(level[k], s)) for s in starts], 0), np.mean([take(power[k], s) for s in starts], 0)
+            here = take(level[k], b)
+            if shape.std() < 1 or here.std() < 0.5:
+                continue
+            same = np.corrcoef(here, shape)[0, 1]
+            moved = max(np.corrcoef(np.roll(here, move * n), shape)[0, 1] for n in range(1, STEPS * unit))
+            if same > 0.3 and same > moved:
+                own = flat(strokes_)
+                much = (flat(take(power[k], b)) * own).sum() / (own ** 2).sum()
+                fits[k] = (float(same), float(db(max(much, 1e-6))))
+        if fits:
+            out.append({"bar": b, "bands": [SHAPE[k] for k in fits], "likeness": round(max(s for s, _ in fits.values()), 2), "db": round(float(np.median([d for _, d in fits.values()])), 1)})
+    return out[::-1]
+
+
+def sure(found, unit=1, bands_=3, likeness=0.5, least=3):
+    """What is hardly chance: three bands, and three bars that are near each other. With the lines of one song looked for in another, where they cannot
+    be, this rule answers in 3 of 264 searches; two bands and two bars answered in 113."""
+    out = []
+    for f in (f for f in found if len(f["bands"]) >= bands_ and f["likeness"] >= likeness):
+        if out and f["bar"] - out[-1][-1]["bar"] <= 2 * unit:
+            out[-1].append(f)
+        else:
+            out.append([f])
+    return [f for near in out if len(near) >= least for f in near]
+
+
+def before(args):
+    folder = folder_of(args.song)
+    song, _ = theirs(folder, rows=args.row not in GROUPS)
+    x = song.groups[args.row] if args.row in GROUPS else song.rows.get(args.row)
+    if x is None:
+        sys.exit(f"No row {args.row}")
+    clear = bars_of(args.bars)
+    found = under(x, *song.grid, clear, args.unit)
+    good = sure(found, args.unit)
+    say = lambda f: f"  bar {f['bar']}: {', '.join(f'{a}-{b}' for a, b in f['bands'])} Hz, likeness {f['likeness']}, {f['db']:+.0f} dB against bars {args.bars}"
+    print(f"The rhythm of bars {args.bars} ({args.row}) before bar {clear[0]}:")
+    print("\n".join(map(say, good)) or "  not found. That does not prove that it is not there: a tune whose rhythm changes is not seen")
+    if rest := [f["bar"] for f in found if f not in good]:
+        print(f"Weaker, and often chance: bars {spans(rest)}")
+    print("It hears a rhythm and not an instrument: another sound with the same rhythm looks the same. Look at `picture` of those bars.")
+
+
 def rings(song, bars):
     """How long each group takes to go down 30 dB where it stops: [(group, bar, sixteenths)]."""
     out = []
@@ -670,6 +750,87 @@ def show(args):
     target = Path(args.out) if args.out else folder / f"picture-{bars[0]}-{bars[-1]}-{args.row}.png"
     draw([("the song", of(a))] + ([("ours", of(b))] if b else []), target, bars[0])
     print(target)
+
+
+# ---- While a sound is made
+
+def bands(args):
+    """Median of the bars, so that one stroke of another sound does not decide; in each sixteenth, its loudest half."""
+    folder = folder_of(args.song)
+    song, found = theirs(folder, rows=args.row not in GROUPS)
+    listed = [r for r in JOIN.get(args.row, (args.row,)) if r in song.rows]
+    if args.row not in GROUPS and not listed:
+        sys.exit(f"No row {args.row}")
+    their = song.groups[args.row] if args.row in GROUPS else sum(song.rows[r] for r in listed)
+    which = bars_of(args.bars)
+    if args.ours:
+        find = lambda name: next((f for f in (folder / args.parts / f"{name}.wav", folder / "parts" / f"{name}.wav") if f.exists()), None) or sys.exit(f"No {name}.wav in {args.parts} or parts")
+        each = [read(find(name)) for name in args.ours.split(",")]
+        mine = np.zeros((max(map(len, each)), 2), "float32")
+        for x in each:
+            mine[: len(x)] += x
+    else:
+        made = ours(folder, args.parts, tempo_of(folder, found), song.bars)
+        mine = made.groups[args.row] if args.row in GROUPS else made.rows.get(args.row, np.zeros((1, 2), "float32"))
+    one = lambda x, first, bar: by_band(x, first, bar, max(which), FINE)[:, [b - 1 for b in which]]
+    a, b = one(their, song.first, song.bar), one(mine, 0, tempo_of(folder, found))
+    print(f"{args.row}, bars {args.bars}, dB. The first number is the whole band; then the {STEPS} sixteenths. No gain was added to either.")
+    for (lo, hi), x, y in zip(BANDS, a, b):
+        for word, v in (("song", x), ("ours", y)):
+            step = db(np.median(v.reshape(len(which), STEPS, -1).max(2), 0))
+            print(f"{f'{lo}-{hi}' if word == 'song' else '':>11} {word} {db(v.mean()):5.0f} | " + " ".join(f"{q:4.0f}" for q in np.maximum(step, -99)))
+
+
+# ---- Audio of ours that a score cannot play
+
+def again_mixed(mix, was, now, rate=RATE, top=0.95):
+    """The mix with one part changed. `was` and `now` are the sums of the parts. What the compressor of the score did is read from the mix and done
+    again, and the peaks go down. Where the part did not change, the mix stays as it is, sample by sample: those bars may be approved."""
+    n = min(len(mix), len(was), len(now))
+    mix, was, now = mix[:n], was[:n], now[:n]
+    soft = lambda x: np.sqrt(uniform_filter1d((x.astype("float64") ** 2).mean(1), int(0.02 * rate)) + 1e-10)
+    new = now * np.minimum(soft(mix) / soft(was), 1.2)[:, None]
+    near = int(0.05 * rate)
+    moved = maximum_filter1d((np.abs(now - was).max(1) > 1e-4).astype("float32"), 2 * near + 1)
+    moved = uniform_filter1d(moved, near)[:, None]
+    out = np.where(moved > 1e-6, mix * (1 - moved) + new * moved, mix)
+    top, ahead = max(top, float(np.abs(mix).max())), int(0.01 * rate)
+    peak = maximum_filter1d(np.abs(out).max(1), 2 * ahead + 1)
+    gain = uniform_filter1d(np.minimum(1, top / np.maximum(peak, 1e-6)), ahead)
+    return (out * np.where(gain > 1 - 1e-6, 1, gain)[:, None]).astype("float32")
+
+
+def put(args):
+    folder = folder_of(args.song)
+    parts, saved = folder / args.parts, folder / f"{args.parts}-rendered"
+    names = sorted(p.stem for p in parts.glob("*.wav") if p.stem != "mix")
+    if args.component not in names:
+        sys.exit(f"No component {args.component} in {parts}. It has: {', '.join(names)}")
+    raw = {name: sf.read(parts / f"{name}.wav", dtype="float32", always_2d=True) for name in [args.component, "mix"]}
+    (old, rate), (mix, _) = raw[args.component], raw["mix"]
+    x, given = sf.read(args.audio, dtype="float32", always_2d=True)
+    if given != rate:
+        x = resample_poly(x, rate, given, axis=0).astype("float32")
+    if x.shape[1] == 1:
+        x = np.repeat(x, 2, 1)
+    new = np.zeros_like(old)
+    new[: len(x)] = x[: len(new)]
+    if len(x) > len(new) + rate // 10:
+        print(f"The audio is {(len(x) - len(new)) / rate:.1f} s longer than the song and was cut.")
+    was = np.zeros((len(mix), 2), "float32")
+    for name in names:
+        y = old if name == args.component else sf.read(parts / f"{name}.wav", dtype="float32", always_2d=True)[0]
+        was[: len(y)] += y[: len(mix)]
+    now = was.copy()
+    now[: len(old)] += (new - old)[: len(mix)]
+    saved.mkdir(exist_ok=True)
+    for name in (args.component, "mix"):  # only the first time: later it would be our own audio
+        if not (saved / f"{name}.wav").exists():
+            shutil.copy2(parts / f"{name}.wav", saved / f"{name}.wav")
+    sf.write(parts / f"{args.component}.wav", new, rate, subtype="PCM_24")
+    sf.write(parts / "mix.wav", again_mixed(mix, was, now, rate), rate, subtype="PCM_24")
+    print(f"{args.component} is now {args.audio}, from bar 1, and the mix was made again. What the score rendered is in {saved}.")
+    print(f"`render` writes {args.component} again from the score: after it, run this again. Its notes on the page are still those of the score.")
 
 
 # ---- What is approved does not move
@@ -815,15 +976,26 @@ def voices(args):
 def main():
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = args.add_subparsers(dest="command", required=True)
-    for name, does in (("look", look), ("again", again), ("voices", voices), ("check", check), ("picture", show), ("keep", keep)):
+    for name, does in (("look", look), ("again", again), ("under", before), ("voices", voices), ("bands", bands), ("put", put), ("check", check), ("picture", show), ("keep", keep)):
         one = commands.add_parser(name)
         one.set_defaults(does=does)
         one.add_argument("song", help="ref-N")
-        if name in ("check", "picture", "keep"):
+        if name in ("check", "picture", "keep", "bands", "put"):
             one.add_argument("--parts", default="parts")
         if name == "again":
             one.add_argument("bar", type=int)
             one.add_argument("--row", default="all", help="all (the lines, the chords and the voice), or drums, bass, rest, voice")
+        if name == "under":
+            one.add_argument("bars", help="bars where the line is clear, together: 19-24")
+            one.add_argument("--row", default="rest", help="drums, bass, rest, voice, or a row of sm apart")
+            one.add_argument("--unit", type=int, default=1, help="how many bars the pattern lasts")
+        if name == "bands":
+            one.add_argument("bars")
+            one.add_argument("--row", required=True)
+            one.add_argument("--ours", help="our components, with commas; without it, what rows.json puts in that row")
+        if name == "put":
+            one.add_argument("component")
+            one.add_argument("audio")
         if name == "check":
             one.add_argument("--rows", default="rows.json", help="another list of rows, to check an older version")
             one.add_argument("--show", type=int, default=14, help="how many of each check are printed; check.json has all of them")
