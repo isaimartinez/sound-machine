@@ -8,7 +8,7 @@
 | The three songs with the new code | The three WAV files are identical to the approved ones, by SHA-256, with Node 24.24.0 (2026-12-29). |
 | Folders | The program, the work and the cache of recordings are apart: `sm --work`. With nothing said, all is as before. |
 | Isolation | Every score compiles in a process without files, network, programs or environment, 10 seconds at most. See [isolation.md](isolation.md). The five bad scores fail, each with its message. |
-| Node 26 | Not installed on this Mac, so not tried. Today the sandbox alone stops the network. The network permission of Node was tried with 25.2.1. If Node 26 is installed, the three hashes come first; it can also be used only to compile, with `SM_COMPILE_NODE`. |
+| Node 26 | Tried with 26.15.1 for everything (2026-12-29). The three songs give the same hashes, 77 of 78 scores compile the same (the other is random on purpose, for a test), and Node alone stops the network too. The project still uses Node 24.24.0, where only the sandbox stops it. Not done with 26: the whole test suite. |
 
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 
