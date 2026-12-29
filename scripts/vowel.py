@@ -1,7 +1,7 @@
 """A held vowel of an invented singer as an instrument: it follows any curve of pitch and keeps its colour. For lines that slide, tie and cry,
 which a synth with a list of notes does not give. Method: docs/remake-method.md.
 
-  from vowel import Vowel, curve, hall
+  from vowel import Vowel, curve, hall, named
   singer = named("vowel_soul")                                         one of the vowels of the library, or
   singer = Vowel("take.wav", start=16.47, seconds=0.47, note=64)       a held vowel of OUR take, on a known note
   dry = singer.sing(curve([[0, 71], [1.5, 71], [2, 70], [6, 68]], 0.117))    points are [step, MIDI]; the second value is the seconds of a step
