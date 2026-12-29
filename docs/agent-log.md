@@ -242,7 +242,7 @@
 
 ## 2026-12-29: what the first test of the method changed
 
-- Another session made two new songs with the skill and left 11 proposals. The owner corrected one fault in one of them, and has not judged the other.
+- Another session made two new songs with the skill and left 11 proposals. The owner corrected one fault in one of them, and said of the other "esta decente".
 - `under` looks for a line before the bar where it comes in. The first rule found the known line, and also one in 83 of 264 searches where there could be none. That was measured by looking for the lines of one song in another. The rule that stayed fails in 3, and finds the same bars of the known line.
 - It does not see the soft tune of `ref-2`, with any of the rules tried.
 - `put` first made the whole mix again, 23 dB away from the old one, also where nothing had changed. Now it only touches the moments where the part is different, so an approved bar stays as it is.

@@ -179,11 +179,11 @@ On 2026-12-29 another session made `ref-6` and `ref-7` with the skill, without h
 
 | | Rounds of corrections | What the owner said |
 | --- | --- | --- |
-| `ref-6` | 0 | Nothing. **It is not judged**, and this is not a pass |
+| `ref-6` | 0 | "la ref-6 la escuché desde un principio y esta decente". It is a pass, and not praise |
 | `ref-7` | 1, for one fault | After it, "sí, propón el remix". It is a yes to go on, and not a verdict on the whole song |
 
 Both remakes took about an hour together, and the correction 20 minutes. The core sound was sent alone, as the method asks; there was no answer, and the work went on without it.
-**So one song with one round is what there is,** against up to eight. It points the right way and proves nothing yet.
+**So there is one song with no correction and one with one round,** against up to eight. It is good evidence and not a proof: they are two versions of one song, and not two different ones.
 
 **Heard:** "porque en ref-7 no está la linea principal hasta el compas 19?", and then "si hay una linea es lo del compas 19 pero muuuuuuuy por debajo subiendo poco a poco".
 

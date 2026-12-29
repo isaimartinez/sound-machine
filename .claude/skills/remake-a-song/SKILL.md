@@ -10,7 +10,7 @@ The recipe is `docs/remake-method.md`: **read it whole before starting**, and fo
 
 Speak Mexican Spanish with the owner, short and plain. They judge by ear, and you cannot hear: say what you measured and that you measured it.
 
-**Not proven yet.** It was written from three songs, and tried with two: one needed one correction, and the owner has not judged the other. Say so if they ask, and count the rounds of corrections of every new one.
+**Not proven yet.** It was written from three songs, and tried with two: one needed one correction, and the other none ("esta decente"). Say so if they ask, and count the rounds of corrections of every new one.
 
 ## Limits
 

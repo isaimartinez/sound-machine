@@ -3,7 +3,7 @@
 A recipe for a song that nobody has worked on: an MP3 comes in, and out come the song in parts, a remake with our own sounds beside it, and what the song teaches.
 It is written for somebody who was not there. Why each step exists is in [remake-record.md](remake-record.md): almost all of them are something that the owner heard and we had not looked at.
 
-**It is still not proven.** It comes from three songs, and its checks were written after knowing their answers. Two more were made with it on 2026-12-29: in `ref-7` the owner corrected one fault, in one round, and of `ref-6` they said nothing ([record](remake-record.md#the-first-two-songs-made-with-the-method)). Count the rounds of every new song and compare with the eight of the first three.
+**It is still not proven.** It comes from three songs, and its checks were written after knowing their answers. Two more were made with it on 2026-12-29: in `ref-7` the owner corrected one fault, in one round, and `ref-6` needed no correction: "esta decente" ([record](remake-record.md#the-first-two-songs-made-with-the-method)). Count the rounds of every new song and compare with the eight of the first three.
 
 ## What it is for, and its limits
 
