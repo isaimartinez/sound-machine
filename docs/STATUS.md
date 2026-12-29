@@ -14,6 +14,21 @@
 | Round 9 | Three drops for that song: the chords, the bass or the drums move (`scores/practice/round-9-*.js`). "podemos mezclar acordes con bajo suena cabron!" |
 | Round 10 | The full song, version 2, with both, and the running bass coming in from before. Approved: "Ya quedó" (2026-12-28). Its title is No Lights, and its score goes to `0xisai`. What it taught is in [song-lessons.md](song-lessons.md). |
 
+**The library of sounds: `sm library`.** The four steps are built (2026-12-28). See [library.md](library.md).
+
+| Part | State |
+| --- | --- |
+| Catalogue | Every sound that a score may use, with its measures, in `library/catalogue.json` and on a private page. The owner has not marked any yet. |
+| Drums | 17 sounds of ours made of layers, from 116 new CC0 recordings. Heard as a kit in one song, and not one by one. |
+| New kit against the present one | `scores/practice/kit-1.js`: an approved song with only its drums changed. Asked which one sounds better, the owner chose "El nuevo" (2026-12-28). |
+| Instruments of ours | 42 by name in `library/instruments.js`: 34 are the sound of a track of an approved score, proved by a test, and 8 are new, wider and brighter. Asked if the 8 new ones stay, the owner said "Sí, se quedan" (2026-12-29). They have not been heard in a song yet. |
+| Sung vowels | 3, played by `scripts/vowel.py`. Their audio is on the owner's machine only. The owner liked the main line of `ref-1` made with them, in that song (2026-12-28); they have not heard them alone. |
+| Search by likeness | `sm like`. It says close, in doubt or nothing close. How often it is right is in [library.md](library.md); it is weak with leads that play together with chords. |
+
+A song that is made again will start by choosing its sounds here, one for each role, before any note is written. So the catalogue, the search and the scores use the same names and the same groups.
+
+`gm_fx_goblins` is the only sound that the engine cannot play: its loop is not valid. No score uses it.
+
 **Live view: `sm view`.** Built (2026-12-27). See [view.md](view.md). A page that plays a song and shows every component; the owner uses it to listen to every song (2026-12-28). It also takes several versions of a song and changes between them while they play (2026-12-28).
 
 **Taking a song apart: `sm apart`.** Built (2026-12-28). The owner on `ref-2`: the drums "pretty much solved", the bass "de lujo"; what is missing is detail in the voice and the rest. See [take-apart.md](take-apart.md). Kick, bass and the drums as a whole separate well; snare and hats roughly; a lead synth can pass for a voice. The rest is split into the line that is heard most and the chords behind it: it works when the tune leads, and not when it is buried. The chords have notes, also under a voice: the owner likes that. Since then the rest has three rows, "Línea principal", "Acordes" and "Fondo", and a fourth, "Segunda línea", where two tunes sound at once; soft passages count like loud ones. `--not-voice` corrects by hand a synth that was taken for a voice. On `ref-5` the owner says that the line and the chords are "perfecto"; of the arpeggio apart from the horns, in bars 51 and 52: "INCREÏBLE". Keep both as they are. "Fondo" still holds some of the body of the chords. The owner said of the voice of `ref-5`: "la separación de voz en ref-5 es increíble". `--voice` gives the voice alone and the song without it, as WAV files for another program; not heard by the owner yet. The three songs were made again with our own sounds, as a private study that is never published; the owner says that `ref-5` came out best, and that `ref-1` and `ref-2` do not reach the original sound. What they taught: [three-songs.md](three-songs.md#what-remaking-them-taught).

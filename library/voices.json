@@ -1,0 +1,45 @@
+{
+  "about": "Held vowels of singers that we invented, for lines that slide. The audio is not in git: it is in .engines/voices of the main checkout, on the owner's machine only. scripts/vowel.py plays them by name: see docs/library.md.",
+  "source": "Generated on this machine with ACE Music v1 Flash, https://acemusic.ai, and separated from its music with demucs. No real singer. The licence of the model claims nothing in the audio: docs/decisions.md, section 4.",
+  "voices": [
+    {
+      "name": "vowel_soul",
+      "group": "lead",
+      "note": "vocal cantada, redonda",
+      "pitch": 64,
+      "seconds": 0.47,
+      "sha256": "33df139dd3712d579a3bf2be625b0820326f97336fc95392708540f3f0c41684",
+      "origin": {
+        "take": "soul-test-11",
+        "start": 16.47,
+        "sha256": "8ed7d458a8205d62a68b3bcfe239d6422d70dcceeb8ff70cfc53e6a02deb777e"
+      }
+    },
+    {
+      "name": "vowel_bright",
+      "group": "lead",
+      "note": "vocal cantada, clara",
+      "pitch": 61,
+      "seconds": 0.85,
+      "sha256": "5e89175595fae103fececce635a216ca94bbf9511b1129f85013d6df47da121a",
+      "origin": {
+        "take": "bright-test-11",
+        "start": 14.56,
+        "sha256": "ffe75cc163e21e8673c2b5d140256e1920934f67e2e0b4305e895cea71a52d8d"
+      }
+    },
+    {
+      "name": "vowel_soft",
+      "group": "lead",
+      "note": "vocal cantada, suave",
+      "pitch": 63,
+      "seconds": 1.53,
+      "sha256": "22308b757130ef20a7f713d3a7158b1c86b9e8e7e2c2dac112898d63a85fb0b5",
+      "origin": {
+        "take": "bright-test-11",
+        "start": 11.87,
+        "sha256": "ffe75cc163e21e8673c2b5d140256e1920934f67e2e0b4305e895cea71a52d8d"
+      }
+    }
+  ]
+}

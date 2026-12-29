@@ -11,6 +11,10 @@ sm view <score> <score> …            the same page with several versions, to c
 sm apart <audio> [--out page.html]   take a finished song apart, in a page like that of view; only for private study, see docs/take-apart.md
                                      --voice also gives two WAV files: the voice alone, and the song without it
                                      --not-voice 1-10,94-103 says that nobody sings in those bars; it is remembered, and "none" forgets it
+sm library                           measure every sound that a score may use: library/catalogue.json and a page to listen to them; see docs/library.md
+sm like <audio> --as <kind>          the sounds of ours closest to a short piece of audio, how far each one is and what is different;
+                                     kind: kick, snare, clap, hat, cymbal, perc, bass, lead or chord
+                                     --from <s> --to <s> take a part of a longer file; --notes c3,g3 are the notes of the piece; --json
 
 A sound effect (@type sfx) gives a WAV and a JSON for each variant instead. See docs/sfx.md.
 
@@ -22,16 +26,41 @@ Only for beds, in render, in view and in check of a score:
 
 const shown = (path) => relative(process.cwd(), path) || ".";
 
+async function library() {
+  const { readSounds, writeCatalogue, writeLibraryPage } = await import("../src/catalogue.mjs");
+  const read = await readSounds({ say: (line) => console.log(line) });
+  await writeCatalogue(read);
+  const page = await writeLibraryPage(read);
+  console.log(`library/catalogue.json: ${read.sounds.length} sounds\n${shown(page.target)}: ${page.sounds} sounds, ${(page.bytes / 1e6).toFixed(1)} MB, ${page.kbps} kbps`);
+}
+
+async function like(target, { as, from, to, notes, json }) {
+  const { alike, KINDS, toText } = await import("../src/alike.mjs");
+  const { readPcm } = await import("../src/audio.mjs");
+  if (!as) throw new Error(`Say what it is: --as ${Object.keys(KINDS).join(", ")}`);
+  const seconds = (text, name) => { if (text === undefined) return undefined; const value = Number(text.trim() || NaN); if (!(value >= 0)) throw new Error(`${name}: "${text}" is not a number of seconds`); return value; };
+  const midi = notes?.split(",").map((one) => {
+    const [, letter, sign, octave] = one.trim().toLowerCase().match(/^([a-g])([#b]?)(-?\d)$/) ?? [];
+    if (!letter) throw new Error(`--notes: "${one}" is not a note; write them like c3,g3,d#4`);
+    return { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[letter] + (sign === "#" ? 1 : sign === "b" ? -1 : 0) + 12 * (Number(octave) + 1);
+  });
+  const found = await alike(await readPcm(resolve(target)), as, { from: seconds(from, "--from"), to: seconds(to, "--to"), notes: midi });
+  console.log(json ? JSON.stringify(found, null, 2) : toText(found));
+}
+
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, help: { type: "boolean", short: "h" } },
+    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
-  if (!["new", "render", "check", "view", "apart"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
+  if (command === "library" && !target) return library();
+  if (!["new", "render", "check", "view", "apart", "library", "like"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
   if (values.voice && command !== "apart") throw new Error("--voice goes with sm apart.");
   if (values["not-voice"] && command !== "apart") throw new Error("--not-voice goes with sm apart.");
+  if (command !== "like") { const extra = ["as", "from", "to", "notes", "json"].find((name) => values[name] !== undefined); if (extra) throw new Error(`--${extra} goes with sm like.`); }
+  else return like(target, values);
   const registry = values.registry && resolve(values.registry);
 
   const options = { registry };

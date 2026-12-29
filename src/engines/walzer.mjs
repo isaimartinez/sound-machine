@@ -3,13 +3,15 @@
 // The npm package compiles a song to a score and ships the WASM engine, but it does not
 // export an offline renderer, so this module drives the engine's WASM exports directly.
 // Everything here depends on 0.2.0 internals: recheck it before changing the version.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { Worker } from "node:worker_threads";
+import { withInstruments } from "../instruments.mjs";
+import { build, inside, isOurs, sampleMap, settle } from "../library.mjs";
 import { AUDIO_URL, compileProgram, compileWithPacks, evaluate } from "walzerjs";
 
 const run = promisify(execFile);
@@ -23,14 +25,45 @@ export const CREDIT = { name: "Walzer 0.2.0", author: "Dominik Scholz", licence:
 const WARM_UP = 8; // seconds of a looping score played before the pass that is kept
 
 // Sample sources cleared for commercial use. Anything else stops the render.
+const OURS = /[a-z0-9]_[a-z0-9]/; // the names of src/library.mjs have a low line: a score without one is compiled as ever
 const CLEARED = [/^CC0/i, /^MIT/i, /^Unlicense/i];
+
+// Recordings that are not what the name of the sound says. The zither has no plucked note 59 in Walzer's map: a tremolo fills the gap, which
+// swells for two seconds and covers a mix. Its neighbour, the plucked 61, plays those notes instead, two semitones down.
+const REPLACED = { "vcsl/dantranh/5": { sample: "vcsl/dantranh/6", root: 61, file: ["Tremolo/B2_Trem_1.wav", "Normal/C%233_mf_1.wav"] } };
+
+function replaceRecordings({ score, sources, ...rest }) {
+  sources = { ...sources };
+  const assets = { ...score.assets };
+  for (const [old, { sample, root, file }] of Object.entries(REPLACED)) {
+    if (!sources[old]) continue;
+    if (!sources[old].url.endsWith(file[0])) throw new Error(`${old} is another recording now: review REPLACED.`);
+    sources[sample] ??= { ...sources[old], url: sources[old].url.replace(...file), root };
+    assets[sample] ??= assets[old];
+    delete sources[old];
+    delete assets[old];
+  }
+  const events = score.events.map((event) => {
+    const other = REPLACED[event.src.sample];
+    return other ? { ...event, src: { ...event.src, sample: other.sample, root: other.root } } : event;
+  });
+  return { ...rest, sources, score: { ...score, assets, events } };
+}
 
 /** Compiles a score file. Scores are code, so only files inside this repo are accepted. */
 export async function compile(file) {
   file = await realpath(file); // a link inside the repo may point outside
   if (!file.startsWith(await realpath(ROOT) + sep)) throw new Error(`Refusing to run a score outside this repo: ${file}`);
-  const program = evaluate(await readFile(file, "utf8"));
-  const compiled = await compileWithPacks(() => compileProgram(program));
+  return compileSource(await readFile(file, "utf8"));
+}
+
+/** Compiles the text of a score written by this repo. */
+export async function compileSource(text) {
+  const whole = withInstruments(text), program = evaluate(whole, { maxLength: 1e5 + whole.length - text.length });
+  program.source = text;
+  // Our own sounds only add names that Walzer does not have, so no score changes by their being there.
+  if (OURS.test(text)) program.samples.push({ kind: "map", base: "", sounds: await sampleMap(), overwrite: false });
+  const compiled = await settle(replaceRecordings(await compileWithPacks(() => compileProgram(program))));
   const warnings = [...program.warnings, ...compiled.warnings];
   if (warnings.length) throw new Error(`Score has warnings:\n${warnings.join("\n")}`);
   if (compiled.deferred.length) throw new Error("Length-dependent sample controls are not supported.");
@@ -50,11 +83,18 @@ async function fetchBytes(url, attempts = 3) {
   }
 }
 
+/** Whole or not at all, also when two notes of one file arrive together. */
+async function store(path, bytes) {
+  const part = `${path}.${randomUUID()}.part`;
+  await writeFile(part, bytes);
+  await rename(part, path);
+}
+
 // Two scores rendered at once may need the same recording: the second waits for the first.
 const downloads = new Map();
 
 async function download(source) {
-  if (!source.url || !["wav", "flac"].includes(source.format))
+  if (!source.url || !["wav", "flac", "webaudiofont"].includes(source.format))
     throw new Error(`Unsupported sample source: ${JSON.stringify(source)}`);
   // Bundled files are named relative to the package's public folder ("audio/x.flac?v=…").
   const url = /^https?:/.test(source.url)
@@ -65,7 +105,18 @@ async function download(source) {
   const bytes = await downloads.get(path);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   if (source.hash && !sha256.startsWith(source.hash)) throw new Error(`Hash mismatch: ${url}`);
-  return { url, path, sha256 };
+  return source.format === "webaudiofont" ? zoneOf(path, bytes, url, source.zone) : { url, path, sha256 };
+}
+
+/** A soundfont of FluidR3 is a JavaScript file with one MP3 for each range of notes, as text. It is read and never run. */
+async function zoneOf(path, bytes, url, zone) {
+  const found = [...bytes.toString("latin1").matchAll(/\bfile\s*:\s*'([A-Za-z0-9+/=]+)'/g)][zone];
+  if (!found) throw new Error(`${url} has no audio for zone ${zone}`);
+  const audio = Buffer.from(found[1], "base64"), file = path.replace(/\.webaudiofont$/, `-${zone}.mp3`);
+  if (!(await readFile(file).catch(() => undefined))?.equals(audio)) {
+    await store(file, audio);
+  }
+  return { url: `${url}#zone-${zone}`, path: file, sha256: createHash("sha256").update(audio).digest("hex") };
 }
 
 async function stored(url, path) {
@@ -73,8 +124,7 @@ async function stored(url, path) {
   if (kept) return kept;
   const bytes = await fetchBytes(url);
   await mkdir(CACHE, { recursive: true });
-  await writeFile(`${path}.${process.pid}.part`, bytes);
-  await rename(`${path}.${process.pid}.part`, path);
+  await store(path, bytes);
   return bytes;
 }
 
@@ -88,7 +138,10 @@ async function decode(path) {
     { encoding: "buffer", maxBuffer: 1 << 29 });
   const pcm = new Float32Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + stdout.length));
   const frames = pcm.length / channels;
-  const pick = (c) => Float32Array.from({ length: frames }, (_, i) => pcm[i * channels + c]);
+  // An MP3 can come out a hair over full scale, and the engine refuses that.
+  let peak = 1;
+  for (const v of pcm) if (Math.abs(v) > peak) peak = Math.abs(v);
+  const pick = (c) => Float32Array.from({ length: frames }, (_, i) => pcm[i * channels + c] / peak);
   return { sampleRate, frames, data: pick(0), right: channels === 2 ? pick(1) : undefined };
 }
 
@@ -96,6 +149,9 @@ export async function loadSamples(sources) {
   const loaded = {};
   await eachSource(sources, async (id, file, license) => {
     loaded[id] = { ...(await decode(file.path)), url: file.url, sha256: file.sha256, license };
+  }, async (id, source, parts) => {
+    const { left, right, sampleRate } = await build(source, Object.fromEntries(parts.map(({ name, path }) => [name, path])));
+    loaded[id] = { sampleRate, frames: left.length, data: left, right, url: source.url, parts };
   });
   return loaded;
 }
@@ -103,13 +159,15 @@ export async function loadSamples(sources) {
 /** Downloads every recording and says what it is, without decoding or rendering anything. */
 export async function recordings(sources) {
   const list = [];
-  await eachSource(sources, async (id, { url, sha256 }, licence) => list.push({ name: id, sha256, licence, link: url }));
+  await eachSource(sources, async (id, { url, sha256, path }, licence) => list.push({ name: id, sha256, licence, link: url, path }), (id, source, parts) => { for (const part of parts) if (!list.some(({ sha256 }) => sha256 === part.sha256)) list.push(part); });
   return list.sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 
-async function eachSource(sources, use) {
+/** `made` is for a sound of our library, which holds several recordings or none: each one passes the same gate. */
+async function eachSource(sources, use, made) {
   const queue = Object.entries(sources);
   const next = async ([id, source]) => {
+    if (isOurs(source)) return made(id, source, await recordings(await inside(source)));
     if (!CLEARED.some((ok) => ok.test(source.license ?? "")))
       throw Object.assign(new Error(`No commercial licence on record for ${id}: "${source.license}"`), { check: "licences" });
     await use(id, await download(source), source.license);
@@ -127,6 +185,9 @@ async function eachSource(sources, use) {
 export async function provenance({ name, link }) {
   if (link.startsWith("https://raw.githubusercontent.com/sgossner/VCSL/"))
     return { source: "Versilian Community Sample Library (VCSL)", author: "Versilian Studios LLC", link };
+  // The notices: "a conversion of the FluidR3 GM SoundFont by Frank Wen (MIT)", for every file with this name.
+  if (/\/felixroos\/webaudiofontdata\/.*_FluidR3_GM_sf2_file\.js(#zone-\d+)?$/.test(link))
+    return { source: "FluidR3 GM SoundFont, from github.com/felixroos/webaudiofontdata", author: "Frank Wen", link };
   const notices = await readFile(join(PACKAGE, "THIRD_PARTY_NOTICES.txt"), "utf8");
   const file = link.split("/").at(-1);
   const at = notices.search(new RegExp(`^(.*: )?${file.replaceAll(".", "\\.")}( — .*)?$`, "m"));
@@ -293,4 +354,46 @@ export async function renderApart({ score, sources, frames }) {
     if (waiting.length) waiting.shift()();
     else running--;
   }
+}
+
+// The names that Walzer 0.2.0 bundles, by the group of our catalogue. Its registry is not exported, so they are written here.
+// Its sung syllables (voxAh and the like) are left out: no real voices. So are drum-machines and dirt-samples: no clear licence.
+const BUNDLED = {
+  kick: { bd: 8, kick: 1, kick808: 1, kickSoft: 1, pulseKick: 1, bassDrum: 1 }, snare: { sd: 5, snare: 1, snareSoft: 1, snareElectronic: 1, rim: 2, rimclick: 1 },
+  clap: { cp: 2, snap: 1 }, hat: { hh: 5, oh: 4, hat: 1, openhat: 1 }, cymbal: { cr: 2, rd: 1, crash: 1, gong: 1, cymbalSwell: 1 },
+  perc: { cb: 1, ht: 1, mt: 1, lt: 1, tom: 1, sh: 1, tb: 1, shaker: 1, misc: 5, timpaniRoll: 1 }, fx: { swoosh: 1, glass: 1 },
+};
+const PITCHED = { grand: [36, 48, 60], tubularBells: [60, 64, 67], timpani: [42, 47, 52], vibraphone: [57, 64, 72], harp: [48, 60, 72], marimba: [48, 60, 72], kalimba_tanzania: [58, 65, 70], kalimba: [60, 64, 67] };
+const PRESETS = { bass: ["bass", "sub"], lead: ["lead", "pluck", "keys", "bell"], chord: ["pad"], kick: ["kickSynth"], snare: ["snareSynth"], clap: ["clap"], hat: ["hatSynth"] };
+const VCSL_GROUPS = {
+  kick: /^bassdrum/, snare: /^snare_/, clap: /^(handclap|slapstick)$/, cymbal: /^(clash|fingercymbal)$/, fx: /^(siren|trainwhistle|ballwhistle|oceandrum|marktrees|belltree|flexatone|didgeridoo)$/,
+};
+const GM_BASS = 32, GM_LEAD = 80, GM_PAD = 88, GM_FX = 96; // the first program of each family in General MIDI
+
+/** An index of sounds that comes with Walzer as a file of its own. */
+async function pack(name) {
+  const folder = join(PACKAGE, "dist-lib"), file = (await readdir(folder)).find((entry) => entry.startsWith(`${name}-`) && entry.endsWith(".js"));
+  return (await import(pathToFileURL(join(folder, file)))).default;
+}
+
+/**
+ * Every sound that Walzer gives and that may be sold: { name, group, from, count } for hits, where count is how many the
+ * name has, and { name, group, from, notes, takes } for what has a pitch, with three notes to try it.
+ */
+export async function soundList() {
+  const list = [], uzu = /^(bd|sd|cp|hh|oh|cr|rd|cb|ht|mt|lt|sh|tb|misc|rim)$/;
+  for (const [group, names] of Object.entries(BUNDLED)) for (const [name, count] of Object.entries(names)) list.push({ name, group, count, from: uzu.test(name) ? "uzu-drumkit" : "Walzer" });
+  for (const [name, notes] of Object.entries(PITCHED)) list.push({ name, group: "acoustic", notes, from: "Walzer" });
+  for (const [group, names] of Object.entries(PRESETS)) for (const name of names) list.push({ name, group, from: "synth of Walzer", takes: null, notes: ["bass", "kick"].includes(group) ? [28, 33, 36] : [60, 64, 67] });
+  for (const [name, { files, notes }] of Object.entries((await pack("vcsl")).sounds)) {
+    if (notes && name in PITCHED) continue; // Walzer bundles the same recordings under that name
+    const near = (part) => notes[Math.round(part * (notes.length - 1))][0];
+    if (notes) list.push({ name, group: "acoustic", from: "VCSL", takes: notes.length, notes: [near(0.3), near(0.5), near(0.7)] });
+    else list.push({ name, group: Object.entries(VCSL_GROUPS).find(([, names]) => names.test(name))?.[0] ?? "perc", from: "VCSL", count: files.length, files });
+  }
+  for (const [name, variants] of Object.entries((await pack("fluidr3")).programs)) {
+    const program = Number(variants[0].file.slice(0, 3)), group = program < GM_BASS || (program >= GM_BASS + 8 && program < GM_LEAD) || (program >= 104 && program < 112) ? "acoustic" : program < GM_LEAD ? "bass" : program < GM_PAD ? "lead" : program < GM_FX ? "chord" : program < 104 || program >= 119 ? "fx" : "perc";
+    list.push({ name: `gm_${name}`, group, from: "FluidR3", takes: variants[0].zones.length, notes: group === "bass" ? [28, 33, 40] : [48, 55, 60] });
+  }
+  return list;
 }

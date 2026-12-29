@@ -212,3 +212,22 @@ The owner asked if versions were too much. A full practice would be: nobody depe
 - **0.1.0 is the first one.** The next comes with something big, like the sound library once it is approved. It stays at 0.x while the scores or the output may still change.
 - **No npm package, no changelog file and no new number for each pull request.** What changed goes in the release on GitHub.
 - **A song does not need it:** its recipe keeps the exact commit that made it.
+
+## 20. Our own sounds are made of layers when a score is read (2026-12-28)
+
+The owner, on two of the songs made again: "no le llegaste al sonido original. como que los assets faltan. no sé".
+
+- **A sound is a recipe and not a file.** The layers are joined each time from registered recordings and from code. So no audio is in git, and the licence gate sees every recording inside.
+- **A name of ours has a low line and only adds names.** A score without one compiles as before, and the hashes of the finished scores prove it.
+- **The takes follow a fixed draw.** A hat that repeats the same recording is what the old one does; one that changes at random would not give the same audio twice.
+- **A source is pinned to one revision, and its licence was read there.** Kits under CC-BY and those with terms of their own are left out, also when they are free.
+- **In a comparison, each drum is as loud as the one it replaces**, and so are the two mixes. Without that the louder one wins.
+
+## 21. An instrument of ours is a function that a score imports, and a search may say that nothing is close (2026-12-28)
+
+- **A function and not a preset.** A score is still Walzer code: the functions that it uses are copied under its text before it is compiled. A score without the import is not touched.
+- **The same sound, by test.** For each instrument that came from an approved score, that track is written again with it and the compiled score has to be equal.
+- **Sounds, and no notes.** `library/` is under MIT, like the code. It has the settings of the synths and never a melody: those stay in `scores/`, with their rights reserved.
+- **The search measures and does not learn.** Bands of frequency by moments, compared in dB. No model, so the same piece gives the same answer.
+- **It has three answers: close, in doubt and nothing close.** The third one says what is missing. The least bad sound given as if it were good is how a remake ends far from its song.
+- **The vowels are pieces of our invented singers.** They are only on this machine, outside git and outside any worktree; `library/voices.json` has their note, their hash and where they came from.

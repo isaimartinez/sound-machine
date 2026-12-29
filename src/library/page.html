@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Nuestros sonidos</title>
+<style>
+:root{color-scheme:dark;--bg:#121417;--panel:#1b1f23;--line:#2c3238;--strong:#5d6871;--text:#eceeef;--dim:#a3acb4;--yes:#8fce8a;--no:#f07f6e;--maybe:#e9b84f;--on:#69c2d6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.35 system-ui,sans-serif;padding:0 16px 64px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0 8px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:15px;font-weight:600;margin:0 auto 0 0}
+button,input,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--strong)}
+:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;color:var(--dim);font-size:12px;text-align:right;padding:4px 8px;white-space:nowrap}
+th button{border:0;background:none;color:inherit;padding:0;font-size:12px}
+th button[aria-sort]{color:var(--text)}
+td{border-top:1px solid var(--line);padding:4px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td:nth-child(2){white-space:normal;width:34%}
+tr.now{background:var(--panel)}
+tr.playing td:first-child button{background:var(--on);color:var(--bg);border-color:var(--on)}
+tbody tr{cursor:pointer}
+td small{display:block;color:var(--dim);font-size:12px}
+.lacks{color:var(--maybe)}
+.marks{display:inline-flex;gap:4px}
+.marks button{padding:2px 8px;font-size:12px}
+.marks button[aria-pressed=true]{color:var(--bg);border-color:transparent}
+.marks [data-mark=yes][aria-pressed=true]{background:var(--yes)}
+.marks [data-mark=maybe][aria-pressed=true]{background:var(--maybe)}
+.marks [data-mark=no][aria-pressed=true]{background:var(--no)}
+footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:9px 16px;display:flex;gap:12px;align-items:center}
+#said{flex:1}
+.help{color:var(--dim);max-width:110ch;margin:14px 0 0}
+@media(max-width:760px){.wide{display:none}td:nth-child(2){width:auto}#hint{display:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="bar"><h1>Nuestros sonidos</h1><label><input type="checkbox" id="even" checked> Todos igual de fuerte</label>
+<select id="show" aria-label="Cuáles se ven"><option value="all">Ver todos</option><option value="ours">Solo los nuestros</option><option value="used">Los que ya usamos</option><option value="unused">Los que nunca usamos</option><option value="lacks">Los que tienen un pero medido</option><option value="unmarked">Los que faltan de marcar</option><option value="yes">Los que me gustan</option></select>
+<input id="find" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre"></div>
+<div class="bar" id="groups" role="group" aria-label="Grupos"></div>
+</header>
+<table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
+<p class="help">Los números solo describen; no dicen si algo suena bien. <b>Brillo</b>: el centro de sus frecuencias. <b>Aire</b>: cuánto tiene entre 4 y 14 kHz contra el total; más cerca de cero es más. <b>Dura</b>: hasta que baja 40 dB. <b>Ancho</b>: los lados contra el centro; más cerca de cero es más ancho. <b>Nivel</b>: qué tan fuerte viene el archivo. <b>Usos</b>: en cuántas partituras de este proyecto suena.</p>
+<footer><div id="said" role="status">Haz clic en un sonido para oírlo.</div><div id="hint" class="dim">↑ ↓ siguiente y suena · espacio otra vez · 1 me gusta · 2 más o menos · 3 no</div><button id="copy">Copiar veredicto</button></footer>
+<script id="data" type="application/json">{{data}}</script>
+<script>
+const $ = (id) => document.getElementById(id), data = JSON.parse($("data").textContent), sounds = data.sounds;
+const WORDS = { yes: "Me gusta", maybe: "Más o menos", no: "No" };
+const LACKS = [[/^file at (\S+) kHz: nothing over (\S+)$/, "archivo de $1 kHz: nada arriba de $2 kHz"], [/^nothing over 12 kHz$/, "nada arriba de 12 kHz"], [/^mono$/, "sin ancho (mono)"], [/^the file ends while it sounds$/, "el archivo se corta mientras suena"], [/^quiet file: peak (\S+) dB$/, "archivo bajito: pico de $1 dB"], [/^one recording$/, "una sola grabación"], [/^silent$/, "en silencio"], [/^the engine cannot play it.*$/, "el motor no lo puede tocar"]];
+const FROM = [[/^our library$/, "nuevo, hecho aquí"], [/^our instruments$/, "nuestro"], [/^synth of Walzer$/, "sinte de Walzer"], [/^our effects, general$/, "nuestros efectos, general"], [/^our effects, guardian$/, "nuestros efectos, guardián"]];
+const origin = (text) => FROM.reduce((out, [from, to]) => out.replace(from, to), text);
+const lack = (text) => LACKS.reduce((out, [from, to]) => out.replace(from, to), text);
+const KEY = "sound-machine-library";
+let marks = {}, group = Object.keys(data.groups)[0], sort = null, chosen = null, list = [], source = null, context = null, decoded = new Map(), turn = 0;
+try { marks = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
+const khz = (v) => (v == null ? "" : v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Math.round(v)} Hz`);
+const COLUMNS = [
+  ["bright", "Brillo", (s) => khz(s.bright)], ["air", "Aire", (s) => (s.air == null ? "" : `${Math.round(s.air)} dB`)],
+  ["length", "Dura", (s) => (s.length == null ? "" : s.length < 1000 ? `${s.length} ms` : `${(s.length / 1000).toFixed(1)} s`)],
+  ["pitch", "Nota", (s) => (s.range ? s.range.replace(" ", " a ") : s.pitch ? `${note(s.pitch)}` : "")],
+  ["width", "Ancho", (s) => (s.loud == null ? "" : s.width == null ? "mono" : `${Math.round(s.width)} dB`)], ["loud", "Nivel", (s) => (s.loud == null ? "" : `${Math.round(s.loud)}`)],
+  ["uses", "Usos", (s) => s.uses ?? ""],
+];
+function note(hz) { const m = Math.round(69 + 12 * Math.log2(hz / 440)); return `${["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"][((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`; }
+
+function make(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) name in node && name !== "list" ? (node[name] = value) : node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+function heads() {
+  $("heads").replaceChildren(make("th"), make("th", {}, "Sonido"), ...COLUMNS.map(([key, label]) => {
+    const button = make("button", { onclick: () => { sort = sort?.key === key ? (sort.down ? { key } : null) : { key, down: true }; draw(); } }, label + (sort?.key === key ? (sort.down ? " ↓" : " ↑") : ""));
+    if (sort?.key === key) button.setAttribute("aria-sort", sort.down ? "descending" : "ascending");
+    return make("th", { className: ["air", "loud", "pitch"].includes(key) ? "wide" : "" }, button);
+  }), make("th", {}, "Tu veredicto"));
+}
+function groups() {
+  $("groups").replaceChildren(...Object.entries(data.groups).map(([key, label]) => {
+    const all = sounds.filter((s) => s.group === key), done = all.filter((s) => marks[s.call]).length;
+    const button = make("button", { onclick: () => { group = key; chosen = null; draw(); scrollTo(0, 0); } }, `${label} ${done ? `${done}/` : ""}${all.length}`);
+    button.setAttribute("aria-pressed", key === group);
+    return button;
+  }));
+}
+function draw() {
+  const text = $("find").value.trim().toLowerCase(), show = $("show").value;
+  list = sounds.filter((s) => (text ? `${s.call} ${s.from} ${s.note ?? ""}`.toLowerCase().includes(text) : s.group === group))
+    .filter((s) => ({ all: true, ours: /^our (library|instruments)$/.test(s.from), used: s.uses > 0, unused: s.uses === 0, lacks: s.lacks.length > 0, unmarked: !marks[s.call], yes: marks[s.call] === "yes" })[show]);
+  if (sort) list = list.toSorted((a, b) => ((a[sort.key] ?? -Infinity) - (b[sort.key] ?? -Infinity)) * (sort.down ? -1 : 1));
+  groups(); heads();
+  $("rows").replaceChildren(...list.map((sound) => {
+    const row = make("tr", { onclick: () => play(sound) },
+      make("td", {}, make("button", { ariaLabel: `Oír ${sound.call}` }, "▶")),
+      make("td", {}, sound.call, make("small", {}, [sound.note, origin(sound.from), sound.score ? `de ${sound.score.replace(/^.*\/|\.js$/g, "")}` : "", sound.takes > 1 ? `${sound.takes} grabaciones` : ""].filter(Boolean).join(" · ")), ...(sound.lacks.length ? [make("small", { className: "lacks" }, sound.lacks.map(lack).join(" · "))] : [])),
+      ...COLUMNS.map(([key, , shown]) => make("td", { className: ["air", "loud", "pitch"].includes(key) ? "wide" : "" }, String(shown(sound)))),
+      make("td", {}, make("span", { className: "marks" }, ...Object.entries(WORDS).map(([mark, word]) => {
+        const button = make("button", { onclick: (event) => { event.stopPropagation(); chosen = sound; give(mark); } }, word);
+        button.dataset.mark = mark;
+        button.setAttribute("aria-pressed", marks[sound.call] === mark);
+        return button;
+      }))));
+    sound.row = row;
+    row.classList.toggle("now", sound === chosen);
+    return row;
+  }));
+  if (!list.length) $("rows").append(make("tr", {}, make("td"), make("td", { className: "dim" }, "No hay sonidos con ese filtro.")));
+}
+async function play(sound) {
+  const mine = ++turn;
+  chosen?.row?.classList.remove("now");
+  chosen = sound;
+  sound.row?.classList.add("now");
+  sound.row?.scrollIntoView({ block: "nearest" });
+  context ??= new AudioContext();
+  if (context.state === "suspended") context.resume();
+  stop();
+  if (!sound.audio) return void ($("said").textContent = `${sound.call} está en silencio.`);
+  if (!decoded.has(sound)) decoded.set(sound, context.decodeAudioData(Uint8Array.from(atob(sound.audio), (c) => c.charCodeAt(0)).buffer));
+  let buffer;
+  try { buffer = await decoded.get(sound); } catch { return void ($("said").textContent = `Este navegador no pudo abrir ${sound.call}.`); }
+  if (mine !== turn) return;
+  // The clip is at 0.89 of full scale. "Even" brings its loudest 0.1 s to one same level; without it, the file as it comes.
+  const gain = context.createGain(), up = Math.min(-1 - sound.peak, 18), even = Math.min(0, -16 - (sound.loud + up));
+  gain.gain.value = 10 ** (($("even").checked ? even : -up) / 20);
+  source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(gain).connect(context.destination);
+  const playing = source;
+  source.onended = () => { sound.row?.classList.remove("playing"); if (source === playing) source = null; };
+  source.sound = sound;
+  source.start();
+  sound.row?.classList.add("playing");
+  $("said").textContent = sound.call;
+}
+function stop() { if (!source) return; source.sound.row?.classList.remove("playing"); source.onended = null; source.stop(); source = null; }
+function give(mark) {
+  if (!chosen) return;
+  if (marks[chosen.call] === mark) delete marks[chosen.call]; else marks[chosen.call] = mark;
+  try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch {}
+  for (const button of chosen.row?.querySelectorAll(".marks button") ?? []) button.setAttribute("aria-pressed", marks[chosen.call] === button.dataset.mark);
+  groups();
+}
+const verdict = () => Object.entries(WORDS).map(([mark, word]) => {
+  const parts = Object.entries(data.groups).map(([key, label]) => [label, sounds.filter((s) => s.group === key && marks[s.call] === mark).map((s) => s.call)]).filter(([, calls]) => calls.length);
+  return parts.length ? `${word}\n${parts.map(([label, calls]) => `- ${label}: ${calls.join(", ")}`).join("\n")}` : "";
+}).filter(Boolean).join("\n\n");
+$("copy").onclick = async () => {
+  const text = verdict();
+  if (!text) return void ($("said").textContent = "Todavía no marcas ningún sonido.");
+  try { await navigator.clipboard.writeText(`Sonidos, mi veredicto\n\n${text}`); $("said").textContent = "Copiado. Pégalo en el chat."; }
+  catch { const area = make("textarea", { value: text }); document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); $("said").textContent = "Copiado. Pégalo en el chat."; }
+};
+$("find").oninput = $("show").onchange = draw;
+addEventListener("keydown", (event) => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) && event.target.type !== "checkbox" || event.metaKey || event.ctrlKey || event.altKey) return;
+  const at = list.indexOf(chosen);
+  if (event.key === "ArrowDown") play(list[Math.min(list.length - 1, at + 1)]);
+  else if (event.key === "ArrowUp") play(list[Math.max(0, at - 1)]);
+  else if (event.key === " " && event.target.tagName !== "BUTTON") { if (source) stop(); else if (chosen) play(chosen); }
+  else if ("123".includes(event.key)) give(Object.keys(WORDS)[event.key - 1]);
+  else return;
+  event.preventDefault();
+});
+draw();
+</script>
+</body>
+</html>
