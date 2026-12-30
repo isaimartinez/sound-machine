@@ -108,4 +108,5 @@ Only now. The steps are in the remix method; these are the decisions.
 
 - Add to `docs/remix-method.md` what it taught, as its last section says, without names, lyrics or notes. Correct this file where the order or a gate did not work.
 - The song, its score and its log go to the private repository `0xisai`. Agree with the session that keeps that profile, and ask before pushing.
+- Keep the separate sounds, the places of the voice and the score of the final version until its video is approved: the drawings start on them.
 - Tell the owner how many rounds each phase took.
