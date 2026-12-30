@@ -72,6 +72,10 @@ Agree with the session that keeps that profile before writing, use your own work
 - **Never:** a melody, a chord sequence, a lyric, separated audio, or the score of the remake.
 - What the owner has not said is marked as our reading.
 
+## If they want a remix of ours
+
+Read [remix-method.md](../../../docs/remix-method.md) whole, before separating anything: its first question, which phrase of the voice cannot be missing, is asked at the start. When the remix is approved, or stops, add what it taught there.
+
 ## At the end
 
 Tell them, in Spanish and point by point: which bars to compare first, what did not pass, how many rounds it took, and what of the song we could use. Give the library the sounds that are worth keeping, with the limits of step 4. Then delete only the temporary files that you made, and keep `original/`, `palette.md`, `score.js`, `rows.json`, the page and the approved `parts/`.

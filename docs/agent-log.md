@@ -264,3 +264,8 @@
 - A cap on each jump was tried too and is worse: at 6, 8 and 12 dB it broke between two and four songs that were right.
 - A choir of ours behind a narration was shown as "Voice on synth", switched off and out of the mix. The code took everything of ours in the voice row for a copy of the voice.
 - `sm apart` trusted the list of the separated parts without looking for them. After somebody deleted the parts to make room, it failed with an error of the sound library. Now it separates again, and keeps what was corrected by hand.
+
+## 2026-12-29: what the remixes taught, in one place
+
+- The owner asked for it: "ve documentando lo que vamos aprendiendo de hacer remixes pardiendo de una cancion original y un remix". It was in the logs of three sessions, and it is now in [remix-method.md](remix-method.md), each lesson with the remix it comes from.
+- The logs keep the lyrics, the names and the notes, and they stay where they were. Here there is only how it was made.

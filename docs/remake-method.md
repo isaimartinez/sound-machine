@@ -187,13 +187,7 @@ Say which bars to compare first and what is known to be different, in plain word
 
 ## If the owner asks for a remix after it
 
-A remix is another work, with its own score, and it was done once (2026-12-29, four rounds, the last one chosen). It uses the separated voice, so it is private too ([decisions.md](decisions.md)). What helped:
-
-- **Ask which phrase of the voice cannot be missing.** It was worth more than any measure.
-- **Two short sketches, far apart,** as two versions in one page. The owner joined them, and that was the way in.
-- **A cut of the voice ends before the next one starts,** and the last word dies away. Cuts 44 ms too long were heard as a glitch.
-- **Compare the tune and the bass with every reference, without the voice,** before showing it, and again in the last version.
-- **The taste check helps by single traits and not by its total.** It said that the lows stayed in the breaks and that the last drop was no bigger than the first. Both were changed and the owner chose that version, but the total distance had gone up.
+A remix is another work, with its own score. It has a method of its own, from the ones made so far: [remix-method.md](remix-method.md). It uses the separated voice, so it is private too ([decisions.md](decisions.md)).
 
 ## Before the owner hears the first version
 
