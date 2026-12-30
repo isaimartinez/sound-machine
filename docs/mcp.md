@@ -50,6 +50,10 @@ out/view/<song>/v1-v2.html        the pages
 - `render`, `check` and `view` run in a process of their own, one at a time. When a call is cancelled, or the session ends, the process is killed with what it had started, and its files go.
 - Measured on one Mac with a song of 2:49 and 19 parts: `render` 27 s, `check` 45 s, `view` 34 s. A sign of life goes out every 5 seconds, for clients that stop waiting.
 
+## If a drop grows
+
+`check` gives the loudness of each section of the finished audio. It warns when a drop is less than 1.5 dB over the section before it, or under -14 LUFS. In three approved songs, nine drops grow from 1.8 to 5.4 dB and are from -13.2 to -11.8 LUFS. A calm or a steady piece can go without it, and the warning says so: it is not a fault.
+
 ## If something covers the melody
 
 `check` splits the sound of each part in 24 bands, every 0.1 s, and looks at the band where the melody stands out most over all the rest. The number of a section is the middle of its moments.
@@ -61,5 +65,7 @@ out/view/<song>/v1-v2.html        the pages
 | Under -6 | Covered |
 
 The limits come from a few scores whose verdict is known: the hum of an approved song is from 5 to 12 dB in front, a harp that the owner thought was missing is at -15, and a bowed tune that needed help, from -6 to -13. The plain level does not work: a melody that is heard can be 8 dB under a wall of chords, because the body of the chords is lower.
+
+A part that is short and falls at the end of its section is measured too.
 
 It is few scores and one listener. The melody is known by the name of its track (lead, melody, hook, hum, voice), or because the session says it.

@@ -12,6 +12,7 @@ import { hashOf } from "./export.mjs";
 import { PROGRAM, WORK } from "./folders.mjs";
 import { runJob } from "./job.mjs";
 import { checkFinal, loadAssets } from "./licenses.mjs";
+import { noteName } from "./measure.mjs";
 import { addVerdict, fileOf, ownFolder, saveVersion, songName, songs, verdictsOf, versionsOf } from "./songs.mjs";
 import { PANEL } from "./view.mjs";
 
@@ -79,17 +80,31 @@ async function sounds({ role, words = "" }) {
 
 // ---------------------------------------------------------------- scores
 
+/** What has no registered licence, as the score says it: `"grand" on A#4 C5`. The files of the recordings say nothing to who wrote it. */
+function unregistered({ score }, list, assets) {
+  const known = new Set(assets.filter(({ use }) => use === "final").map(({ sha256 }) => sha256)), bad = new Set(list.filter(({ sha256 }) => !known.has(sha256)).map(({ name }) => name)), found = new Map();
+  for (const { src, note } of score.events) {
+    if (!bad.has(src.sample)) continue;
+    const name = score.assets[src.sample]?.name ?? src.sample;
+    if (!found.has(name)) found.set(name, new Set());
+    if (Number.isFinite(note)) found.get(name).add(Math.round(note));
+  }
+  return [...found].map(([name, notes]) => `"${name}"${notes.size ? ` on ${[...notes].sort((a, b) => a - b).map((n) => noteName(440 * 2 ** ((n - 69) / 12))).join(" ")}` : ""}`).join(", ");
+}
+
 async function save({ song, score }) {
   songName(song);
   if (!score.trim()) throw new Error("The score is empty.");
   if (score.length > LONGEST) throw new Error(`The score has ${score.length} letters, and the most is ${LONGEST}.`);
   if ((declaration(score, "type") ?? "track") !== "track") throw new Error('Only songs are made here: write "// @type track".');
   const compiled = await compileSource(score), { beats } = declared(compiled); // code of others: isolated, or not at all
-  let unknown = "";
+  let unknown = "", list = [], assets = [];
   try {
-    checkFinal(await recordings(compiled.sources), await loadAssets());
+    [list, assets] = await Promise.all([recordings(compiled.sources), loadAssets()]);
+    checkFinal(list, assets);
   } catch (error) {
-    if (error.check) throw new Error(`${error.message}. Nothing without a registered licence is used: choose another one with the tool "sounds". An acoustic instrument may have some notes registered and others not.`);
+    const names = error.check && unregistered(compiled, list, assets);
+    if (error.check) throw new Error(`Not saved. ${names ? `These have no registered licence: ${names}` : error.message}. Nothing without one is used. Choose another sound with the tool "sounds": all that it shows can be used, on every note.`);
     unknown = `\nThe recordings could not be downloaded, so their licences are not checked yet; render will do it. ${error.message}`;
   }
   const { version, path } = await saveVersion(song, score);
@@ -157,7 +172,7 @@ async function view({ song, versions }, { signal }) {
   for (const version of wanted) list.push({ file: (await fileOf(songName(song), version)).path, label: `v${version}` });
   const target = join(await ownFolder("out", "view", song), `${wanted.map((n) => `v${n}`).join("-")}.html`);
   const { bytes } = await runJob("view", { list, target }, { signal });
-  return `${target}\n${(bytes / 1e6).toFixed(1)} MB, with ${list.map(({ label }) => label).join(", ")}. The user opens it in a browser${bytes > PANEL ? "; it is too big for the file pane of the Claude app" : ""}. It plays the song, turns each part on and off, and copies the exact moment of what they point at.\nNow ask for their verdict and wait.`;
+  return `${target}\n${(bytes / 1e6).toFixed(1)} MB, with ${list.map(({ label }) => label).join(", ")}. The user opens it in a browser${bytes > PANEL ? `; it is too big for the file pane of the Claude app${list.length > 1 ? ", so also make a page with only the new version" : ""}` : ""}. It plays the song, turns each part on and off, and copies the exact moment of what they point at.\nNow ask for their verdict and wait.`;
 }
 
 // ---------------------------------------------------------------- the list

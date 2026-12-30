@@ -15,6 +15,11 @@ const MELODY = /lead|melod|hook|hum|tune|theme|sing|voice/i;
  * a harp that the owner thought was missing, at -15; a bowed tune that needed help, from -6 to -13.
  */
 export const CLEAR = { front: 0, covered: -6, lost: -10 };
+/**
+ * What the drops of three approved songs measure (2026-12-29), nine drops: from 1.8 to 5.4 dB over the section before, and from -13.2 to
+ * -11.8 LUFS. A sketch that the owner found decent, and no more, grew 0.4 dB and was at -14.7.
+ */
+export const DROP = { grows: 1.5, least: -14 };
 const dB = (power) => 10 * Math.log10(power);
 const mean = (list) => (list.length ? list.reduce((sum, v) => sum + v, 0) / list.length : 0);
 
@@ -53,19 +58,21 @@ export async function partLevels({ score, groups, beats, part }, melody) {
   const sections = beats.sections.map(({ name, start, end }) => ({ name, bars: [start, Math.min(end, beats.bars.length * bar * 1000)].map((ms) => +(ms / 1000 / bar).toFixed(2)).join("-"), from: Math.ceil(start / 100), to: Math.max(Math.ceil(start / 100) + 1, Math.floor((end - 400) / 100) + 1) }));
   // A section where only the echo of a part is left is one where it does not play.
   const plays = (tracks) => beats.sections.map(({ start, end }) => score.events.some(({ track, t, d, p = {} }) => tracks.includes(score.tracks[track].name) && (p.gain ?? 1) > 0 && (p.velocity ?? 1) > 0 && t * 1000 < end - 50 && (t + d) * 1000 > start + 50));
+  // The windows of the bands are short: with them, a fill in the last beat of a section is heard too.
+  const near = sections.map(({ from }, i) => ({ from, to: Math.max(from + 1, Math.floor((beats.sections[i].end - 85) / 100) + 1) }));
   const windows = ({ from, to }) => Array.from({ length: Math.max(0, Math.min(to, last) - from) }, (_, i) => from + i);
 
   /** For each section, the middle of `best band against the rest` over the moments where these tracks sound together. */
   const clear = (tracks) => {
     const own = whole.map((_, i) => Array.from({ length: BANDS }, (_, b) => tracks.reduce((sum, name) => sum + heard[name].bands[i][b], 0)));
     const total = own.map((power) => power.reduce((a, b) => a + b, 0)), top = total.reduce((a, b) => Math.max(a, b), 0), playing = plays(tracks);
-    return sections.map((section, s) => {
+    return near.map((section, s) => {
       if (!playing[s]) return null;
       const list = windows(section).filter((i) => total[i] > top * TAIL).map((i) => {
         const strong = Math.max(...own[i]) * STRONG;
         return Math.max(...own[i].map((power, b) => (power >= strong ? dB(power / Math.max(whole[i][b] - power, power * 1e-6)) : -Infinity)));
       });
-      return list.length > 1 ? list.sort((a, b) => a - b)[list.length >> 1] : null;
+      return list.length ? list.sort((a, b) => a - b)[list.length >> 1] : null;
     });
   };
   const parts = Object.entries(groups).flatMap(([group, tracks]) => tracks.map((name) => {
@@ -79,7 +86,27 @@ export async function partLevels({ score, groups, beats, part }, melody) {
   return { sections, parts, melody: tracks.length ? { tracks, clear: clear(tracks) } : null };
 }
 
-/** The same for a session to read. */
+/** The loudness of each section of the finished audio, in LUFS: [{ name, bars, lufs }]. Only windows that are whole inside it. */
+export function sectionLoudness(audio, beats) {
+  const all = powers(audio, LOUDNESS), bar = 240000 / beats.bpm;
+  return beats.sections.map(({ name, start, end }) => {
+    const power = mean(all.slice(Math.ceil(start / 100), Math.max(Math.ceil(start / 100) + 1, Math.floor((end - 400) / 100) + 1)));
+    return { name, bars: [start, Math.min(end, beats.bars.length * bar)].map((ms) => +(ms / bar).toFixed(2)).join("-"), lufs: power > 1e-7 ? dB(power) - 0.691 : null };
+  });
+}
+
+/** The same for a session to read, and what it says of the drops. */
+export function growthText(sections) {
+  const lines = [`Loudness of each section, in LUFS: ${sections.map(({ name, bars, lufs }) => `${name} ${bars}: ${lufs === null ? "silent" : lufs.toFixed(1)}`).join("; ")}`];
+  const drops = sections.flatMap((one, i) => (one.name === "drop" && one.lufs !== null ? [{ ...one, before: sections[i - 1] }] : []));
+  const flat = drops.filter(({ lufs, before }) => before && before.name !== "drop" && before.lufs !== null && lufs - before.lufs < DROP.grows), quiet = drops.filter(({ lufs }) => lufs < DROP.least);
+  const bars = (list) => list.map((one) => one.bars).join(", ");
+  if (flat.length) lines.push(`THE DROP HARDLY GROWS: ${flat.map((one) => `${one.bars} is ${(one.lufs - one.before.lufs).toFixed(1)} dB over the ${one.before.name}`).join("; ")}. In approved songs it is from 2 to 5. Make what comes before it thinner, in its lows first, or give the drop more. Leave it only if the piece is calm or steady on purpose.`);
+  if (quiet.length) lines.push(`Quiet drop: ${bars(quiet)}. In approved songs it is from -13 to -12 LUFS. Raise master.gain, unless the piece is calm on purpose.`);
+  return lines.join("\n");
+}
+
+/** What partLevels() gives, for a session to read. */
 export function levelsText({ sections, parts, melody }) {
   const said = (value) => (value === null ? "-" : Math.round(value).toString()), wide = Math.max(...parts.map(({ name }) => name.length));
   const heads = sections.map(({ name, bars }) => `${name} ${bars}`), row = (name, cells) => `${name.padEnd(wide)}  ${cells.map((cell, i) => cell.padStart(heads[i].length)).join("  ")}`;

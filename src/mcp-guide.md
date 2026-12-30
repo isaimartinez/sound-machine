@@ -74,7 +74,7 @@ What you write after an instrument wins over what it had.
 - Adding a synth with `unison` or a random value can change how the others start, and so a part that the user had approved. Add new tracks at the end, keep the same `seed`, and show the new version beside the old one.
 - A list such as `<a b c>` turns around every three bars. Its bars count from the start of the song, not from where the part enters.
 - Silence is a fault over 0.3 s at the start, over two beats in the middle and over 1.5 s at the end.
-- From -16 to -8 LUFS, with a true peak under -1 dB: set `master.gain` for the first, and keep `ceiling` near -2.8. If the limiter never rests, lower the gain of the tracks.
+- `check` fails out of -16 to -8 LUFS, or with a true peak over -1 dB. **Aim for -14 to -12.5** with `master.gain`, and keep `ceiling` near -2.8; a calm piece can be lower. If the limiter never rests, lower the gain of the tracks.
 
 ## What has worked, with one listener
 
@@ -89,6 +89,7 @@ Evidence, and not rules:
 - **An intro needs chords that change,** and something that opens.
 - **A bass under 32 Hz is lost.** Keep its roots from C1 up, about 33 Hz.
 - **A drum that rings high sounds metallic.** Choose a short and dry one.
+- **A drop is louder than what comes before it.** Those of the approved songs grow from 2 to 5 dB. Keep the build thin: its lows out, its drums light, and the chords under those of the drop. `check` says how much each one grows.
 - **For one section to be bigger, leave room in the limiter.** If everything is pushed, all the drops measure the same.
 - **Every part is there for something.** If `check` says that one is hardly heard, raise it or take it out.
 

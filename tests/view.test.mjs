@@ -77,6 +77,11 @@ test("a page too big for the file pane is made smaller only if that makes it fit
   assert.equal(never.bytes, whole.bytes);
   const [a, b] = await Promise.all([target, join(folder, "less.html")].map(async (file) => dataOf(await readFile(file, "utf8"))));
   assert.deepEqual(a, b);
+
+  // A whole song of many components does not fit with that either: there is one more size, with the same data.
+  const smallest = join(folder, "smallest.html"), least = await viewScore(score, smallest, { panel: less.bytes - 1 });
+  assert.ok(least.bytes < less.bytes, `${least.bytes} of ${less.bytes}`);
+  assert.deepEqual(dataOf(await readFile(smallest, "utf8")), a);
 });
 
 test("several versions go in one page: each with its data, as loud as the quietest, and with the audio they share only once", async () => {

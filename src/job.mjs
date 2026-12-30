@@ -24,8 +24,9 @@ const JOBS = {
     const { checkFolder } = await import("./check.mjs"), { open } = await import("./engines/index.mjs"), { levelsText, melodyOf, partLevels } = await import("./part-levels.mjs");
     const song = (await open(file)).components();
     melodyOf(song.groups, melody); // a wrong name is said at once, and not after the checks
-    const [results, levels] = await Promise.all([checkFolder(target), partLevels(song, melody)]);
-    return { results, levels: levelsText(levels) };
+    const { readPcm } = await import("./audio.mjs"), { growthText, sectionLoudness } = await import("./part-levels.mjs");
+    const [results, levels, sections] = await Promise.all([checkFolder(target), partLevels(song, melody), readPcm(join(target, "audio.wav")).then((audio) => sectionLoudness(audio, song.beats))]);
+    return { results, levels: `${growthText(sections)}\n\n${levelsText(levels)}` };
   },
   async view({ list, target }, folder) {
     const { viewScore } = await import("./view.mjs");

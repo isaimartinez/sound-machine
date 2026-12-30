@@ -26,11 +26,15 @@ export function versionOf(text) {
 export async function viewScore(scores, target, options = {}) {
   const list = [scores].flat().map((score) => (typeof score === "string" ? { file: score } : score)), several = list.length > 1;
   target ??= pageFor(list[0].file, several);
-  const versions = [], audios = new Map(), small = [];
+  const versions = [], audios = new Map(), small = [], smallest = [];
   for (const { file, label } of list) {
-    const { song, sounds, lufs } = await readSong(file, options, several);
+    const { song, sounds, lufs } = await readSong(file, options, several, (options.panel ?? PANEL) / list.length);
     // Versions of one song share most of their components: each audio goes in the page once.
-    for (const { audio, less } of sounds) if (!audios.has(audio)) small[audios.size] = less, audios.set(audio, audios.size);
+    for (const { audio, less, least } of sounds) {
+      if (audios.has(audio)) continue;
+      small.push(less), smallest.push(least);
+      audios.set(audio, audios.size);
+    }
     versions.push({ ...song, label: label ?? song.title, lufs, audio: sounds.map(({ audio }) => audios.get(audio)) });
   }
   const names = versions.map(({ label }) => label), twice = names.find((name, i) => names.indexOf(name) < i);
@@ -42,7 +46,7 @@ export async function viewScore(scores, target, options = {}) {
     delete song.lufs;
   }
 
-  return writePage(versions, [...audios.keys()], small, target, options.panel);
+  return writePage(versions, [...audios.keys()], small, target, options.panel, smallest);
 }
 
 /** `small` and `least` are the same audios, less heavy each time, for a page that would not fit in the file pane. */
@@ -58,8 +62,8 @@ export async function writePage(versions, audios, small, target, panel = PANEL, 
   return { target, bytes: Buffer.byteLength(html), versions: versions.map(({ label }) => label), tracks: versions[0].tracks.length, hits: versions[0].tracks.reduce((n, { hits }) => n + hits.length, 0) };
 }
 
-/** What the page needs of one score: its data, and its audios as text, the mix first, each also `less` heavy. `light` is for a mix that shares the page. */
-async function readSong(file, options, light) {
+/** What the page needs of one score: its data, and its audios as text, the mix first, each also `less` heavy. `light` is for a mix that shares the page, and `room` is its part of the page, in bytes. */
+async function readSong(file, options, light, room) {
   const job = await open(file, options);
   if (job.type === "sfx") throw new Error("A sound effect has no components to show: it is one sound, with no tempo and no tracks. Use sm render and listen to its WAV files.");
   if (!job.components) throw new Error("This score points at a finished audio, which has no components to show. sm view needs a score written in code.");
@@ -67,14 +71,15 @@ async function readSong(file, options, light) {
   const song = songData(basename(file).replace(/\.\w+$/, ""), { ...job, score, groups, beats });
   const wrong = misplaced(song, beats);
   if (wrong.length) throw new Error(`The page would not agree with beats.json:\n${wrong.join("\n")}`);
-  return withAudio(song, mix, ({ name }) => part(name), light, undefined, undefined, !light);
+  return withAudio(song, mix, ({ name }) => part(name), light, undefined, undefined, !light, room);
 }
 
 /**
  * The song with its levels, and its audios as text. `mix` and `part(track)` give { left, right } at 48 kHz. `lightest` is for the
- * smaller copy of each component, as an option of ffmpeg. `least` is for one more copy of the mix, the smallest.
+ * smaller copy of each component, as an option of ffmpeg. `least` is for one more copy of the mix, the smallest. If the smaller
+ * copies do not fit in `room`, as with a whole song of many components, each component gets one more, the smallest, without what is over 15 kHz.
  */
-export async function withAudio(song, mix, part, light, lightest = "5", least, even = true) {
+export async function withAudio(song, mix, part, light, lightest = "5", least, even = true, room = Infinity) {
   const frames = Math.round(song.seconds * RATE), sum = new Float32Array(frames);
   const [whole, ...monos] = await Promise.all([
     mix().then(async (audio) => ({ audio, lufs: voiceBand(audio).lufs, level: levels(audio), power: power(audio), regions: [[0, 0, audio.left.length / RATE]], texts: await both(marked([audio.left, audio.right]), ["-b:a", light ? "192k" : "320k"], ["-b:a", "192k"], least && ["-b:a", least]) })),
@@ -93,8 +98,10 @@ export async function withAudio(song, mix, part, light, lightest = "5", least, e
   const parts = await Promise.all(monos.map(async ({ mono, level }) => {
     if (moving) mono = mono.map((v, i) => v * (moving[i] ?? 0));
     const peak = Math.max(peakOf(mono), 1e-6), { regions, packed } = pack(mono, peak);
-    return { level, peak, regions, texts: await both(marked([packed]), ["-q:a", "4"], ["-q:a", lightest]) };
+    return { level, peak, regions, packed, texts: await both(marked([packed]), ["-q:a", "4"], ["-q:a", lightest]) };
   }));
+  const heavy = [whole, ...parts].reduce((bytes, { texts }) => bytes + texts.less.length, 0) > room * 0.9; // the rest of the page is its data
+  if (heavy) await Promise.all(parts.map(async ({ packed, texts }) => { texts.least = await mp3(marked([packed]), ["-q:a", "8"]); }));
   if (moving) for (let i = 0; i < frames; i++) sum[i] *= moving[i];
   song.level = whole.level;
   song.regions = whole.regions;
