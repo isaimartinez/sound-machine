@@ -9,7 +9,7 @@ The order to work in, and where to stop, is the skill [remix-two-songs](../.clau
 | --- | --- | --- | --- |
 | 1 | `ref-6`, the original, and `ref-7`, its remix | Approved, 2026-12-29 | 4 |
 | 2 | `ref-8` and `ref-9`, one song in two languages, and `ref-10`, for its voice | Approved, 2026-12-29 | 8 |
-| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Both remakes approved; eight sketches heard, none chosen | 3 so far |
+| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Both remakes approved; 14 sketches heard, none chosen | 5 so far |
 
 The words in quotes are the owner's. Lyrics, titles and artists are not here; the log of each remix, with its scores, is in the private repository `0xisai`.
 
@@ -71,7 +71,12 @@ The order is the owner's, said during remix 3: "primero definimos el taste y la 
 
 Take both apart, write what the owner likes and the table above, choose the sounds of each song, and only then the scores, with [remake-method.md](remake-method.md). Do not leave it for later: in remix 2 the first sketch was begun before the third song was remade, the owner stopped it ("tienes que hacer el remade de lo que te paso para que logres comprender las canciones"), and rejected it when they heard it. In remix 3 the sketches were sent before the remakes, and they said it again: "eso es lo primero que tienes que hacer".
 
-### 3. Choose the takes of the voice
+### 3. Write down what the voice says, and choose the takes
+
+- **The transcript comes first, right after the separation.** It is a step that the owner calls fundamental: "de las cosas fundamentales es sacar el transcript para entender lo que dice la voz y no cortar palabras por equivocación".
+  In remix 3 a phrase was cut in five by its loudness. For four rounds its last word was missing wherever that piece was used. Between the pieces 0.08 to 0.15 s were lost, once inside a word, and that was still there in the fifth: "me duele que en el drop sigues cortando la voz".
+- Words with their times, read whole and checked by the audio. Where a word is in doubt, ask the owner. It is somebody else's lyric, so it stays out of git.
+- **Whole takes, with their edges in real silences.** A check that fails when an edge falls while the voice sings found the faults of three sketches of that round. It goes by loudness, and it is not in the tool yet. Words cut as rhythm are cut on purpose, at the edges of the word or of the syllable.
 
 - List every time that the key phrase is sung, in both files, with its bar. The last ones are often louder, and some have less music leaking under them.
 - **Take it where nothing plays under it.** A take with the noise of a rise behind it cannot be cleaned.
@@ -137,6 +142,7 @@ From remix 2, and only from it:
 ### 8. Before showing it, and after it is approved
 
 - [ ] The tune and the bass compared with **every** reference, without the voice. The bass is often too simple to tell: say so, and ask for the ear.
+- [ ] Every phrase has its first and its last word, whole, by the transcript. Every edge that is not a cut on purpose falls in a silence.
 - [ ] No cut over another, none cut short, no clicks at the edges. A transcription still reads every spoken phrase.
 - [ ] The voice or the tune in front of the biggest layer of chords, in every drop.
 - [ ] The sixteenths of the drop move. 1 dB was the flat one that was rejected; approved ones move from 3.6 to 10.
