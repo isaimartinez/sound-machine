@@ -6,11 +6,20 @@ description: Make a remix of our own from two songs, an original and somebody el
 # Remix from two songs
 
 An original and a remix of it come in. A third version comes out, ours, with the original voice.
+A third song may come in only for its voice or its way of working, as in remix 2. It is remade whole too.
 The order is the owner's: "primero definimos el taste y la librería de la canción. y despues rehacemos las refs. hasta que esten bien podemos empezar a proponer ideas de lo nuevo".
 
 This file says the order, the gates and when to stop. Read the two recipes whole before starting: [remake-method.md](../../../docs/remake-method.md) for each song, and [remix-method.md](../../../docs/remix-method.md) for ours.
 
-**A draft, not proven.** No remix has been made with it from the start. Phases 1 and 2 come from remakes that the owner approved, but the taste was never written first. Phase 3 comes from two approved remixes and one still open. Say so if they ask, and count the rounds.
+**A draft, not proven.** No remix has been made with it from the start, and the taste was never written first. Say so if they ask, and count the rounds.
+
+It is made of three remixes. In this file, (1), (2) and (3) say from which one each thing comes:
+
+| | Songs | Rounds of the remakes | Rounds of ours | What decided it |
+| --- | --- | --- | --- | --- |
+| 1, approved | `ref-6`, original, and `ref-7`, remix | 0 and 1 | 4 | One phrase, whole and nearly alone, and then its words cut as rhythm |
+| 2, approved | `ref-8` and `ref-9`, one narrated song in two languages, and `ref-10` | 3 for the pair; the third was right in the first | 8 | The narration, a sung line as the hook, and drops that share a tune |
+| 3, open | `ref-11`, original, and `ref-12`, remix | 5 and 3 | 2 so far, none chosen | Not known yet. They love the strings and the voice |
 
 Speak Mexican Spanish with the owner, short and plain. They judge by ear, and you cannot hear: say what you measured, and never that it sounds good.
 
@@ -40,6 +49,7 @@ A gate opens only with their words. Silence, or a check that passes, does not op
    - what the remix changed, by bars: what leads the drop, how it is announced, bass, drums, chords, voice, how the last drop grows;
    - our reading, marked as ours.
 4. **The library.** One `palette.md` for each song (step 4 of the remake method): each role, what it does, our sound for it, what is missing. `npx sm like` first; if nothing is close, make it now. They allow it: "si es necesario inventa nuevos assets".
+   Look also for what plays **behind the voice**, in its own row: in (2) a choir held for the whole song was taken for a leak, and the owner heard that it was missing as soon as the core sound was sent.
 5. **Stop.** Send the core sound of each song, original and ours, in its page. Measure it by one kind of note at a time: how it starts, how it changes, where it is cut. In `ref-11` and `ref-12` the average of the bar was already close, and the owner still heard the wrong sound.
 
 ## Phase 2. The two remakes
@@ -47,6 +57,8 @@ A gate opens only with their words. Silence, or a check that passes, does not op
 Follow the skill `remake-a-song` from its step 5, with each song in its own page.
 
 - The sound that leads the drop gets a round of its own. In `ref-11` it took three of the five.
+- **The original voice is always in "Remade",** also when it is spoken (2): "porque en las remade no hay voz original?".
+- Look for what an average by section hides, because the owner hears it: a transition of a quarter of a second, a silence where our held notes go on, and the main line too loud **under the voice** (2); a line that is already there, very soft, eight bars before it comes in (1); how each note starts, and how late (3).
 - Their words are exact descriptions: "cuerdas vibrantes", "chasquido". Look in the measures for that word.
 - After each round write their words, the bar, what was wrong, what mended it, and the lesson.
 - **Stop.** Ask for both by name, in one line: is `ref-A` right, is `ref-B` right? When they say yes, keep the audio and do not touch them again.
@@ -55,13 +67,33 @@ Follow the skill `remake-a-song` from its step 5, with each song in its own page
 
 Only now. The steps are in the remix method; these are the decisions.
 
-1. **Read `taste.md` again with what they said during the remakes.** The sound that they praised most is the centre of the first sketches. Remix 3 began with concepts instead: five sketches, and none was chosen.
+**No first sketch has been chosen whole, in three remixes,** and what we recommended was rejected once (2). So make them short, and listen for the one thing that they single out. That is how the two approved ones were found: a mix of both sketches (1); the intro of one, and the intro and the drop of the other (2).
+
+1. **Read `taste.md` again with what they said during the remakes.** The sound that they praised most is the centre of the first sketches. Remix 3 began with concepts instead: five sketches, and none was chosen. In (2), after a first one was rejected, they asked to start from the taste of the remix that they had already approved, and both sketches gave something that stayed.
 2. **Fix what is fixed,** and write it: the phrases of the voice, what they singled out, and **the voice at its own speed. Never slower.**
 3. **A library for ours,** with new sounds where the idea asks for them. A sound that follows curves measured on a recording is only for the remake: make another one with the idea and with numbers of our own.
 4. **Two or three sketches of about 30 s,** in one page, far from each other but with that centre in all of them. Say which one you would choose and why.
 5. **Before sending,** compare tune, bass and the top note of held chords with both references, without the voice, and go through the list of step 8 of the remix method.
 6. **When they answer:** what they single out is fixed, and the rest is open. Rejected without a reason: do not mend it, make others.
-7. When they choose, grow the whole song around it, and compare the approved bars again.
+7. **If they like a part but not how it is done,** change only that and send three ways of doing it. In (2) it was the play with the voice over one drop: "ahora los 3 estan bien", and the next version used the three.
+8. When they choose, **grow it by steps,** each one heard: 98 s and then the whole song in (1); 1:36, 1:56, 2:51, 3:19 and 3:31 in (2). After each step compare the approved bars again, part by part.
+
+### The voice
+
+- **The phrase that matters goes whole, almost alone, before the drop.** Then whole again, and then its syllables as rhythm, with holes. It is what they liked most in (1), and it worked again in (2).
+- Cut exactly where a syllable starts, end before the next cut, and let the last one die away. They heard 44 ms of overlap (1), and starts 40 ms late went with a play that did not work (2).
+- **Sung syllables hold in a drop. Spoken words tire:** in (2) all of them went out, one round after another.
+- One speaker at a time. Voices from different recordings get one tone, one loudness and one room **before** anything else (2).
+- A phrase that leads to a drop does not close one (2).
+- With a narration: it starts where its idea starts, with some bars of music before it, and it can be long. They asked for more in two places; before the first drop it went from 18 to 38 s.
+
+### The drops
+
+- **They are a family, and each one does something else.** In (1) the first opens slowly, the second is heavy and broken, and the last joins both. In (2) the last has a tune of ours and no voice, and the first had to be made again with a hint of that tune: before, "ya no cabe en la canción".
+- The play with the voice is not for all of them (2).
+- Do not wait long inside a drop: one with eight heavy bars before the cut syllables did not work, "no termina de cuajar", and with four it stayed (2).
+- The lows leave 3 to 8 bars before. **Never a dry silence:** something goes on under the last words, a chord, a rise or a tail (2), or the voice itself (1).
+- The last drop measures louder than the first: 1 dB in (1). In (2) each one grows a little, and the end of the last is the loudest.
 
 **What they have not decided is theirs:** the phrase, the feeling, which sketch, when it is finished, and if it is published.
 

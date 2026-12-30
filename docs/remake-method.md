@@ -209,6 +209,11 @@ All of these, or the reason why not, in writing:
 - [ ] Each gesture that repeats was compared in every bar where it comes back, and not only in the first.
 - [ ] The bar before each drop has its low body.
 - [ ] Level and brightness, row against row.
+- [ ] Silences and transitions compared **sixteenth by sixteenth**, not by section. In `ref-9` a burst of noise and a rising note of a quarter of a second were missing before a block, and the owner heard it. In the stops, our held notes went on: `during` stops the new notes and not those already held.
+- [ ] The main line compared **where there is a voice over it**, at its own notes, on each stroke and between strokes. In `ref-9` the total level was right, and each stroke stood 7 to 14 dB over what is between them; in the song, 1 to 3.
+- [ ] The main sound compared **one kind of note at a time**, every few milliseconds: how it starts, how late, how it changes, where it is cut and how it comes back after the kick. In `ref-11` and `ref-12` the average of the bar was within 2 or 3 dB and the owner still heard it wrong.
+- [ ] Hits looked for outside the drums row too: one that is on the grid in every bar is a drum (`ref-12`).
+- [ ] The original voice is in "Remade", also when it talks.
 - [ ] Each line of `check` is mended or has its reason.
 - [ ] The mix was made after the last change of a sound.
 - [ ] The page was opened and tried, and it is under 20 MB.

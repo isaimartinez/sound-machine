@@ -88,7 +88,8 @@ About 30 s each, in one page, with the drop inside. Different in speed, in drums
 - **Compare the bass before sending.** Held roots in the key of the song come out the same as theirs with no intention: in remix 1 the bass of one sketch was 97 % like the original, and after the first change 97 % like the other remix. The chords of the drop were changed twice. The top note of a held chord counts as a tune: in remix 3 one came out too close to `ref-12` only for that.
 - What to expect is a mix of parts, and not a winner: "se puede una mezcla de los 2" in remix 1; the intro of one, and the intro and the drop of the other, in remix 2; only one bass in remix 3.
 - **If they single out one thing, that is what is fixed.** The rest is open again.
-- If they reject one without a reason, do not mend it: make others.
+- If they reject one without a reason, do not mend it: make others. In remix 2 the one that we recommended was rejected like that. The next two started from what the owner had approved in remix 1, and parts of both are in the final song.
+- **If they like a part but not how it is done,** three ways of doing only that. In remix 2, three plays with the voice over the same drop: "ahora los 3 estan bien", and the next version used the three.
 
 ### 5. The play with the voice
 
@@ -114,6 +115,9 @@ Rules, each one from a correction:
 - **What they loved comes back.** The play is in the second drop, and twice in the last one, the second time with the drums of the first drop and the sounds of the second together.
 - **A false drop** before the last one: the phrase alone and, where the hit should be, only the pluck. It is in the approved song; the owner did not speak of it.
 - **The voice does not leave the drops:** in remix 1 it sounds in 75 to 87 % of them.
+- **In steps, each one heard.** Remix 2 went through 34 s, 1:36, 1:56, 2:51, 3:19 and 3:31, and each step brought a correction that a short sketch could not show: the speech, the voices side by side, the drop that no longer fitted.
+- **A drop may go without the voice.** The third of remix 2 has a tune of ours, chopped chords and a bass that answers: "me gustó mucho el drop nuevo". They had asked for something else there.
+- **Do not wait long inside a drop.** The second of remix 2 had eight heavy bars before the cut syllables: "siento no termina de cuajar". With four it stayed.
 - **The drops are a family.** When the last drop of remix 2 got a tune of its own, the first one no longer fitted ("ya no cabe en la canción") until it played a shorter and darker form of it. Hint first, and give the whole at the end.
 - **The last drop is measurably bigger.** With everything pushed into the limiter, all measure the same. In remix 1 it grew when everything else went down 1 dB and only that part got new things: an octave under the tune and a wide snare. In remix 2 each drop is a little louder than the one before, 0.8 and 0.3 dB, and only the last bars have everything.
 - **The lows leave before each drop,** for 3 to 8 bars.
@@ -126,6 +130,8 @@ From remix 2, and only from it:
 - **Make them one before anything else:** the same tone, the same loudness while they speak and the same room. The owner heard that they were different before anything was measured.
 - **A speech starts where its idea starts.** One that began with a pronoun, with nothing before it, came in "de golpe". Leave some bars of music between the drop and the first word.
 - The voice was 6 to 9 dB over the chords.
+- **The speech may be long.** 18 s before the first drop was short for the owner; 38 s stayed. The one in the middle went from 14 to 29 s of words. In the three references it is 60 to 68 s, with words in about half of that time.
+- **Under it, little:** a dark pulse on one note, a low note for each chord and a chord struck once. In the references nothing answers a phrase with a tune: the silence stays open. The voice does not grow, the music comes up to it.
 
 ### 8. Before showing it, and after it is approved
 

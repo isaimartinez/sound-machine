@@ -271,3 +271,4 @@
 - The logs keep the lyrics, the names and the notes, and they stay where they were. Here there is only how it was made.
 - Before closing the session of remix 1 it was read again from start to end. What was missing went to remix-method.md, and how the videos of the viewer were made to [record-the-viewer.md](record-the-viewer.md).
 - The owner asked for a skill of the whole way, two songs in and a better remix out, and set its order. It is `remix-two-songs`: three phases with a gate each. It points to the two methods and does not repeat them. It is written before remix 3 is finished, so its third phase is the weakest.
+- Then the owner asked that the skill carry what the two approved remixes taught, and not only the open one: "que añada la experiencia [de los otros dos], aparte de lo de aquí". Each thing in it now says from which remix it comes.
