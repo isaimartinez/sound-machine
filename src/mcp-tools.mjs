@@ -14,6 +14,7 @@ import { runJob } from "./job.mjs";
 import { checkFinal, loadAssets } from "./licenses.mjs";
 import { noteName } from "./measure.mjs";
 import { addVerdict, fileOf, ownFolder, saveVersion, songName, songs, verdictsOf, versionsOf } from "./songs.mjs";
+import { addressOf } from "./page-server.mjs";
 import { PANEL } from "./view.mjs";
 
 const LONGEST = 1e5; // letters of a score: what Walzer takes
@@ -167,12 +168,18 @@ async function check({ song, version, melody }, { signal }) {
   return `${song} v${n}: ${failed.length ? `${failed.length} of ${ran.length} checks fail.\n${failed.map(({ name, detail }) => `FAIL ${name}: ${detail}`).join("\n")}` : `no technical faults in ${ran.length} checks.`}\n\n${levels}\n\nThis finds faults. It does not say if the song is good: only the user's ear does.`;
 }
 
+/** How the user opens a page of that many bytes. */
+export async function listen(target, bytes) {
+  if (bytes <= PANEL) return "The user opens it in a browser.";
+  return `As a file it is too big for the Claude app, which opens up to ${PANEL / 1e6} MB. From this address it does open, in the Browser pane of the app or in any browser of this computer:\n${await addressOf(target)}\nOpen it there for the user if you can, and give it to them. It works while this session is open; after that, the file opens in a browser.`;
+}
+
 async function view({ song, versions }, { signal }) {
   const wanted = [...new Set(versions?.length ? versions : [(await fileOf(songName(song))).version])], list = [];
   for (const version of wanted) list.push({ file: (await fileOf(songName(song), version)).path, label: `v${version}` });
   const target = join(await ownFolder("out", "view", song), `${wanted.map((n) => `v${n}`).join("-")}.html`);
   const { bytes } = await runJob("view", { list, target }, { signal });
-  return `${target}\n${(bytes / 1e6).toFixed(1)} MB, with ${list.map(({ label }) => label).join(", ")}. The user opens it in a browser${bytes > PANEL ? `; it is too big for the file pane of the Claude app${list.length > 1 ? ", so also make a page with only the new version" : ""}` : ""}. It plays the song, turns each part on and off, and copies the exact moment of what they point at.\nNow ask for their verdict and wait.`;
+  return `${target}\n${(bytes / 1e6).toFixed(1)} MB, with ${list.map(({ label }) => label).join(", ")}. ${await listen(target, bytes)}\nIt plays the song, turns each part on and off, and copies the exact moment of what they point at.\nNow ask for their verdict and wait.`;
 }
 
 // ---------------------------------------------------------------- the list
@@ -195,7 +202,7 @@ export const TOOLS = [
     description: "Looks for technical faults in a rendered version, gives the level of each part in each section, and says if something covers the melody. Passing does not mean that the song is good. It can take some minutes for a whole song." },
   { name: "view", title: "Make the page to listen", run: view,
     input: object({ song: SONG, versions: { type: "array", items: { type: "integer", minimum: 1 }, maxItems: 6, description: "Numbers of the versions, to change between them at the same moment; the last one if left out" } }, ["song"]),
-    description: "Makes a page where the user listens to one or several versions, sees every hit and note, and hears each part alone. Answers its path: give it to the user, because you cannot hear." },
+    description: "Makes a page where the user listens to one or several versions, sees every hit and note, and hears each part alone. Answers its path, and an address if it is too big to open as a file: give it to the user, because you cannot hear." },
   { name: "verdict", title: "Keep what the user said", run: verdict, input: object({ song: SONG, version: VERSION, said: text("What the user said of this version, word for word and in their language", { maxLength: 4000 }) }, ["song", "said"]),
     description: "Keeps what the user said of a version after listening to it. Only their own words: never write one for them." },
 ];

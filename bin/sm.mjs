@@ -13,6 +13,7 @@ sm apart <audio> [--out page.html]   take a finished song apart, in a page like 
                                      --voice also gives two WAV files: the voice alone, and the song without it
                                      --not-voice 1-10,94-103 says that nobody sings in those bars; it is remembered, and "none" forgets it
                                      --bar-at 68.07 says that a bar begins at that second, if the bar line came out wrong; it is remembered, and "none" forgets it
+                                     --serve, here and in view, gives the page an address on this computer until Ctrl+C, for a page over 20 MB
 sm library                           measure every sound that a score may use: library/catalogue.json and a page to listen to them; see docs/library.md
 sm like <audio> --as <kind>          the sounds of ours closest to a short piece of audio, how far each one is and what is different;
                                      kind: kick, snare, clap, hat, cymbal, perc, bass, lead or chord
@@ -63,10 +64,18 @@ async function mcp() {
   return serve();
 }
 
+/** Says how to open a page, and with --serve gives it an address until somebody stops the command. */
+async function listen({ target, bytes }, most, serve) {
+  if (serve) {
+    const { addressOf } = await import("../src/page-server.mjs");
+    console.log(`${await addressOf(target, { hold: true })}\nOnly on this computer, until you stop it with Ctrl+C.`);
+  } else if (bytes > most) console.log(`Over ${most / 1e6} MB: the Claude app does not open it as a file. Open it in a browser, or add --serve and open the address that it gives.`);
+}
+
 async function main() {
   const { values, positionals: [command, target, ...rest] } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, "not-voice": { type: "string" }, "bar-at": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, work: { type: "string" }, help: { type: "boolean", short: "h" } },
+    options: { type: { type: "string" }, out: { type: "string" }, registry: { type: "string" }, seconds: { type: "string" }, intensity: { type: "string" }, voice: { type: "boolean" }, serve: { type: "boolean" }, "not-voice": { type: "string" }, "bar-at": { type: "string" }, as: { type: "string" }, from: { type: "string" }, to: { type: "string" }, notes: { type: "string" }, json: { type: "boolean" }, work: { type: "string" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help || !command) return console.log(HELP);
   if (values.work !== undefined) {
@@ -77,6 +86,7 @@ async function main() {
   if (command === "mcp" && !target) return mcp();
   if (!["new", "render", "check", "view", "apart", "library", "like", "mcp"].includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
   if (!target || (rest.length && command !== "view")) throw new Error(`sm ${command} takes one ${command === "new" ? "name" : "path"}.\n\n${HELP}`);
+  if (values.serve && !["view", "apart"].includes(command)) throw new Error("--serve goes with sm view and sm apart.");
   if (values.voice && command !== "apart") throw new Error("--voice goes with sm apart.");
   if (values["not-voice"] && command !== "apart") throw new Error("--not-voice goes with sm apart.");
   if (values["bar-at"] && command !== "apart") throw new Error("--bar-at goes with sm apart.");
@@ -109,7 +119,7 @@ async function main() {
     const started = performance.now();
     const page = await viewScore([target, ...rest].map(versionOf), values.out && resolve(values.out), options);
     console.log(`${shown(page.target)}: ${page.versions.length > 1 ? page.versions.join(" / ") : `${page.tracks} components, ${page.hits} hits and notes`}, ${(page.bytes / 1e6).toFixed(1)} MB, ${((performance.now() - started) / 1000).toFixed(1)} s`);
-    if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
+    await listen(page, PANEL, values.serve);
   } else if (command === "apart") {
     if (registry ?? options.seconds ?? options.intensity) throw new Error("sm apart takes only an audio file, --out, --voice, --not-voice and --bar-at.");
     const { apartSong } = await import("../src/apart.mjs");
@@ -118,7 +128,7 @@ async function main() {
     console.log(`${shown(page.target)}: ${page.tracks} rows, ${page.hits} marks, ${(page.bytes / 1e6).toFixed(1)} MB. Its parts: ${shown(page.folder)}`);
     if (page.voice) console.log(`The voice, the song without it, and what to know of them:\n${page.voice.map(shown).join("\n")}`);
     for (const problem of page.problems) console.log(`No bars: ${problem}`);
-    if (page.bytes > PANEL) console.log(`Over ${PANEL / 1e6} MB: the file pane of the Claude app does not open it. Open it in a browser.`);
+    await listen(page, PANEL, values.serve);
   } else {
     const { checkFolder, checkScore, isFolder } = await import("../src/check.mjs");
     const path = resolve(target);

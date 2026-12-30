@@ -1,5 +1,5 @@
-// sm mcp: the eight tools of src/mcp-tools.mjs for a session of Claude, over stdin and stdout, with the official SDK. No network, no
-// accounts and no keys. It ends when who started it closes the pipe, and its slow jobs end with it.
+// sm mcp: the eight tools of src/mcp-tools.mjs for a session of Claude, over stdin and stdout, with the official SDK. No accounts, no
+// keys and no network, but for the address on this computer of a page that is too big to open as a file. It ends when who started it closes the pipe, and its slow jobs end with it.
 import { mkdir, realpath } from "node:fs/promises";
 import { Server } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";

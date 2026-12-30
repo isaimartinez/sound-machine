@@ -32,7 +32,7 @@ The songs go to `~/Music/sound-machine`. For another folder, add `--work` and it
 | `open_score` | Reads a version, or lists them with what the user said | The score or the list |
 | `render` | Makes the finished folder of a version, once | Paths, length, loudness and peak |
 | `check` | The checks of `sm check`, and the level of each part in each section | What fails, and if something covers the melody |
-| `view` | The page of `sm view`, with one or several versions | Its path |
+| `view` | The page of `sm view`, with one or several versions | Its path, and an address on this computer if it is over 20 MB |
 | `verdict` | Keeps what the user said, in their words | What was kept |
 
 No answer holds audio or a page. A tool that fails answers why, so that the session can correct it.
@@ -47,6 +47,7 @@ out/view/<song>/v1-v2.html        the pages
 ```
 
 - A name is lowercase words with hyphens, and nothing is written outside the work folder, not even through a link.
+- A page over 20 MB does not open in the Claude app as a file. For those, `view` starts a small server inside `sm mcp`: only on 127.0.0.1, only for those pages, each one behind a random name, and it ends with the session. For a smaller page nothing is started.
 - `render`, `check` and `view` run in a process of their own, one at a time. When a call is cancelled, or the session ends, the process is killed with what it had started, and its files go.
 - Measured on one Mac with a song of 2:49 and 19 parts: `render` 27 s, `check` 45 s, `view` 34 s. A sign of life goes out every 5 seconds, for clients that stop waiting.
 
