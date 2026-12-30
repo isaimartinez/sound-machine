@@ -56,7 +56,7 @@ Go on with the separation while they answer.
 
 ### 2. Take both apart and make both again
 
-With [remake-method.md](remake-method.md). Do not leave it for later: in remix 2 the first sketch was begun before the third song was remade, the owner stopped it ("tienes que hacer el remade de lo que te paso para que logres comprender las canciones"), and rejected it when they heard it.
+With [remake-method.md](remake-method.md). Do not leave it for later: in remix 2 the first sketch was begun before the third song was remade, the owner stopped it ("tienes que hacer el remade de lo que te paso para que logres comprender las canciones"), and rejected it when they heard it. In remix 3 the sketches were sent before the remakes, and they said it again: "eso es lo primero que tienes que hacer".
 
 ### 3. Choose the takes of the voice
 
