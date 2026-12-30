@@ -42,15 +42,25 @@ What the two pairs showed, and two is few:
 | The idea of the drop | From a rhythm in threes to one note that does not change under moving chords | From many short notes that slide to three that climb and one long that breathes with the kick |
 | Way of working | Fills: dense all the time | Takes away: space, and what the kick does to one note |
 
+**What the other remix threw away is free.** `ref-7` dropped the sound that `ref-6` is built on, a pluck in threes, and nobody had answered to it. Our remix 1 is built on that idea with another sound: it is still the song, and it does not come near the other remix.
+
+**One strong idea for each drop is enough.** `ref-7` keeps only the voice, and holds: a call on one note in the first drop, a broken chord in the second. It also makes you wait: its first kick is in bar 27, and in the original it is in bar 5.
+
 **Look for the hole: what neither version does.** In `ref-11` and `ref-12` the phrase of the chorus is only sung over a soft kick, never over a drop. That gave the first idea of our third remix. It is a way to find an idea, not proven to give a good one: the owner did not choose either sketch.
 
 ## The steps
+
+How long remix 1 took, with the waits inside: an hour for both remakes, 20 minutes for their correction, and an hour and a half from the two sketches to the last version.
 
 ### 1. Ask, before anything
 
 1. **Which phrase of the voice cannot be missing?** It was worth more than any measure. In remix 1 the owner said it after hearing the sketches, and it became the centre of the song: now it is asked first. In remix 2 they gave three, with where each one goes.
 2. What do they like of each version, and which sound is its body, in which second?
 3. What feeling? In remix 1 it was uncertainty, and it went into the harmony: the first drop does not start at home and the second never gets there.
+
+**A general question may get no answer.** In remix 1, "what do you like most" and "which sound is its body" were asked twice, for both songs, and never answered. The phrase came by itself when there were two sketches to hear. So ask with something that plays, and do not stop for it.
+
+**Ask in which bar it is.** The owner said "entre 44 y 45 empieza", and it was at 44.73.
 
 Go on with the separation while they answer.
 
@@ -70,6 +80,8 @@ With [remake-method.md](remake-method.md). Do not leave it for later: in remix 2
 
 About 30 s each, in one page, with the drop inside. Different in speed, in drums and in what the voice does, not two shades of one idea.
 
+- Say which one you would choose and why, from what the owner has already liked in other songs. They may still ask for both: "hazme las dos opciones y comparamos".
+- **Compare the bass before sending.** Held roots in the key of the song come out the same as theirs with no intention: in remix 1 the bass of one sketch was 97 % like the original, and after the first change 97 % like the other remix. The chords of the drop were changed twice.
 - What to expect is a mix of parts, and not a winner: "se puede una mezcla de los 2" in remix 1; the intro of one, and the intro and the drop of the other, in remix 2; only one bass in remix 3.
 - **If they single out one thing, that is what is fixed.** The rest is open again.
 - If they reject one without a reason, do not mend it: make others.
@@ -94,7 +106,10 @@ Rules, each one from a correction:
 
 ### 6. Grow the whole song around what was approved
 
-- The approved bars do not change. Write which bar of the sketch each bar of the song comes from.
+- The approved bars do not change. Write which bar of the sketch each bar of the song comes from, **and compare them part by part when the song is made.** In remix 1 that found two faults that nobody had heard yet: the phrase that closes the play was missing, and a choir was almost 4 dB louder than in the part that they loved.
+- **What they loved comes back.** The play is in the second drop, and twice in the last one, the second time with the drums of the first drop and the sounds of the second together.
+- **A false drop** before the last one: the phrase alone and, where the hit should be, only the pluck. It is in the approved song; the owner did not speak of it.
+- **The voice does not leave the drops:** in remix 1 it sounds in 75 to 87 % of them.
 - **The drops are a family.** When the last drop of remix 2 got a tune of its own, the first one no longer fitted ("ya no cabe en la canción") until it played a shorter and darker form of it. Hint first, and give the whole at the end.
 - **The last drop is measurably bigger.** With everything pushed into the limiter, all measure the same. In remix 1 it grew when everything else went down 1 dB and only that part got new things: an octave under the tune and a wide snare. In remix 2 each drop is a little louder than the one before, 0.8 and 0.3 dB, and only the last bars have everything.
 - **The lows leave before each drop,** for 3 to 8 bars.
@@ -115,9 +130,16 @@ From remix 2, and only from it:
 - [ ] The voice or the tune in front of the biggest layer of chords, in every drop.
 - [ ] The sixteenths of the drop move. 1 dB was the flat one that was rejected; approved ones move from 3.6 to 10.
 - [ ] The level of each drop, one beside the other.
+- [ ] A layer that is new in one drop is silent in the others. In remix 1 it sounded in all of them, and it was found before sending.
 - [ ] The page opened and tried, everything in the same page as before.
 
+**Ask for each page by its name.** The owner had heard the remake of `ref-6` from the start, and it was waiting for a verdict that nobody had asked for clearly.
+
+**To choose between two whole songs,** put them in one page at the same loudness, and send both MP3 too: the page is to compare, and its audio is lighter. Say which bars to compare, just before each drop.
+
 The taste check comes **after** the approval and does not change the song by itself. Read it by single traits: in remix 1 it said that the lows stayed in the breaks and that the last drop was no bigger. A version with both mended was put beside the approved one, and the owner chose it: "La nueva". Its total distance had gone up, so the total does not say which is better.
+
+**A video of the viewer** playing the remix was the first thing of remix 1 on social media: [record-the-viewer.md](record-the-viewer.md).
 
 ## What is still not known
 

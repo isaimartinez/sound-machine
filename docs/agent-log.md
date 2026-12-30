@@ -269,3 +269,4 @@
 
 - The owner asked for it: "ve documentando lo que vamos aprendiendo de hacer remixes pardiendo de una cancion original y un remix". It was in the logs of three sessions, and it is now in [remix-method.md](remix-method.md), each lesson with the remix it comes from.
 - The logs keep the lyrics, the names and the notes, and they stay where they were. Here there is only how it was made.
+- Before closing the session of remix 1 it was read again from start to end. What was missing went to remix-method.md, and how the videos of the viewer were made to [record-the-viewer.md](record-the-viewer.md).
