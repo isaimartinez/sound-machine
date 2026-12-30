@@ -172,7 +172,7 @@ async function view({ song, versions }, { signal }) {
   for (const version of wanted) list.push({ file: (await fileOf(songName(song), version)).path, label: `v${version}` });
   const target = join(await ownFolder("out", "view", song), `${wanted.map((n) => `v${n}`).join("-")}.html`);
   const { bytes } = await runJob("view", { list, target }, { signal });
-  return `${target}\n${(bytes / 1e6).toFixed(1)} MB, with ${list.map(({ label }) => label).join(", ")}. The user opens it in a browser${bytes > PANEL ? "; it is too big for the file pane of the Claude app" : ""}. It plays the song, turns each part on and off, and copies the exact moment of what they point at.\nNow ask for their verdict and wait.`;
+  return `${target}\n${(bytes / 1e6).toFixed(1)} MB, with ${list.map(({ label }) => label).join(", ")}. The user opens it in a browser${bytes > PANEL ? `; it is too big for the file pane of the Claude app${list.length > 1 ? ", so also make a page with only the new version" : ""}` : ""}. It plays the song, turns each part on and off, and copies the exact moment of what they point at.\nNow ask for their verdict and wait.`;
 }
 
 // ---------------------------------------------------------------- the list
