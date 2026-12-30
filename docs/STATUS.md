@@ -13,6 +13,10 @@
 | The trial of `sm mcp` | Finished without help: 5 of 5, and 2 of 2 with the improved guide. Liked by the owner: 5 of 5, and 2 of 2 ("OK todos OK", 2026-12-29). The favourite became a whole song of 2:47 in three steps: "Ya quedó" (2026-12-29). |
 | If something covers the melody | New in `check` of the MCP. Agrees with the few verdicts that we have; not proven with others. |
 
+To do, asked by the owner (2026-12-29):
+
+- **Songs whose page is over 20 MB open in the Claude app too.** The limit is of the app: its Browser pane says "the limit is 20 MB, of which 5 MB may be markup or text" for a file, and the file pane refused one of 28.6 MB. The same page from a server on this computer has no such limit: one of 37.3 MB, with two whole songs, loaded in the Browser pane and played (2026-12-29). So what is left is that `sm view` and the `view` of the MCP offer that address by themselves, on 127.0.0.1 only, and stop the server after. This changes [decision 13](decisions.md), "a command, and not a server": the file stays as it is, for a browser.
+
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 
 | Part | State |
