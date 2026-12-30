@@ -27,7 +27,8 @@ An OK for a sketch is not a finished song. The drum and bass goes on, in the sam
 
 | Step of the drum and bass | Time | Versions | What failed | What the owner said |
 | --- | --- | --- | --- | --- |
-| Longer, 84 s, with the liked drop kept | 6:28 | 2 | `@changes` without its commas, refused; and 0.1 s too much of silence at the end, which `check` found | Not known yet |
+| Longer, 84 s, with the liked drop kept | 6:28 | 2 | `@changes` without its commas, refused; and 0.1 s too much of silence at the end, which `check` found | "Esta como para usarla de demo, para catalogo. esta para onda videojuego [...] DE LUJO" |
+| The whole song, 2:47, with the liked 74 s kept | 7:13 | 2 | The arpeggio was buried at -26 dB: seen in the levels of `check`. Its page, 28.6 MB, is too big for the file pane | Not known yet |
 
 | Request | Time | Versions | Scores refused before the first one |
 | --- | --- | --- | --- |
