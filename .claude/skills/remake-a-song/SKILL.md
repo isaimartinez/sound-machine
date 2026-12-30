@@ -74,7 +74,7 @@ Agree with the session that keeps that profile before writing, use your own work
 
 ## If they want a remix of ours
 
-Read [remix-method.md](../../../docs/remix-method.md) whole, before separating anything: its first question, which phrase of the voice cannot be missing, is asked at the start. When the remix is approved, or stops, add what it taught there.
+If there are two songs, an original and a remix of it, use the skill `remix-two-songs` from the start. If not, read [remix-method.md](../../../docs/remix-method.md) whole, before separating anything: its first question, which phrase of the voice cannot be missing, is asked at the start. When the remix is approved, or stops, add what it taught there.
 
 ## At the end
 

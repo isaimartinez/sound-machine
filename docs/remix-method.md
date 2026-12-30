@@ -3,12 +3,13 @@
 What we have learned by doing it: the original song and a version of it by somebody else go in, both are taken apart and made again in private, and a third version comes out, ours, with the original voice.
 
 **It is evidence from two finished remixes and one that is half way, all with one listener.** Each lesson says from which one it comes. It grows with every remix: see [How to add to this](#how-to-add-to-this).
+The order to work in, and where to stop, is the skill [remix-two-songs](../.claude/skills/remix-two-songs/SKILL.md).
 
 | Remix | References | State | Rounds |
 | --- | --- | --- | --- |
 | 1 | `ref-6`, the original, and `ref-7`, its remix | Approved, 2026-12-29 | 4 |
 | 2 | `ref-8` and `ref-9`, one song in two languages, and `ref-10`, for its voice | Approved, 2026-12-29 | 8 |
-| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Two sketches heard, none chosen | 1 |
+| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Both remakes approved; five sketches heard, none chosen | 2 so far |
 
 The words in quotes are the owner's. Lyrics, titles and artists are not here; the log of each remix, with its scores, is in the private repository `0xisai`.
 
@@ -64,24 +65,27 @@ How long remix 1 took, with the waits inside: an hour for both remakes, 20 minut
 
 Go on with the separation while they answer.
 
-### 2. Take both apart and make both again
+### 2. The taste and the library, and then both remakes
 
-With [remake-method.md](remake-method.md). Do not leave it for later: in remix 2 the first sketch was begun before the third song was remade, the owner stopped it ("tienes que hacer el remade de lo que te paso para que logres comprender las canciones"), and rejected it when they heard it. In remix 3 the sketches were sent before the remakes, and they said it again: "eso es lo primero que tienes que hacer".
+The order is the owner's, said during remix 3: "primero definimos el taste y la librería de la canción. y despues rehacemos las refs. hasta que esten bien podemos empezar a proponer ideas de lo nuevo". In the three remixes the taste was written after the remakes, so this order has not been tried yet.
+
+Take both apart, write what the owner likes and the table above, choose the sounds of each song, and only then the scores, with [remake-method.md](remake-method.md). Do not leave it for later: in remix 2 the first sketch was begun before the third song was remade, the owner stopped it ("tienes que hacer el remade de lo que te paso para que logres comprender las canciones"), and rejected it when they heard it. In remix 3 the sketches were sent before the remakes, and they said it again: "eso es lo primero que tienes que hacer".
 
 ### 3. Choose the takes of the voice
 
 - List every time that the key phrase is sung, in both files, with its bar. The last ones are often louder, and some have less music leaking under them.
 - **Take it where nothing plays under it.** A take with the noise of a rise behind it cannot be cleaned.
 - What leaks under the voice has notes. The key of ours has to agree with them, or they are heard as wrong notes.
-- **Stretch little.** 4 % was used in the approved song. 17 % was used in one sketch, and the owner said nothing about it. To go much slower, keep the speed and play the drums at half time: remix 1 went that way.
+- **Never slow the voice.** In remix 3 one sketch had it 28 % slower, and the owner closed it for all: "no alentes las voces. asi como están estan bien". 4 % faster is in the approved remix 1, and a sketch with 17 % got no comment. For a slower feeling, keep the speed and play the drums at half time, as remix 1 does.
 - Measure the start of each syllable. The times of a transcription were wrong by seconds around silences, and cuts made by eye came 40 ms late.
 
 ### 4. Two sketches, far apart
 
 About 30 s each, in one page, with the drop inside. Different in speed, in drums and in what the voice does, not two shades of one idea.
 
+- **The sound that they already love goes in the centre of the first sketches.** In remix 3 the first five started from a concept (the phrase over the drop, the voice as the whole band, a fast night, a song that empties), and none was chosen: "ninguna cuajó". What they loved was the strings of the drop, and they had called them the main character of the song before the last three were made.
 - Say which one you would choose and why, from what the owner has already liked in other songs. They may still ask for both: "hazme las dos opciones y comparamos".
-- **Compare the bass before sending.** Held roots in the key of the song come out the same as theirs with no intention: in remix 1 the bass of one sketch was 97 % like the original, and after the first change 97 % like the other remix. The chords of the drop were changed twice.
+- **Compare the bass before sending.** Held roots in the key of the song come out the same as theirs with no intention: in remix 1 the bass of one sketch was 97 % like the original, and after the first change 97 % like the other remix. The chords of the drop were changed twice. The top note of a held chord counts as a tune: in remix 3 one came out too close to `ref-12` only for that.
 - What to expect is a mix of parts, and not a winner: "se puede una mezcla de los 2" in remix 1; the intro of one, and the intro and the drop of the other, in remix 2; only one bass in remix 3.
 - **If they single out one thing, that is what is fixed.** The rest is open again.
 - If they reject one without a reason, do not mend it: make others.
@@ -143,7 +147,7 @@ The taste check comes **after** the approval and does not change the song by its
 
 ## What is still not known
 
-- If a voice holds a big change of speed. Nobody has judged one.
+- If writing the taste and the library first saves rounds in the remakes.
 - If the hole that both versions leave is a good place to start, or only an easy one to explain.
 - If the first sketch can be right. In three remixes no sketch was accepted whole.
 - If any of this works for a listener other than the owner.
