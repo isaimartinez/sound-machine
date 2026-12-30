@@ -13,7 +13,7 @@ This file says the order, the gates and when to stop. Read the two recipes whole
 
 The remakes come first for a reason, also the owner's: "PARA ESO PRIMERO SE AFINAN LAS REFS. PARA PODER TOMAR LO QUE NOS SIRVE DE AHÍ". **The sounds that they approve in the remakes are what ours is built with.**
 
-**A draft, not proven.** No remix has been made with it from the start, and the taste was never written first. Say so if they ask, and count the rounds.
+**A draft, not proven.** The three remixes behind it are approved, but none was made with it from the start, and the taste was never written first. Say so if they ask, and count the rounds.
 
 It is made of three remixes. In this file, (1), (2) and (3) say from which one each thing comes:
 
@@ -21,7 +21,7 @@ It is made of three remixes. In this file, (1), (2) and (3) say from which one e
 | --- | --- | --- | --- | --- |
 | 1, approved | `ref-6`, original, and `ref-7`, remix | 0 and 1 | 4 | One phrase, whole and nearly alone, and then its words cut as rhythm |
 | 2, approved | `ref-8` and `ref-9`, one narrated song in two languages, and `ref-10` | 3 for the pair; the third was right in the first | 8 | The narration, a sung line as the hook, and drops that share a tune |
-| 3, open | `ref-11`, original, and `ref-12`, remix | 5 and 3 | 5 so far, none chosen | Not known yet. They love the strings and the voice |
+| 3, approved | `ref-11`, original, and `ref-12`, remix | 5 and 3 | 17 | The approved strings with a tune that the owner asked for, breaks of almost only voice, and taking parts out |
 
 Speak Mexican Spanish with the owner, short and plain. They judge by ear, and you cannot hear: say what you measured, and never that it sounds good.
 
@@ -29,6 +29,7 @@ Speak Mexican Spanish with the owner, short and plain. They judge by ear, and yo
 
 - Those of the skill `remake-a-song`: the songs are `ref-N`, everything stays in `out/remake/`, no titles or artists in files, commits, messages or searches, one heavy command at a time, and ask before installing, downloading or pushing.
 - In ours, **the voice is the only recording that comes from the songs.** No melody, chord sequence, sample or other separated part, of either one. The sounds that **we** made for the remakes do come in, with other notes and another rhythm.
+- **One exception, and only the owner opens it:** in (3) they asked for the tune of an older reference by its name. We played it with our sounds, with no audio of it. It is still somebody else's melody: tell them that to publish it, those owners have to give permission too. Never propose a given tune of others yourself.
 - It is private until there is written permission. Say it at the start. If the original is itself a cover, those who wrote it are other people.
 
 ## The three gates
@@ -82,17 +83,28 @@ Only now. The steps are in the remix method; these are the decisions.
 3. **The library of ours is `sounds.md`,** playing a tune of our own. Invent a sound only for what is missing there.
    Some approved sounds follow curves measured on the recording, with no audio of it. They are for the private sketches; **if they can stay in something that is published is not decided.** Tell the owner which ones they are, and ask before publishing.
 4. **Two or three sketches of about 30 s,** in one page, far from each other but with that centre in all of them. Say which one you would choose and why.
+   When the one thing that they single out is a beat, send three drops that go further in it: that gave the groove of (3) in one round.
 5. **Before sending,** compare tune, bass and the top note of held chords with both references, without the voice, and go through the list of step 8 of the remix method.
    Read the words of each take in the finished mix against the transcript: the first and the last word of every phrase are there and whole.
    Compare the sound that leads with the approved one, in register, density and movement. In (3) its level was right, and it was not recognised: it played higher, with long holes, and moved less.
 6. **When they answer:** what they single out is fixed, and the rest is open. Rejected without a reason: do not mend it, make others.
 7. **If they like a part but not how it is done,** change only that and send three ways of doing it. In (2) it was the play with the voice over one drop: "ahora los 3 estan bien", and the next version used the three.
-8. When they choose, **grow it by steps,** each one heard: 98 s and then the whole song in (1); 1:36, 1:56, 2:51, 3:19 and 3:31 in (2). After each step compare the approved bars again, part by part.
+8. **Two rounds of tunes of ours and none lands: stop varying, and ask for a tune that they love.** In (3) four new ones, written by measuring what the loved one does, got "NINGUNA". The tune that they named was chosen in the next round. The exception in the limits applies.
+9. When they choose, **grow it by steps,** each one heard: 98 s and then the whole song in (1); 1:36, 1:56, 2:51, 3:19 and 3:31 in (2). After each step compare the approved bars again, part by part.
+10. **Then take out what is too much.** (3) went from 3:54 to 2:51: the three rises, a loose bit of voice, and the first drop, after two rounds of trying to join it to the intro. A join that has to be forced can mean that the part is not needed.
+11. **Look for beginner's faults before asking for the approval,** in the score and in the rows, and offer what you find, the worst first. In (3) it found four, they said "Sí, los cuatro", and that version was approved:
+    - a drop without its tune, or one that comes in smaller than the one before;
+    - many bars at one level, with nothing that opens;
+    - two drops that come in by the same trick;
+    - a gesture that they had already taken out somewhere else.
+12. **Keep a copy of each approved version that no later round touches,** and compare every row with it. Rows are written at one peak: when notes are taken out or turned down, the rest of the row comes up. In (3) that happened in three rounds, by up to 3.5 dB.
 
 ### The voice
 
 - **The phrase that matters goes whole, almost alone, before the drop.** Then whole again, and then its syllables as rhythm, with holes. It is what they liked most in (1), and it worked again in (2).
 - **It goes in as whole takes, with its edges in real silences.** One take is not made of pieces joined again.
+- **Measure what of the source is in no take.** In (3) the log said "the whole voice", and some calls were missing. They had asked for all of it: "las vocales son core de la cancion no las desperdicies". But a loose bit put in only to use it sounded strange, and it went out: say which ones are left out.
+- Look at voice against music **bar by bar.** The average of a phrase hides its quiet words: in (3) the music was over the voice in 8 bars.
 - Cut only on purpose, as rhythm, with the words in front of you and never to make a phrase fit. Cut exactly where a syllable starts, end before the next cut, and let the last one die away. They heard 44 ms of overlap (1), and starts 40 ms late went with a play that did not work (2).
 - **Sung syllables hold in a drop. Spoken words tire:** in (2) all of them went out, one round after another.
 - One speaker at a time. Voices from different recordings get one tone, one loudness and one room **before** anything else (2).
@@ -104,7 +116,10 @@ Only now. The steps are in the remix method; these are the decisions.
 - **They are a family, and each one does something else.** In (1) the first opens slowly, the second is heavy and broken, and the last joins both. In (2) the last has a tune of ours and no voice, and the first had to be made again with a hint of that tune: before, "ya no cabe en la canción".
 - The play with the voice is not for all of them (2).
 - Do not wait long inside a drop: one with eight heavy bars before the cut syllables did not work, "no termina de cuajar", and with four it stayed (2).
-- The lows leave 3 to 8 bars before. **Never a dry silence:** something goes on under the last words, a chord, a rise or a tail (2), or the voice itself (1).
+- The lows leave 3 to 8 bars before (1, 2). **Never a dry silence:** something goes on under the last words, a chord, a rise or a tail (2), or the voice itself (1).
+- **A break of almost only voice is what they loved most in (3):** "es pura voz, te digo que es lo mas verga". No rise made of filling between it and the drop. But something of the drop stays under it, low: its chords and its bass. With other chords, and with everything leaving at once, "se siente otra cancion".
+- **What joins is something that crosses the bar:** a phrase of the voice that starts before it, or the lead that plays the start of its own tune. Half a bar of silence was heard as a separation in (3). One stayed in the approved song, before one drop, and not before both.
+- **One instrument for the tune in the whole song** (3). The last drop has the tune too.
 - The last drop measures louder than the first: 1 dB in (1). In (2) each one grows a little, and the end of the last is the loudest.
 
 **A rule of ours that takes away something they love is told to them, and not kept in silence.** In (3) the approved strings were left out by a rule that nobody had asked them about.

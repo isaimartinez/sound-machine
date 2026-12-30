@@ -2,14 +2,14 @@
 
 What we have learned by doing it: the original song and a version of it by somebody else go in, both are taken apart and made again in private, and a third version comes out, ours, with the original voice.
 
-**It is evidence from two finished remixes and one that is half way, all with one listener.** Each lesson says from which one it comes. It grows with every remix: see [How to add to this](#how-to-add-to-this).
+**It is evidence from three finished remixes, all with one listener.** Each lesson says from which one it comes. It grows with every remix: see [How to add to this](#how-to-add-to-this).
 The order to work in, and where to stop, is the skill [remix-two-songs](../.claude/skills/remix-two-songs/SKILL.md).
 
 | Remix | References | State | Rounds |
 | --- | --- | --- | --- |
 | 1 | `ref-6`, the original, and `ref-7`, its remix | Approved, 2026-12-29 | 4 |
 | 2 | `ref-8` and `ref-9`, one song in two languages, and `ref-10`, for its voice | Approved, 2026-12-29 | 8 |
-| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Both remakes approved; 14 sketches heard, none chosen | 5 so far |
+| 3 | `ref-11`, the original, and `ref-12`, its remix | Approved, 2026-12-30 | 17 |
 
 The words in quotes are the owner's. Lyrics, titles and artists are not here; the log of each remix, with its scores, is in the private repository `0xisai`.
 
@@ -17,6 +17,7 @@ The words in quotes are the owner's. Lyrics, titles and artists are not here; th
 
 - **The original voice is the only thing that comes from the song.** The remix uses it because the owner asks for it ([decisions.md](decisions.md), 16). Melody, chord sequence, samples and every other separated part stay out, those of the existing remix too.
 - **From the remakes come the sounds, and never the notes.** The owner's rule: "PARA ESO PRIMERO SE AFINAN LAS REFS. PARA PODER TOMAR LO QUE NOS SIRVE DE AHÍ". Those sounds are ours, made in code. Some follow curves measured on the recording: if one of those can stay in something published is not decided, so ask first.
+- **One exception, asked for by the owner.** Remix 3 plays the tune of an older reference, `ref-1`, with our sounds and with no audio of it. It is the melody of somebody else, so publishing that remix needs their permission as well. It is not a way to find tunes: it is only for one that the owner names.
 - **It is private until there is permission,** written, from the owners of the recording and from those who wrote the song. If the "original" is itself a cover, those are different people. Say it at the start and not at the end.
 
 ## Why two versions teach more than one
@@ -47,9 +48,19 @@ What the two pairs showed, and two is few:
 
 **One strong idea for each drop is enough.** `ref-7` keeps only the voice, and holds: a call on one note in the first drop, a broken chord in the second. It also makes you wait: its first kick is in bar 27, and in the original it is in bar 5.
 
-**Look for the hole: what neither version does.** In `ref-11` and `ref-12` the phrase of the chorus is only sung over a soft kick, never over a drop. That gave the first idea of our third remix. It is a way to find an idea, not proven to give a good one: the owner did not choose either sketch.
+**Look for the hole: what neither version does.** In `ref-11` and `ref-12` the phrase of the chorus is only sung over a soft kick, never over a drop. That gave the first idea of our third remix. It is a way to find an idea, and not enough by itself: the owner did not choose either of those sketches. In the approved song the phrase is sung over both drops, but what decided it was the tune, the strings and the breaks.
 
 ## The steps
+
+Remix 3 took 17 rounds, and where they went says what to do sooner:
+
+| Rounds | What for | What would have saved some |
+| --- | --- | --- |
+| 1 to 5 | An idea. All rejected; a low bass and the strings of a remake stayed | The sound that they love, in the first sketch |
+| 6 | The groove, one of three drops | |
+| 7 and 8 | The whole song with a tune of ours, and four new tunes. None landed | To ask for a tune that they love |
+| 9 to 11 | The tune that they named, and variations. Three drops chosen | |
+| 12 to 17 | The whole song: taking out, joining, one instrument, a review | The review before, and not after the sixteenth |
 
 How long remix 1 took, with the waits inside: an hour for both remakes, 20 minutes for their correction, and an hour and a half from the two sketches to the last version.
 
@@ -95,6 +106,7 @@ About 30 s each, in one page, with the drop inside. Different in speed, in drums
 - What to expect is a mix of parts, and not a winner: "se puede una mezcla de los 2" in remix 1; the intro of one, and the intro and the drop of the other, in remix 2; only one bass in remix 3.
 - **If they single out one thing, that is what is fixed.** The rest is open again.
 - If they reject one without a reason, do not mend it: make others. In remix 2 the one that we recommended was rejected like that. The next two started from what the owner had approved in remix 1, and parts of both are in the final song.
+- **If two rounds of tunes do not land, stop varying and ask for one that they love.** In remix 3 we measured why the drop of the original felt alive (it walks to the next note, slides a semitone, never repeats) and wrote four tunes like that: "NINGUNA". The measure said that they were ours, and not that they were good.
 - **If they like a part but not how it is done,** three ways of doing only that. In remix 2, three plays with the voice over the same drop: "ahora los 3 estan bien", and the next version used the three.
 
 ### 5. The play with the voice
@@ -127,6 +139,12 @@ Rules, each one from a correction:
 - **The drops are a family.** When the last drop of remix 2 got a tune of its own, the first one no longer fitted ("ya no cabe en la canción") until it played a shorter and darker form of it. Hint first, and give the whole at the end.
 - **The last drop is measurably bigger.** With everything pushed into the limiter, all measure the same. In remix 1 it grew when everything else went down 1 dB and only that part got new things: an octave under the tune and a wide snare. In remix 2 each drop is a little louder than the one before, 0.8 and 0.3 dB, and only the last bars have everything.
 - **The lows leave before each drop,** for 3 to 8 bars.
+- **In remix 3 something of the drop stays under the break.** Its second break had chords of its own, and bass, strings and drums left at once: "se siente otra cancion". With the chords of the drop and its bass 7 dB lower, the voice is still alone in front and it is one song. Remixes 1 and 2 take the lows away; both ways are in approved songs.
+- **The break of almost only voice was what they loved most in remix 3:** "esporque es pura voz, te digo que es lo mas verga". The three rises made of filling before the drops went out, the first two because the owner said so.
+- **A long break needs something that opens.** One of remix 3 had more than 20 bars at one level. The same voice stayed, and percussion, bass and air came in one by one: 2 dB more at the end.
+- **To join two parts, let something cross the bar:** a phrase of the voice that begins before it and ends after it, or the lead with the start of its own tune. Half a bar of silence was heard as "MUY separado".
+- **If a join has to be forced, try the song without that part.** Two rounds went into the way to the first drop of remix 3. Without that drop the song was approved, and no phrase of the voice was lost.
+- **One instrument for the tune in the whole song.** In remix 3 two sounds shared it, and the owner asked for strings only: "hazlo todo con strings".
 - **No dry silence before a drop.** "es silencio en seco". A chord, a rise or a tail goes on under the last words, and only the lows go. In remix 1 half a bar with the voice alone was accepted: there, the voice is what goes on.
 
 ### 7. If there are several voices, or a narration
@@ -144,11 +162,19 @@ From remix 2, and only from it:
 - [ ] The tune and the bass compared with **every** reference, without the voice. The bass is often too simple to tell: say so, and ask for the ear.
 - [ ] Every phrase has its first and its last word, whole, by the transcript. Every edge that is not a cut on purpose falls in a silence.
 - [ ] No cut over another, none cut short, no clicks at the edges. A transcription still reads every spoken phrase.
+- [ ] What of the source voice is in no take, measured and told to the owner.
+- [ ] Voice against music bar by bar, and not only by phrase.
+- [ ] After any change of notes, the level of every row against the last approved version. A row is written at one peak, so the rest of it moves: up to 3.5 dB in remix 3, in three rounds.
+- [ ] A fit or a likeness looks at the right moment. In remix 3 one gave 0.1 dB from another bar.
 - [ ] The voice or the tune in front of the biggest layer of chords, in every drop.
 - [ ] The sixteenths of the drop move. 1 dB was the flat one that was rejected; approved ones move from 3.6 to 10.
 - [ ] The level of each drop, one beside the other.
 - [ ] A layer that is new in one drop is silent in the others. In remix 1 it sounded in all of them, and it was found before sending.
 - [ ] The page opened and tried, everything in the same page as before.
+
+**Look for beginner's faults before asking for the approval.** In remix 3 the owner asked for it: "algo que suene a novato que no vaya". It was read from the score, the rows and both references, and it found four: the last drop had no tune and came in smaller; more than 20 bars did not grow; both drops came in by the same trick; and a gesture was back that they had taken out of another part. They said yes to the four, and the next version was approved. It says what is measured, and leaves to them what is taste.
+
+**Keep each approved version in a folder that no later round touches,** with its score, settings and rows. Of the remakes too: remix 3 needed the sound of an old one, and only its page was left.
 
 **Ask for each page by its name.** The owner had heard the remake of `ref-6` from the start, and it was waiting for a verdict that nobody had asked for clearly.
 
@@ -162,7 +188,8 @@ The taste check comes **after** the approval and does not change the song by its
 
 - If writing the taste and the library first saves rounds in the remakes.
 - If the hole that both versions leave is a good place to start, or only an easy one to explain.
-- If the first sketch can be right. In three remixes no sketch was accepted whole.
+- If the first sketch can be right. In three remixes no first sketch was accepted whole.
+- If remix 3 would have needed fewer rounds with the loved sound and a loved tune from the start. It is what its log suggests, from one song.
 - If any of this works for a listener other than the owner.
 
 ## How to add to this

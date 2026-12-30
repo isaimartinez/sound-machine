@@ -274,3 +274,11 @@
 - Then the owner asked that the skill carry what the two approved remixes taught, and not only the open one: "que añada la experiencia [de los otros dos], aparte de lo de aquí". Each thing in it now says from which remix it comes.
 - The first draft was wrong in one rule. It took from the log of remix 3 that a sound measured on a recording was only for the remake, and to make another one. That is what had been done there with the strings that the owner loved, and the owner did not hear any strings. Their rule is the opposite: the references are refined first to take from them what works. The sounds go in and the notes do not. What may be published is still to be decided by them.
 - A step was missing in both: to write down what the voice says before cutting it. A phrase lost its last word for four rounds, and the owner had to find it. The transcript now comes right after the separation.
+
+## 2026-12-30: the third remix is approved, and the skill has its third phase
+
+- Remix 3 was approved in its round 17. Its session sent one message with the lessons, and they were checked against its log before writing them here. They are in [remix-method.md](remix-method.md) and in the skill `remix-two-songs`.
+- New in the skill: ask for a loved tune after two rounds that do not land, take out what is too much, look for beginner's faults before asking for the approval, and compare every row after a change of notes.
+- Two lessons go against older ones, and both stay written: under the breaks of remix 3 the chords and the bass of the drop go on, low, while remixes 1 and 2 take the lows away; and one drop kept its half bar of silence.
+- Remix 3 plays the tune of `ref-1`, because the owner asked for it by name. It is an exception to "never copy a melody", for that remix and in private.
+- The skill is still a draft: no remix has been made with it from the start.
