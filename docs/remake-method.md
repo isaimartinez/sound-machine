@@ -103,7 +103,7 @@ One component renders in 1 to 6 seconds and does not need the lock of the heavy 
 
 - **Passes when** its attack, its length, its brightness, its width and its movement are those of the original, or the column "Missing" says what is not.
 - **If nothing of ours is close enough,** it is made now, and not when the song is finished. If it needs a recording that we do not have, say what it is and its size, and ask before downloading.
-- **What was made for a song goes to the library with a name,** so that the next song starts with more. Only the sound: no phrase, no notes, and nothing that took its colour from the original. A filter or a level that was measured on somebody's recording stays in `out/remake/`; the library gets the instrument with a colour of its own.
+- **What was made for a song goes to the library with a name,** so that the next song starts with more. Only the sound: no phrase, no notes, and nothing that took its colour from the original. A filter or a level that was measured on somebody's recording stays in `out/remake/`; the library gets the instrument with a colour of its own. A remix of ours, while it is private, does use the approved sound as it is ([remix-method.md](remix-method.md#limits)).
 
 This step is new. It is not known yet how much it saves.
 

@@ -9,14 +9,14 @@ The order to work in, and where to stop, is the skill [remix-two-songs](../.clau
 | --- | --- | --- | --- |
 | 1 | `ref-6`, the original, and `ref-7`, its remix | Approved, 2026-12-29 | 4 |
 | 2 | `ref-8` and `ref-9`, one song in two languages, and `ref-10`, for its voice | Approved, 2026-12-29 | 8 |
-| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Both remakes approved; five sketches heard, none chosen | 2 so far |
+| 3 | `ref-11`, the original, and `ref-12`, its remix | Open. Both remakes approved; eight sketches heard, none chosen | 3 so far |
 
 The words in quotes are the owner's. Lyrics, titles and artists are not here; the log of each remix, with its scores, is in the private repository `0xisai`.
 
 ## Limits
 
 - **The original voice is the only thing that comes from the song.** The remix uses it because the owner asks for it ([decisions.md](decisions.md), 16). Melody, chord sequence, samples and every other separated part stay out, those of the existing remix too.
-- **The remakes are for learning.** Nothing of their scores goes into the remix.
+- **From the remakes come the sounds, and never the notes.** The owner's rule: "PARA ESO PRIMERO SE AFINAN LAS REFS. PARA PODER TOMAR LO QUE NOS SIRVE DE AHÍ". Those sounds are ours, made in code. Some follow curves measured on the recording: if one of those can stay in something published is not decided, so ask first.
 - **It is private until there is permission,** written, from the owners of the recording and from those who wrote the song. If the "original" is itself a cover, those are different people. Say it at the start and not at the end.
 
 ## Why two versions teach more than one
@@ -84,6 +84,7 @@ Take both apart, write what the owner likes and the table above, choose the soun
 About 30 s each, in one page, with the drop inside. Different in speed, in drums and in what the voice does, not two shades of one idea.
 
 - **The sound that they already love goes in the centre of the first sketches.** In remix 3 the first five started from a concept (the phrase over the drop, the voice as the whole band, a fast night, a song that empties), and none was chosen: "ninguna cuajó". What they loved was the strings of the drop, and they had called them the main character of the song before the last three were made.
+- **And it is that very sound, with a tune of ours.** The next three of remix 3 had strings in front, new ones made from zero, because of a rule of ours, never told to the owner, that kept the sounds of the remakes out. "No escuché ninguna cuerda". They were in the mix, at the right level, but higher (55 to 79 against 46 to 59, as MIDI notes), with long holes, darker and with less movement. Compare register, density and movement with the approved sound, and not only the level.
 - Say which one you would choose and why, from what the owner has already liked in other songs. They may still ask for both: "hazme las dos opciones y comparamos".
 - **Compare the bass before sending.** Held roots in the key of the song come out the same as theirs with no intention: in remix 1 the bass of one sketch was 97 % like the original, and after the first change 97 % like the other remix. The chords of the drop were changed twice. The top note of a held chord counts as a tune: in remix 3 one came out too close to `ref-12` only for that.
 - What to expect is a mix of parts, and not a winner: "se puede una mezcla de los 2" in remix 1; the intro of one, and the intro and the drop of the other, in remix 2; only one bass in remix 3.

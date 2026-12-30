@@ -14,7 +14,7 @@ Speak Mexican Spanish with the owner, short and plain. They judge by ear, and yo
 
 ## Limits
 
-- Private study. The remake copies a melody and chords, so everything stays in `out/remake/`. Never in git, never published, never a base for a song of ours.
+- Private study. The remake copies a melody and chords, so everything stays in `out/remake/`. Never in git, never published, and its notes are never a base for a song of ours. The sounds that we made for it, and the owner approved, are what a remix of ours is built with: see `remix-two-songs`.
 - Titles and artists go only in the private page and in the index of `0xisai`. In files, commits, messages to other sessions and web searches it is `ref-N`.
 - Every sound of the remake is ours. No sample of the song. No imitation of a real voice: `scripts/vowel.py` sings with takes of voices that we invented.
 - Do not look for songs or download them. The owner gives the file. If it is weak, say it in one line and go on.

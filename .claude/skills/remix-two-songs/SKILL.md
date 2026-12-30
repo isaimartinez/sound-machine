@@ -11,6 +11,8 @@ The order is the owner's: "primero definimos el taste y la librería de la canci
 
 This file says the order, the gates and when to stop. Read the two recipes whole before starting: [remake-method.md](../../../docs/remake-method.md) for each song, and [remix-method.md](../../../docs/remix-method.md) for ours.
 
+The remakes come first for a reason, also the owner's: "PARA ESO PRIMERO SE AFINAN LAS REFS. PARA PODER TOMAR LO QUE NOS SIRVE DE AHÍ". **The sounds that they approve in the remakes are what ours is built with.**
+
 **A draft, not proven.** No remix has been made with it from the start, and the taste was never written first. Say so if they ask, and count the rounds.
 
 It is made of three remixes. In this file, (1), (2) and (3) say from which one each thing comes:
@@ -19,14 +21,14 @@ It is made of three remixes. In this file, (1), (2) and (3) say from which one e
 | --- | --- | --- | --- | --- |
 | 1, approved | `ref-6`, original, and `ref-7`, remix | 0 and 1 | 4 | One phrase, whole and nearly alone, and then its words cut as rhythm |
 | 2, approved | `ref-8` and `ref-9`, one narrated song in two languages, and `ref-10` | 3 for the pair; the third was right in the first | 8 | The narration, a sung line as the hook, and drops that share a tune |
-| 3, open | `ref-11`, original, and `ref-12`, remix | 5 and 3 | 2 so far, none chosen | Not known yet. They love the strings and the voice |
+| 3, open | `ref-11`, original, and `ref-12`, remix | 5 and 3 | 3 so far, none chosen | Not known yet. They love the strings and the voice |
 
 Speak Mexican Spanish with the owner, short and plain. They judge by ear, and you cannot hear: say what you measured, and never that it sounds good.
 
 ## Limits
 
 - Those of the skill `remake-a-song`: the songs are `ref-N`, everything stays in `out/remake/`, no titles or artists in files, commits, messages or searches, one heavy command at a time, and ask before installing, downloading or pushing.
-- In ours, **only the voice comes from the original.** No melody, chord sequence, sample or other separated part, of either song.
+- In ours, **the voice is the only recording that comes from the songs.** No melody, chord sequence, sample or other separated part, of either one. The sounds that **we** made for the remakes do come in, with other notes and another rhythm.
 - It is private until there is written permission. Say it at the start. If the original is itself a cover, those who wrote it are other people.
 
 ## The three gates
@@ -34,7 +36,7 @@ Speak Mexican Spanish with the owner, short and plain. They judge by ear, and yo
 | Phase | Ends when | Until then |
 | --- | --- | --- |
 | 1. Taste and library | `taste.md` and the two `palette.md` are written, and the owner has heard the core sound of each song | No score |
-| 2. The two remakes | The owner says that **both** are right | No idea, sketch or concept of ours, not even in words |
+| 2. The two remakes | The owner says that **both** are right, and `sounds.md` lists what they approved | No idea, sketch or concept of ours, not even in words |
 | 3. Ours | The owner chooses | Nothing is grown into a whole song |
 
 A gate opens only with their words. Silence, or a check that passes, does not open it: ask for each page by its name. If they are away at gate 1, go on to the remakes and say that the core sound is not confirmed. **Gate 2 is never skipped:** in two remixes the sketches went first, and both times the owner stopped it.
@@ -62,6 +64,7 @@ Follow the skill `remake-a-song` from its step 5, with each song in its own page
 - Their words are exact descriptions: "cuerdas vibrantes", "chasquido". Look in the measures for that word.
 - After each round write their words, the bar, what was wrong, what mended it, and the lesson.
 - **Stop.** Ask for both by name, in one line: is `ref-A` right, is `ref-B` right? When they say yes, keep the audio and do not touch them again.
+- **Then write `out/remake/sounds.md`,** the approved sounds of both songs, the ones that they praised first. For each one: their words, the code that makes it, its register, how dense it is, how much it moves, its level against the kick, and if any curve in it was measured on the recording. It is what phase 3 starts from.
 
 ## Phase 3. Ours
 
@@ -69,11 +72,13 @@ Only now. The steps are in the remix method; these are the decisions.
 
 **No first sketch has been chosen whole, in three remixes,** and what we recommended was rejected once (2). So make them short, and listen for the one thing that they single out. That is how the two approved ones were found: a mix of both sketches (1); the intro of one, and the intro and the drop of the other (2).
 
-1. **Read `taste.md` again with what they said during the remakes.** The sound that they praised most is the centre of the first sketches. Remix 3 began with concepts instead: five sketches, and none was chosen. In (2), after a first one was rejected, they asked to start from the taste of the remix that they had already approved, and both sketches gave something that stayed.
+1. **Read `taste.md` again with what they said during the remakes.** The sound that they praised most is the centre of the first sketches, **and it is that very sound, not another one like it.** Remix 3 began with concepts instead: five sketches, and none was chosen. Then came three with new strings, made from zero, and the verdict was "No escuché ninguna cuerda", and "y las cuerdas de ref-11? esas no sirven o que". In (2), after a first one was rejected, they asked to start from the taste of the remix that they had already approved, and both sketches gave something that stayed.
 2. **Fix what is fixed,** and write it: the phrases of the voice, what they singled out, and **the voice at its own speed. Never slower.**
-3. **A library for ours,** with new sounds where the idea asks for them. A sound that follows curves measured on a recording is only for the remake: make another one with the idea and with numbers of our own.
+3. **The library of ours is `sounds.md`,** playing a tune of our own. Invent a sound only for what is missing there.
+   Some approved sounds follow curves measured on the recording, with no audio of it. They are for the private sketches; **if they can stay in something that is published is not decided.** Tell the owner which ones they are, and ask before publishing.
 4. **Two or three sketches of about 30 s,** in one page, far from each other but with that centre in all of them. Say which one you would choose and why.
 5. **Before sending,** compare tune, bass and the top note of held chords with both references, without the voice, and go through the list of step 8 of the remix method.
+   Compare the sound that leads with the approved one, in register, density and movement. In (3) its level was right, and it was not recognised: it played higher, with long holes, and moved less.
 6. **When they answer:** what they single out is fixed, and the rest is open. Rejected without a reason: do not mend it, make others.
 7. **If they like a part but not how it is done,** change only that and send three ways of doing it. In (2) it was the play with the voice over one drop: "ahora los 3 estan bien", and the next version used the three.
 8. When they choose, **grow it by steps,** each one heard: 98 s and then the whole song in (1); 1:36, 1:56, 2:51, 3:19 and 3:31 in (2). After each step compare the approved bars again, part by part.
@@ -94,6 +99,8 @@ Only now. The steps are in the remix method; these are the decisions.
 - Do not wait long inside a drop: one with eight heavy bars before the cut syllables did not work, "no termina de cuajar", and with four it stayed (2).
 - The lows leave 3 to 8 bars before. **Never a dry silence:** something goes on under the last words, a chord, a rise or a tail (2), or the voice itself (1).
 - The last drop measures louder than the first: 1 dB in (1). In (2) each one grows a little, and the end of the last is the loudest.
+
+**A rule of ours that takes away something they love is told to them, and not kept in silence.** In (3) the approved strings were left out by a rule that nobody had asked them about.
 
 **What they have not decided is theirs:** the phrase, the feeling, which sketch, when it is finished, and if it is published.
 
