@@ -271,3 +271,10 @@ The owner's plan: "El ciclo es el producto, no la canción de un solo intento". 
 - **Never on the folder of the program.** There a score would be trusted as one of ours.
 - **If the melody is covered is measured by bands,** after the plain level called covered some melodies that are heard.
 - **The guide has no quotes and no names of songs.** It says what worked with one listener, and says that it is one listener.
+
+## 25. A big page has an address, only while somebody listens (2026-12-29)
+
+- **The limit is of the app.** The Claude app opens a file of up to 20 MB, and two whole songs in one page take 37. From an address of this computer there is no such limit.
+- **The file stays as in decision 13,** with everything inside: the address only serves that same file, so it can still be opened later or sent.
+- **Audio files apart from the page were not needed,** and would break "one file".
+- **Closed by default.** Only 127.0.0.1, only the pages asked for, a random name for each, and no answer to a website that points its name at this computer. It ends with the session, or with Ctrl+C.

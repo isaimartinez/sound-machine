@@ -129,6 +129,8 @@ how many pixels the buttons move: 0 at 800, 1024, 1280 and 1440 wide.
 - Two versions of a song of 2:47: 92 s to make and 33 MB, too much for a phone. Four of 26 seconds: 12.5 MB.
 - The file pane of the Claude app does not open a page over 20 MB. A page that passes it is written with smaller audio if that makes it fit: a song of 2:47 and
   about 20 components goes from 24.7 to 19 MB. If it does not fit even so, the separate parts lose what is over 15 kHz, and the mix does not: a song of 2:47 and
-  28 components goes from 28.6 to 17.1 MB. If that is still too much, as with two versions of that song, it keeps the good audio and the command says to open it in a browser.
+  28 components goes from 28.6 to 17.1 MB. If that is still too much, as with two versions of that song, it keeps the good audio and needs an address, see the next line.
+- **A page over 20 MB opens in the Claude app from an address of this computer**, and not as a file. `sm view … --serve` gives it until Ctrl+C, and `sm apart` takes it too.
+  Tried with one of 37.3 MB, two whole songs, in the Browser pane of the app (2026-12-29). Without `--serve`, it opens in a browser with a double click.
 - A sound effect, or a score that points at a finished audio, has no components: the command says so and writes nothing.
 - Only tried in Chromium.

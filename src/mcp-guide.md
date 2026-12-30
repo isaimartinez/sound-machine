@@ -8,7 +8,7 @@ The cycle is the product, not a song in one try:
 
 1. **A sketch of about 30 s** (bars = 30 × bpm ÷ 240), with its best moment in it. If the user gave only a mood, choose, and say what you chose in one line.
 2. `save_score`, then `render`, then `check`. Fix the faults, and the melody if something covers it. Each fix is a new version.
-3. `view`, and give the user the path of the page. Ask what they think, in one short question, and **wait**.
+3. `view`, and give the user the path of the page, or its address if it gives one. Ask what they think, in one short question, and **wait**.
 4. `verdict`: keep their words as they said them. Never write one yourself.
 5. Change what they said and leave the rest as it was. Show the new version beside the old one, with both in `view`.
 6. **Only when they like the sketch**, the whole song: a longer version first, then the full one, with a verdict at each step.

@@ -12,6 +12,7 @@
 | `sm mcp` | Eight tools, tested with the official client from a folder that is not the repo, without a `PATH`, in the present protocol and in an older one. The five bad scores fail there too. The three songs still give the same hashes. The owner uses it in Claude Code; the first sketch was "Muy decente la verdad". Not tried in the chats of the Claude app. |
 | The trial of `sm mcp` | Finished without help: 5 of 5, and 2 of 2 with the improved guide. Liked by the owner: 5 of 5, and 2 of 2 ("OK todos OK", 2026-12-29). The favourite became a whole song of 2:47 in three steps: "Ya quedó" (2026-12-29). |
 | If something covers the melody | New in `check` of the MCP. Agrees with the few verdicts that we have; not proven with others. |
+| Pages over 20 MB in the Claude app | Asked by the owner (2026-12-29). `view` of the MCP gives an address on this computer for them, and `sm view --serve` too. Tried with 37.3 MB in the Browser pane: it loads and plays. The owner has not tried it yet. See [view.md](view.md#limits). |
 
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
 
