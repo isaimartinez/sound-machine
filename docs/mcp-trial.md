@@ -23,12 +23,12 @@ The owner listened to the seven and closed with "OK todos OK" (2026-12-29). Sket
 | Drum and bass, the favourite | "de lujo el drop fue el mas interesante de todos" |
 | Reggaeton | "es mas regeton electro. esta bien tmb. tal ves la melodia del final del drop puede mejorar" |
 
-An OK for a sketch is not a finished song. The drum and bass goes on, in the same session, towards the whole one.
+An OK for a sketch is not a finished song. The drum and bass went on, in the same session, up to the whole one, and the owner approved it: **"Ya quedó"** (2026-12-29). Each step was asked for with the words of the owner, the length of the next version, and that what they liked had to stay. Nothing was said of notes or sounds.
 
 | Step of the drum and bass | Time | Versions | What failed | What the owner said |
 | --- | --- | --- | --- | --- |
 | Longer, 84 s, with the liked drop kept | 6:28 | 2 | `@changes` without its commas, refused; and 0.1 s too much of silence at the end, which `check` found | "Esta como para usarla de demo, para catalogo. esta para onda videojuego [...] DE LUJO" |
-| The whole song, 2:47, with the liked 74 s kept | 7:13 | 2 | The arpeggio was buried at -26 dB: seen in the levels of `check`. Its page, 28.6 MB, is too big for the file pane | Not known yet |
+| The whole song, 2:47, with the liked 74 s kept | 7:13 | 2 | The arpeggio was buried at -26 dB: seen in the levels of `check`. Its page, 28.6 MB, is too big for the file pane, so the owner heard one made lighter by hand | "Ya quedó" |
 
 | Request | Time | Versions | Scores refused before the first one |
 | --- | --- | --- | --- |
@@ -51,6 +51,7 @@ Two sessions ran at a time, so alone they may be faster.
 | The drop hardly grew: 0.1 dB in the techno, 0.7 in the summer one, and 0.3 in the first sketch of the owner. Nobody said so. | `check` gives the loudness of each section and warns; the guide asks for a thin build. In the second round the drops grow 2.6 dB, and both sessions made a version more to get there. |
 | Quiet audio, around -15 LUFS. | The guide gives a range to aim for, from approved songs. |
 | *Second round:* `check` called a short fill silent, and a session lost a version on it. | It is measured with shorter windows. Found after the session, so no session has used this change. |
+| *Whole song:* the owner opened its page in the Claude app, and it said that it is too large. | A song that does not fit with the smaller audio has one more size, for the separate parts. |
 
 ## What it does not say
 

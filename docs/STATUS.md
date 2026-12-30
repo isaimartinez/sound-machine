@@ -1,6 +1,6 @@
 # Status
 
-**sound-machine as an MCP.** Phase 0, the starting point, is measured (2026-12-29). Phase 1, folders apart and compilation in isolation, is approved (2026-12-29). Phase 2, the MCP itself, is installed and approved (2026-12-29). Phase 3, whether it is of use to a session that does not know this repo, has its seven sketches made and liked; the favourite is on its way to a whole song (2026-12-29). See [mcp.md](mcp.md) and [mcp-trial.md](mcp-trial.md).
+**sound-machine as an MCP.** Phase 0, the starting point, is measured (2026-12-29). Phase 1, folders apart and compilation in isolation, is approved (2026-12-29). Phase 2, the MCP itself, is installed and approved (2026-12-29). Phase 3, whether it is of use to a session that does not know this repo, is done: its seven sketches were liked, and one became a whole song that the owner approved (2026-12-29). See [mcp.md](mcp.md) and [mcp-trial.md](mcp-trial.md).
 
 | Part | State |
 | --- | --- |
@@ -10,7 +10,7 @@
 | Isolation | Every score compiles in a process without files, network, programs or environment, 10 seconds at most. See [isolation.md](isolation.md). The five bad scores fail, each with its message. |
 | Node 26 | The project uses 26.15.1 since 2026-12-29. With it the three songs give the same hashes, 77 of 78 scores compile the same as with 24.24.0 (the other is random on purpose, for a test), and Node alone stops the network too. The whole suite passes with it: 382 tests, none skipped, and the three slow ones of `scripts/`. |
 | `sm mcp` | Eight tools, tested with the official client from a folder that is not the repo, without a `PATH`, in the present protocol and in an older one. The five bad scores fail there too. The three songs still give the same hashes. The owner uses it in Claude Code; the first sketch was "Muy decente la verdad". Not tried in the chats of the Claude app. |
-| The trial of `sm mcp` | Finished without help: 5 of 5, and 2 of 2 with the improved guide. Liked by the owner: 5 of 5, and 2 of 2 ("OK todos OK", 2026-12-29). No whole song has reached "ya quedó" yet. |
+| The trial of `sm mcp` | Finished without help: 5 of 5, and 2 of 2 with the improved guide. Liked by the owner: 5 of 5, and 2 of 2 ("OK todos OK", 2026-12-29). The favourite became a whole song of 2:47 in three steps: "Ya quedó" (2026-12-29). |
 | If something covers the melody | New in `check` of the MCP. Agrees with the few verdicts that we have; not proven with others. |
 
 **Taste and style: the practice.** Built (2026-12-27). See [taste.md](taste.md#taste-and-style-the-practice). Skill: `.claude/skills/taste-and-style/`.
