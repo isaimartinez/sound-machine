@@ -88,3 +88,38 @@ the practice of the skill `taste-and-style`; every round is in [practice-log.jso
 - **When the owner feels that something is missing and cannot name it, show it and do not ask.** Three versions that change one thing each, on one page that switches while it plays, got a precise answer in one turn.
 - **Parts that are liked in two sketches do not make a better one when they are joined.**
 - **Measure each part inside the mix before sending.** A harp was 17 to 24 dB under the rest, and the owner asked if it was missing on purpose.
+
+## A private remix, from two versions of one song (`ref-11` and `ref-12`)
+
+119 bpm, 2:56, -13.1 LUFS. Approved on 2026-12-30, in the seventeenth round. It is not ours to publish, so its score is not named here. The two references were
+made again first, in five and three rounds.
+
+### How it got there
+
+| Rounds | What it was | What happened |
+| --- | --- | --- |
+| 1 to 5 | Sketches around ideas of ours | All rejected. Two things stayed: a low bass, and the strings of a remake |
+| 6 | Three drops from the only one that was "creativo" | One chosen |
+| 7 and 8 | The whole song, and then four new tunes for its drop | The form was right. No tune landed |
+| 9 to 11 | A tune that the owner proposed, and variations | Three drops chosen, for one song |
+| 12 to 15 | The whole song, and what was too much in it | Two rises, a silence and the first drop went out |
+| 16 and 17 | One instrument for the tune, and a review that looked for faults | Approved |
+
+### In the music
+
+1. **The best break was the voice with almost nothing around it.** Rises made of filling took away from it and from the drop.
+2. **A break is the same song only if something of the drop stays.** With chords of its own, and with everything leaving at once, it felt like "otra cancion". The chords and the bass of the drop, low, mended it.
+3. **A stop before a drop separates.** A phrase of the voice that crosses the bar joins, or the lead that plays the start of its own tune.
+4. **A join that has to be forced can mean that the part is not needed.** Three rounds went into the way to the first drop. The song was better without it.
+5. **One instrument for the tune in the whole song** made two drops sound like one song.
+6. **A long break needs something that opens.** 33 bars had the same level, and the voice was not enough to hide it.
+
+### In the way of working
+
+- **A sound that the owner already loves goes in the first sketch.** Leaving it out cost three rounds.
+- **Write down the words of the voice with their times before the first cut,** and make the check fail when an edge is not in silence. The owner heard every word that was cut.
+- **Measure what of the voice is in no take,** and not only that each take is whole.
+- **Two rounds of tunes without one that lands: stop varying and ask for a tune that they love.**
+- **Review the song against beginner's faults before asking for the approval.** The review found four, and the biggest was a last drop without its tune.
+- **An average hides what the owner hears.** This was true of the strings (one kind of note at a time), of the voice (bar by bar) and of a fit (check first that it looks at the right moment).
+- **When a part is taken out, compare the level of every other row again.** Rows that are written at one peak move.

@@ -103,7 +103,7 @@ One component renders in 1 to 6 seconds and does not need the lock of the heavy 
 
 - **Passes when** its attack, its length, its brightness, its width and its movement are those of the original, or the column "Missing" says what is not.
 - **If nothing of ours is close enough,** it is made now, and not when the song is finished. If it needs a recording that we do not have, say what it is and its size, and ask before downloading.
-- **What was made for a song goes to the library with a name,** so that the next song starts with more. Only the sound: no phrase, no notes, and nothing that took its colour from the original. A filter or a level that was measured on somebody's recording stays in `out/remake/`; the library gets the instrument with a colour of its own.
+- **What was made for a song goes to the library with a name,** so that the next song starts with more. Only the sound: no phrase, no notes, and nothing that took its colour from the original. A filter or a level that was measured on somebody's recording stays in `out/remake/`; the library gets the instrument with a colour of its own. A remix of ours, while it is private, does use the approved sound as it is ([remix-method.md](remix-method.md#limits)).
 
 This step is new. It is not known yet how much it saves.
 
@@ -187,13 +187,7 @@ Say which bars to compare first and what is known to be different, in plain word
 
 ## If the owner asks for a remix after it
 
-A remix is another work, with its own score, and it was done once (2026-12-29, four rounds, the last one chosen). It uses the separated voice, so it is private too ([decisions.md](decisions.md)). What helped:
-
-- **Ask which phrase of the voice cannot be missing.** It was worth more than any measure.
-- **Two short sketches, far apart,** as two versions in one page. The owner joined them, and that was the way in.
-- **A cut of the voice ends before the next one starts,** and the last word dies away. Cuts 44 ms too long were heard as a glitch.
-- **Compare the tune and the bass with every reference, without the voice,** before showing it, and again in the last version.
-- **The taste check helps by single traits and not by its total.** It said that the lows stayed in the breaks and that the last drop was no bigger than the first. Both were changed and the owner chose that version, but the total distance had gone up.
+A remix is another work, with its own score. It has a method of its own, from the ones made so far: [remix-method.md](remix-method.md). It uses the separated voice, so it is private too ([decisions.md](decisions.md)).
 
 ## Before the owner hears the first version
 
@@ -215,6 +209,11 @@ All of these, or the reason why not, in writing:
 - [ ] Each gesture that repeats was compared in every bar where it comes back, and not only in the first.
 - [ ] The bar before each drop has its low body.
 - [ ] Level and brightness, row against row.
+- [ ] Silences and transitions compared **sixteenth by sixteenth**, not by section. In `ref-9` a burst of noise and a rising note of a quarter of a second were missing before a block, and the owner heard it. In the stops, our held notes went on: `during` stops the new notes and not those already held.
+- [ ] The main line compared **where there is a voice over it**, at its own notes, on each stroke and between strokes. In `ref-9` the total level was right, and each stroke stood 7 to 14 dB over what is between them; in the song, 1 to 3.
+- [ ] The main sound compared **one kind of note at a time**, every few milliseconds: how it starts, how late, how it changes, where it is cut and how it comes back after the kick. In `ref-11` and `ref-12` the average of the bar was within 2 or 3 dB and the owner still heard it wrong.
+- [ ] Hits looked for outside the drums row too: one that is on the grid in every bar is a drum (`ref-12`).
+- [ ] The original voice is in "Remade", also when it talks.
 - [ ] Each line of `check` is mended or has its reason.
 - [ ] The mix was made after the last change of a sound.
 - [ ] The page was opened and tried, and it is under 20 MB.

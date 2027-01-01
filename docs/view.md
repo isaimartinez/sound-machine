@@ -134,3 +134,4 @@ how many pixels the buttons move: 0 at 800, 1024, 1280 and 1440 wide.
   Tried with one of 37.3 MB, two whole songs, in the Browser pane of the app (2026-12-29). Without `--serve`, it opens in a browser with a double click.
 - A sound effect, or a score that points at a finished audio, has no components: the command says so and writes nothing.
 - Only tried in Chromium.
+- To make a video of a page, with its sound: [record-the-viewer.md](record-the-viewer.md).

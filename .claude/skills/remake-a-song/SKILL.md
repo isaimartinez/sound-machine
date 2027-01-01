@@ -14,7 +14,7 @@ Speak Mexican Spanish with the owner, short and plain. They judge by ear, and yo
 
 ## Limits
 
-- Private study. The remake copies a melody and chords, so everything stays in `out/remake/`. Never in git, never published, never a base for a song of ours.
+- Private study. The remake copies a melody and chords, so everything stays in `out/remake/`. Never in git, never published, and its notes are never a base for a song of ours. The sounds that we made for it, and the owner approved, are what a remix of ours is built with: see `remix-two-songs`.
 - Titles and artists go only in the private page and in the index of `0xisai`. In files, commits, messages to other sessions and web searches it is `ref-N`.
 - Every sound of the remake is ours. No sample of the song. No imitation of a real voice: `scripts/vowel.py` sings with takes of voices that we invented.
 - Do not look for songs or download them. The owner gives the file. If it is weak, say it in one line and go on.
@@ -71,6 +71,10 @@ Agree with the session that keeps that profile before writing, use your own work
 - **For the artist:** only what repeats between their songs, and with how many songs it is said. With one song nothing repeats: say that.
 - **Never:** a melody, a chord sequence, a lyric, separated audio, or the score of the remake.
 - What the owner has not said is marked as our reading.
+
+## If they want a remix of ours
+
+If there are two songs, an original and a remix of it, use the skill `remix-two-songs` from the start. If not, read [remix-method.md](../../../docs/remix-method.md) whole, before separating anything: its first question, which phrase of the voice cannot be missing, is asked at the start. When the remix is approved, or stops, add what it taught there.
 
 ## At the end
 
